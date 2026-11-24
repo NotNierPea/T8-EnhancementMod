@@ -1,0 +1,32 @@
+{
+    "name": "enh_bo3_vending_wonderfizz_on",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_wonderfizz_on.gltf",
+    "materials": {
+        "mtl_p7_zm_vending_wonder_01": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_01.json",
+        "mtl_p7_zm_vending_wonder_02": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_02.json",
+        "t7_glass_dirty_grimes_02": "bo3_perks/materials/enh_bo3_t7_glass_dirty_grimes_02.json",
+        "mtl_p7_zm_vending_wonder_04": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_04.json",
+        "mtl_p7_zm_vending_wonder_03": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_03.json",
+        "mtl_p7_zm_vending_wonder_05": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_05.json",
+        "mtl_p7_zm_vending_wonder_06": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_06.json",
+        "mtl_p7_zm_vending_wonder_07": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_07.json",
+        "mtl_p7_zm_vending_wonder_08": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_08.json",
+        "mtl_p7_zm_vending_wonder_09": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_09.json",
+        "mtl_p7_zm_vending_wonder_10": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_10.json",
+        "mtl_p7_zm_vending_wonder_11": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_11_on.json",
+        "mtl_p7_zm_vending_wonder_12": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_12.json",
+        "mtl_p7_zm_vending_wonder_13": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_13.json",
+        "mtl_p7_zm_vending_wonder_14": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_14.json",
+        "mtl_p7_zm_vending_wonder_15": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_15.json",
+        "mtl_p7_zm_vending_wonder_16": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_16.json",
+        "mtl_p7_zm_ctl_packapunch_crystal": "bo3_perks/materials/enh_bo3_p7_zm_ctl_packapunch_crystal_on.json",
+        "mtl_p7_zm_vending_wonder_17": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_17.json",
+        "mtl_p7_zm_vending_wonder_18": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_18.json",
+        "mtl_p7_zm_vending_wonder_19": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_19.json",
+        "mtl_p7_zm_vending_wonder_20": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_20_on.json",
+        "mtl_p7_zm_vending_wonder_21": "bo3_perks/materials/enh_bo3_p7_zm_vending_wonder_21.json"
+    },
+    "collision": "hull"
+}

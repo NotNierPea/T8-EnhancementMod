@@ -1,0 +1,508 @@
+{
+ "bones": [
+  "tag_origin",
+  "j_animated",
+  "tag_hint",
+  "j_arm_gear_le",
+  "j_arm_gear_ri",
+  "j_gear_le_01",
+  "j_gear_le_02",
+  "j_gear_le_03",
+  "j_gear_le_04",
+  "j_gear_le_05",
+  "j_gear_le_07",
+  "j_gear_le_08",
+  "j_gear_le_09",
+  "j_gear_le_10",
+  "j_gear_le_11",
+  "j_gear_le_14",
+  "j_gear_le_15",
+  "j_gear_le_16",
+  "j_gear_le_17",
+  "j_gear_le_18",
+  "j_gear_le_19",
+  "j_gear_le_20",
+  "j_gear_mid_01",
+  "j_gear_mid_02",
+  "j_gear_mid_03",
+  "j_gear_mid_04",
+  "j_gear_mid_05",
+  "j_gear_ri_01",
+  "j_gear_ri_02",
+  "j_gear_ri_03",
+  "j_gear_ri_04",
+  "j_gear_ri_05",
+  "j_gear_ri_07",
+  "j_gear_ri_08",
+  "j_gear_ri_09",
+  "j_gear_ri_10",
+  "j_gear_ri_11",
+  "j_gear_ri_14",
+  "j_gear_ri_15",
+  "j_gear_ri_16",
+  "j_gear_ri_17",
+  "j_gear_ri_18",
+  "j_gear_ri_19",
+  "j_gear_ri_20",
+  "j_handle",
+  "j_head_base",
+  "j_pipe_1_le",
+  "j_pipe_1_ri",
+  "j_pipe_2_le",
+  "j_pipe_2_ri",
+  "j_pipe_3_le",
+  "j_pipe_3_ri",
+  "j_spring_ik_le_1",
+  "j_spring_ik_ri_1",
+  "j_eyelid_dn_le",
+  "j_eyelid_dn_ri",
+  "j_eyelid_up_le",
+  "j_eyelid_up_ri",
+  "j_fur_le_01",
+  "j_fur_le_02",
+  "j_fur_le_03",
+  "j_fur_ri_01",
+  "j_fur_ri_02",
+  "j_fur_ri_03",
+  "j_pipe_1_le_fx",
+  "j_pipe_1_ri_fx",
+  "j_pipe_2_le_fx",
+  "j_pipe_2_ri_fx",
+  "j_pipe_3_le_fx",
+  "j_pipe_3_ri_fx",
+  "j_skull",
+  "j_wing_gear_le",
+  "j_wing_gear_ri",
+  "j_wing_le_01",
+  "j_wing_le_02",
+  "j_wing_le_03",
+  "j_wing_le_04",
+  "j_wing_le_05",
+  "j_wing_le_06",
+  "j_wing_le_07",
+  "j_wing_le_08",
+  "j_wing_le_09",
+  "j_wing_le_10",
+  "j_wing_le_11",
+  "j_wing_le_12",
+  "j_wing_le_13",
+  "j_wing_ri_01",
+  "j_wing_ri_02",
+  "j_wing_ri_03",
+  "j_wing_ri_04",
+  "j_wing_ri_05",
+  "j_wing_ri_06",
+  "j_wing_ri_07",
+  "j_wing_ri_08",
+  "j_wing_ri_09",
+  "j_wing_ri_10",
+  "j_wing_ri_11",
+  "j_wing_ri_12",
+  "j_wing_ri_13",
+  "j_skull_ik_1",
+  "j_wing_le_01_fx",
+  "j_wing_le_04_fx",
+  "j_wing_le_09_fx",
+  "j_wing_ri_01_fx",
+  "j_wing_ri_04_fx",
+  "j_wing_ri_09_fx"
+ ],
+ "anims": {
+  "vulture_inactive": {
+   "frames": 2,
+   "fps": 30.0,
+   "length": 0.033,
+   "root": null,
+   "notes": [
+    {
+     "name": "end",
+     "times": [
+      0.033
+     ],
+     "frac": [
+      1.0
+     ]
+    }
+   ]
+  },
+  "vulture_power_on": {
+   "frames": 42,
+   "fps": 30.0,
+   "length": 1.367,
+   "root": null,
+   "notes": [
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_machine_melee_macchiato_gloves_trail_right@Stop",
+     "times": [
+      0.367,
+      0.367,
+      0.367,
+      0.367,
+      0.367,
+      0.367,
+      0.367,
+      0.367
+     ],
+     "frac": [
+      0.2683,
+      0.2683,
+      0.2683,
+      0.2683,
+      0.2683,
+      0.2683,
+      0.2683,
+      0.2683
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_machine_melee_macchiato_gloves_trail_right@Stop@End",
+     "times": [
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.733,
+      0.733
+     ],
+     "frac": [
+      0.5122,
+      0.5122,
+      0.5122,
+      0.5122,
+      0.5122,
+      0.5122,
+      0.5366,
+      0.5366
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_activation@Stop",
+     "times": [
+      0.033
+     ],
+     "frac": [
+      0.0244
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_activation@Stop@End",
+     "times": [
+      1.033
+     ],
+     "frac": [
+      0.7561
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_rolling_smoke@Stop",
+     "times": [
+      0.1
+     ],
+     "frac": [
+      0.0732
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_rolling_smoke@Stop@End",
+     "times": [
+      1.333
+     ],
+     "frac": [
+      0.9756
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fall@Stop",
+     "times": [
+      0.933,
+      0.933
+     ],
+     "frac": [
+      0.6829,
+      0.6829
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fall@Stop@End",
+     "times": [
+      1.367,
+      1.367
+     ],
+     "frac": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fly@Stop",
+     "times": [
+      0.467,
+      0.467
+     ],
+     "frac": [
+      0.3415,
+      0.3415
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fly@Stop@End",
+     "times": [
+      1.367,
+      1.367
+     ],
+     "frac": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_wind_streaks@Kill",
+     "times": [
+      1.0
+     ],
+     "frac": [
+      0.7317
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_wind_streaks@Kill@End",
+     "times": [
+      1.367
+     ],
+     "frac": [
+      1.0
+     ]
+    },
+    {
+     "name": "end",
+     "times": [
+      1.367
+     ],
+     "frac": [
+      1.0
+     ]
+    }
+   ]
+  },
+  "vulture_purchasing": {
+   "frames": 73,
+   "fps": 30.0,
+   "length": 2.4,
+   "root": null,
+   "notes": [
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_machine_melee_macchiato_gloves_trail_right@Stop",
+     "times": [
+      0.267,
+      0.267
+     ],
+     "frac": [
+      0.1111,
+      0.1111
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_machine_melee_macchiato_gloves_trail_right@Stop@End",
+     "times": [
+      2.4,
+      2.4
+     ],
+     "frac": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_activation@Stop",
+     "times": [
+      0.033,
+      1.1
+     ],
+     "frac": [
+      0.0139,
+      0.4583
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_activation@Stop@End",
+     "times": [
+      1.9,
+      2.4
+     ],
+     "frac": [
+      0.7917,
+      1.0
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_eye_red_glow@Kill",
+     "times": [
+      0.1
+     ],
+     "frac": [
+      0.0417
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_eye_red_glow@Kill@End",
+     "times": [
+      0.767
+     ],
+     "frac": [
+      0.3194
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_rolling_smoke@Stop",
+     "times": [
+      0.067,
+      1.233
+     ],
+     "frac": [
+      0.0278,
+      0.5139
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_rolling_smoke@Stop@End",
+     "times": [
+      1.2,
+      2.4
+     ],
+     "frac": [
+      0.5,
+      1.0
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_burst_sml@Stop",
+     "times": [
+      0.3,
+      1.233
+     ],
+     "frac": [
+      0.125,
+      0.5139
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_burst_sml@Stop@End",
+     "times": [
+      0.633,
+      1.567
+     ],
+     "frac": [
+      0.2639,
+      0.6528
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fall@Stop",
+     "times": [
+      0.433,
+      0.433,
+      1.367,
+      1.367
+     ],
+     "frac": [
+      0.1806,
+      0.1806,
+      0.5694,
+      0.5694
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fall@Stop@End",
+     "times": [
+      0.733,
+      0.733,
+      1.733,
+      1.767
+     ],
+     "frac": [
+      0.3056,
+      0.3056,
+      0.7222,
+      0.7361
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fly@Stop",
+     "times": [
+      0.3,
+      0.3,
+      1.2,
+      1.2
+     ],
+     "frac": [
+      0.125,
+      0.125,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_spark_fly@Stop@End",
+     "times": [
+      1.2,
+      1.2,
+      2.1,
+      2.1
+     ],
+     "frac": [
+      0.5,
+      0.5,
+      0.875,
+      0.875
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_wind_streaks@Kill",
+     "times": [
+      1.267
+     ],
+     "frac": [
+      0.5278
+     ]
+    },
+    {
+     "name": "FxOnObject@vfx_t10_gameplay_zm_perk_vulture_wind_streaks@Kill@End",
+     "times": [
+      2.4
+     ],
+     "frac": [
+      1.0
+     ]
+    },
+    {
+     "name": "end",
+     "times": [
+      2.4
+     ],
+     "frac": [
+      1.0
+     ]
+    }
+   ]
+  },
+  "vulture_attack": {
+   "frames": 34,
+   "fps": 30.0,
+   "length": 1.1,
+   "root": null,
+   "notes": [
+    {
+     "name": "end",
+     "times": [
+      1.1
+     ],
+     "frac": [
+      1.0
+     ]
+    }
+   ]
+  }
+ }
+}

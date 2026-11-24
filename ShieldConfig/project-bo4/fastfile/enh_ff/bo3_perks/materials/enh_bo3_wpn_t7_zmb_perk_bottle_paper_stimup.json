@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_wpn_t7_zmb_perk_bottle_paper_stimup",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_bo3_i_wpn_t7_zmb_perk_bottle_paper_stimup_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            2,
+            2
+        ]
+    }
+}

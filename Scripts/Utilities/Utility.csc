@@ -10,6 +10,13 @@ BO4GetMap()
     else if(map == "zm_orange") return "Tag";
     else if(map == "zm_office") return "Classified";//
     else if(map == "zm_zodt8") return "Voyage";//
+
+    return "Custom";
+}
+
+BO4CustomMap()
+{
+    return BO4GetMap() == "Custom";
 }
 
 BO4ChaosMap()

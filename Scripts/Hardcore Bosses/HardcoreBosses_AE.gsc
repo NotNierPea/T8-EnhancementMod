@@ -768,8 +768,6 @@ AE_Intro()
         player.bgb_disabled = 1;
     }
 
-    music::setmusicstate("none");
-
     LUINotifyEvent(#"notify_boss_ui", 1, 7);
 
     LUINotifyEvent(#"notify_boss_name", 1, 3);

@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo7_vulture_aid_can",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo7_perks/enh_bo7_vulture_aid_can_g.png,bc4,stream",
+        "normalMap": "bo7_perks/enh_bo7_vulture_aid_can_n.png,linear,stream",
+        "aoMap": "bo7_perks/enh_bo7_vulture_aid_can_o.png,bc4,stream",
+        "colorMap": "bo7_perks/enh_bo7_vulture_aid_can_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            10
+        ]
+    }
+}

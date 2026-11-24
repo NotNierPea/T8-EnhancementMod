@@ -172,29 +172,240 @@ GetPerkDataForMap()
     return data;
 }
 
-GetPerkModel(perk_type)
+GetPerkModel(perk_type, powered = 0)
 {
-    is_chaos = BO4ChaosMap();
-    
     switch(perk_type)
     {
         case "jugg":
-            return is_chaos ? #"p7_zm_vending_widows_wine" : #"p8_zm_esc_perk_vending_cola";
+            return powered ? #"enh_bo3_vending_jugg_on" : #"enh_bo3_vending_jugg";
         case "speed":
-            return #"p7_zm_vending_sleight";
+            return powered ? #"enh_bo3_vending_speed_on" : #"enh_bo3_vending_speed";
         case "double":
-            return #"p7_zm_vending_ads";
+            return powered ? #"enh_bo3_vending_double_on" : #"enh_bo3_vending_double";
 		case "vulture":
-			return #"p7_zm_vending_nuke";
+			return powered ? #"enh_bo7_vending_vulture_on" : #"enh_bo7_vending_vulture";
 		case "whos_who":
-			return #"p7_zm_vending_revive";
+			return powered ? #"enh_bo3_vending_whos_who_on" : #"enh_bo3_vending_whos_who";
 		case "elemental":
-			return #"p7_zm_vending_marathon";
+			return powered ? #"enh_bo7_vending_elemental_on" : #"enh_bo7_vending_elemental";
         case "wonderfizz":
-			return #"hash_36a819a6d297514e";
+			return powered ? #"enh_bo3_vending_wonderfizz_on" : #"enh_bo3_vending_wonderfizz";
         default:
             return #"";
     }
+}
+
+GetPerkLight(perk_type)
+{
+    switch(perk_type)
+    {
+        case "jugg": return #"enh/bo3_perk_light_jugg";
+        case "speed": return #"enh/bo3_perk_light_speed";
+        case "double": return #"enh/bo3_perk_light_double";
+        case "whos_who": return #"enh/bo3_perk_light_whos_who";
+        case "wonderfizz": return #"enh/bo3_perk_light_wonderfizz";
+    }
+
+    return undefined;
+}
+
+ClassicPerkPower(perk_type)
+{
+    self endon(#"death");
+
+    while (!IsPaPOrPowerOn())
+        wait 0.5;
+
+    if (isdefined(self.bo7_on))
+    {
+        self hide();
+        self.bo7_on show();
+    }
+    else
+    {
+        self setmodel(GetPerkModel(perk_type, 1));
+    }
+
+    self vibrate((0, -100, 0), 0.3, 0.4, 3);
+    self playsound(#"zmb_perks_power_on");
+
+    light = GetPerkLight(perk_type);
+    if (isdefined(light))
+        playfxontag(light, self, "tag_origin");
+
+    self ClassicPerkBo7Power(perk_type);
+
+    if (perk_type != "wonderfizz")
+        self thread ClassicPerkJingleTimer(perk_type);
+}
+
+ClassicPerkBo7Power(perk_type)
+{
+    if (perk_type == "vulture")
+    {
+        self.bo7_on thread ClassicPerkMachineAnim(#"enh_bo7_vulture_power_on");
+        self.bo7_on playsound(#"enh_bo7_vulture_power_on");
+        self.bo7_on playloopsound(#"enh_bo7_vulture_lp", 1);
+    }
+    else if (perk_type == "elemental")
+    {
+        self playsound(#"enh_bo7_elemental_power_on");
+        self playloopsound(#"enh_bo7_elemental_lp", 1);
+    }
+}
+
+// BO7's purchase: buying anim, then 1.5 s of attack anims with a bite per peck
+ClassicPerkVulturePurchase()
+{
+    self notify(#"bo7_purchase");
+    self endon(#"death", #"bo7_purchase");
+
+    self playsound(#"enh_bo7_vulture_purchase");
+    self thread ClassicPerkMachineAnim(#"enh_bo7_vulture_purchasing");
+    wait 2.4;
+
+    position = self gettagorigin("tag_hint") + anglestoforward(self.angles) * 20;
+    n = randomint(3);
+    if (n == 0)
+        self playsound(#"enh_bo7_vulture_attack_1");
+    else if (n == 1)
+        self playsound(#"enh_bo7_vulture_attack_2");
+    else
+        self playsound(#"enh_bo7_vulture_attack_3");
+
+    end_time = gettime() + 1500;
+    while (gettime() < end_time)
+    {
+        self thread ClassicPerkMachineAnim(#"enh_bo7_vulture_attack");
+        wait 0.1;
+        ClassicPerkVultureBite(position);
+        wait 0.53;
+        if (gettime() >= end_time)
+            break;
+
+        ClassicPerkVultureBite(position);
+        wait 0.17;
+        if (gettime() >= end_time)
+            break;
+
+        ClassicPerkVultureBite(position);
+        wait 0.33;
+    }
+}
+
+// BO7's vulture_aid_machine_attack: normal zombies within 80 die (annihilated), the others lose a fifth of their health
+ClassicPerkVultureBite(position)
+{
+    foreach (ai in getaiteamarray(level.zombie_team))
+    {
+        if (!isalive(ai) || distancesquared(ai.origin, position) > 6400)
+            continue;
+
+        if (ai.var_6f84b820 === #"basic" || ai.var_6f84b820 === #"popcorn")
+        {
+            gibserverutils::annihilate(ai);
+            ai dodamage(ai.health + 1000, position);
+            continue;
+        }
+
+        ai dodamage(int(ai.health * 0.2), position);
+    }
+}
+
+ClassicPerkBo7Purchase(perk_type)
+{
+    self endon(#"death");
+
+    if (perk_type == "vulture")
+    {
+        self.bo7_on thread ClassicPerkVulturePurchase();
+        return;
+    }
+
+    self playsound(#"enh_bo7_perk_purchase");
+}
+
+ClassicPerkMachineAnim(str_anim)
+{
+    self endon(#"death");
+
+    self animation::play(str_anim, self.origin, self.angles, 1, 0.2, 0, 0, 0, 0, 0);
+}
+
+ClassicPerkJingle(perk_type, sting)
+{
+    self endon(#"death");
+
+    if (!isdefined(self.sndjingleactive))
+        self.sndjingleactive = 0;
+
+    if (isdefined(level.musicsystem) && level.musicsystem.currentplaytype >= 4)
+        return;
+
+    if (self.sndjingleactive)
+        return;
+
+    alias = "enh_mus_perks_" + perk_type + (sting ? "_sting" : "_jingle");
+    self.sndjingleactive = 1;
+    self playsoundwithnotify(alias, "sndDone");
+
+    playbacktime = soundgetplaybacktime(alias);
+    if (!isdefined(playbacktime) || playbacktime <= 0)
+        playbacktime = 500;
+
+    wait float(max(playbacktime, 500)) / 1000;
+
+    if (!sting)
+    {
+        self.sndjinglecooldown = 1;
+        self thread ClassicPerkJingleCooldown();
+    }
+
+    self.sndjingleactive = 0;
+}
+
+ClassicPerkJingleCooldown()
+{
+    self endon(#"death");
+
+    wait 45;
+    self.sndjinglecooldown = 0;
+}
+
+ClassicPerkJingleTimer(perk_type)
+{
+    self endon(#"death");
+
+    self.sndjinglecooldown = 0;
+
+    while (true)
+    {
+        wait randomfloatrange(30, 60);
+
+        if (randomintrange(0, 100) <= 10 && !self.sndjinglecooldown)
+            self thread ClassicPerkJingle(perk_type, 0);
+    }
+}
+
+ClassicPerkType(hash_name)
+{
+    switch(hash_name)
+    {
+        case #"HasJugg": return "jugg";
+        case #"specialty_fastreload": return "speed";
+        case #"specialty_doubletap2": return "double";
+        case #"specialty_vultureaid": return "vulture";
+        case #"specialty_whoswho": return "whos_who";
+        case #"HasElemental": return "elemental";
+    }
+
+    return undefined;
+}
+
+PlayClassicPerkAnim(perk_type)
+{
+    weapon = getweapon((BO4ChaosMap() ? "enh_perk_totem_" : "enh_perk_bottle_") + perk_type);
+    self thread gestures::function_f3e2696f(self, weapon, undefined, 2.5, undefined, undefined, undefined);
 }
 
 RemoveMainPerk(n_slot, perk)
@@ -338,14 +549,29 @@ SpawnCustomPerk(perk_type, position, angles, model)
         return;
     }
     
+    if (perk_type == "jugg" && !BO4ChaosMap())
+        angles += (0, 90, 0);
+
+    if (perk_type == "vulture" || perk_type == "elemental")
+        angles += (0, -90, 0);
+
     perk_machine = util::spawn_model(model, position, angles);
-    
+
+    if (perk_type == "vulture")
+    {
+        perk_machine useanimtree("generic");
+        perk_machine thread ClassicPerkMachineAnim(#"enh_bo7_vulture_inactive");
+
+        perk_machine.bo7_on = util::spawn_model(GetPerkModel(perk_type, 1), position, angles);
+        perk_machine.bo7_on useanimtree("generic");
+        perk_machine.bo7_on hide();
+    }
+
     switch(perk_type)
     {
         case "jugg":
             perk_machine zm_unitrigger::create(&CheckStringJugg, 110);
             perk_machine thread WaitTriggerJugg();
-			playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             perk_machine thread RefundLogic(2500, "HasJugg");
@@ -359,7 +585,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
         case "speed":
             perk_machine zm_unitrigger::create(&CheckStringSpeedCola, 110);
             perk_machine thread WaitTriggerSpeedCola();
-			playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             perk_machine thread RefundLogic(3000, "specialty_fastreload");
@@ -370,7 +595,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
         case "double":
             perk_machine zm_unitrigger::create(&CheckStringDoubleTab, 110);
             perk_machine thread WaitTriggerDoubleTab();
-			playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             perk_machine thread RefundLogic(2000, getDvarInt("shield_enh_ClassicMode_DoubleTab2", 0) ? "specialty_doubletap2" : "specialty_rof");
@@ -381,7 +605,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
 		case "vulture":
 			perk_machine zm_unitrigger::create(&CheckStringVulture, 110);
             perk_machine thread WaitTriggerVulture();
-			playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             perk_machine thread RefundLogic(3000, "specialty_vultureaid");
@@ -392,7 +615,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
 		case "whos_who":
 			perk_machine zm_unitrigger::create(&CheckStringWhosWho, 110);
             perk_machine thread WaitTriggerWhosWho();
-			playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
             
             perk_machine thread RefundLogic(2000, "specialty_whoswho");
@@ -403,7 +625,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
         case "elemental":
             perk_machine zm_unitrigger::create(&CheckStringElemental, 110);
             perk_machine thread WaitTriggerElemental();
-            playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             perk_machine thread RefundLogic(2500, "HasElemental");
@@ -416,10 +637,6 @@ SpawnCustomPerk(perk_type, position, angles, model)
         case "wonderfizz":
             perk_machine zm_unitrigger::create(&CheckStringWonderfizz, 110);
             perk_machine thread WaitTriggerWonderfizz();
-            perk_machine.angles += (0, -90, 0);
-            perk_machine.origin += (0, 0, 45);
-            perk_machine SetScale(100);
-            playfxontag(#"zombie/fx_perk_mule_kick_zmb", perk_machine, "tag_origin");
             perk_machine.perk_fx = 1;
 
             CreateCollisionForPerk(position, angles);
@@ -427,7 +644,8 @@ SpawnCustomPerk(perk_type, position, angles, model)
             perk_machine.vulture_id = 16;
             break;
     }
-    
+
+    perk_machine thread ClassicPerkPower(perk_type);
     perk_machine thread CheckMoneyShit();
 
 	// for vulture..
@@ -529,6 +747,10 @@ zm_perk_translate(hash_name) {
 }
 
 zm_perk_get_viewmodel(hash_name) {
+    classic = ClassicPerkType(hash_name);
+    if (isdefined(classic))
+        return (BO4ChaosMap() ? "enh_totem_" : "enh_bo3_bottle_") + classic + "_view";
+
     if (BO4ChaosMap())
     {
         switch (hash_name)   
@@ -604,7 +826,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_wolf_protector");
+            e_player PlayClassicPerkAnim("jugg");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -631,7 +853,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_camper");
+            e_player PlayClassicPerkAnim("double");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -652,7 +874,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_quickrevive");
+            e_player PlayClassicPerkAnim("whos_who");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -669,7 +891,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_zombshell");
+            e_player PlayClassicPerkAnim("elemental");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -687,7 +909,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_awareness");
+            e_player PlayClassicPerkAnim("vulture");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -707,7 +929,7 @@ GiveClassicPerk(name, e_player, no_anim = undefined)
 		// play anim
         if (!isDefined(no_anim))
         {
-            e_player PlayPerkAnim(#"specialty_shield");
+            e_player PlayClassicPerkAnim("speed");
 
             // some sound
             self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -850,10 +1072,10 @@ WaitTriggerWonderfizz()
 
         level.Wonderfizz_IsBeingUsed = true;
 
-        forward = anglestoforward(self.angles);
+        forward = anglestoright(self.angles);
 
         // move 50 units up, 30 units forward
-        spawn_pos = self.origin + (0, 0, 5) + forward * 40;
+        spawn_pos = self.origin + (0, 0, 50) + forward * 40;
 
         mdl_reward = util::spawn_model(#"wpn_t8_zm_perk_bottle_bandolier_world", spawn_pos, self.angles);
         mdl_reward SetScale(1.35);
@@ -1102,7 +1324,8 @@ WaitTriggerElemental()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(75, e_player);
+        self thread ClassicPerkJingle("elemental", 1);
+        self thread ClassicPerkBo7Purchase("elemental");
 
 		e_player zm_score::minus_to_player_score(2500);
 		e_player zm_utility::play_sound_on_ent("purchase");
@@ -1110,7 +1333,7 @@ WaitTriggerElemental()
         e_player.HasElemental = true;
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_zombshell");
+		e_player PlayClassicPerkAnim("elemental");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -1183,14 +1406,14 @@ WaitTriggerWhosWho()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(73, e_player);
+        self thread ClassicPerkJingle("whos_who", 1);
 
 		e_player zm_score::minus_to_player_score(2000);
 		e_player zm_utility::play_sound_on_ent("purchase");
         e_player perks::perk_setperk(#"specialty_whoswho");
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_quickrevive");
+		e_player PlayClassicPerkAnim("whos_who");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -1571,7 +1794,7 @@ WaitTriggerDoubleTab()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(74, e_player);
+        self thread ClassicPerkJingle("double", 1);
 
 		e_player zm_score::minus_to_player_score(2000);
 		e_player zm_utility::play_sound_on_ent("purchase");
@@ -1586,7 +1809,7 @@ WaitTriggerDoubleTab()
 		e_player thread CheckPerkDownDouble();
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_camper");
+		e_player PlayClassicPerkAnim("double");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -1679,7 +1902,8 @@ WaitTriggerVulture()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(72, e_player);
+        self thread ClassicPerkJingle("vulture", 1);
+        self thread ClassicPerkBo7Purchase("vulture");
 
 		e_player zm_score::minus_to_player_score(3000);
 		e_player zm_utility::play_sound_on_ent("purchase");
@@ -1688,7 +1912,7 @@ WaitTriggerVulture()
 		e_player thread CheckPerkDownVulture();
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_awareness");
+		e_player PlayClassicPerkAnim("vulture");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -1784,7 +2008,7 @@ WaitTriggerSpeedCola()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(70, e_player);
+        self thread ClassicPerkJingle("speed", 1);
 
 		e_player zm_score::minus_to_player_score(3000);
 		e_player zm_utility::play_sound_on_ent("purchase");
@@ -1793,7 +2017,7 @@ WaitTriggerSpeedCola()
 		e_player thread CheckPerkDownSpeed();
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_shield");
+		e_player PlayClassicPerkAnim("speed");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
@@ -1876,7 +2100,7 @@ WaitTriggerJugg()
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
 
-        self thread ShieldPlayJingle(71, e_player);
+        self thread ClassicPerkJingle("jugg", 1);
 
 		//e_player iPrintLnBold("before jug : " + e_player.maxhealth);
 
@@ -1893,7 +2117,7 @@ WaitTriggerJugg()
 		e_player thread CheckPerkDownJugg();
 
 		// play anim
-		e_player PlayPerkAnim(#"specialty_wolf_protector");
+		e_player PlayClassicPerkAnim("jugg");
 
 		// some sound
 		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");

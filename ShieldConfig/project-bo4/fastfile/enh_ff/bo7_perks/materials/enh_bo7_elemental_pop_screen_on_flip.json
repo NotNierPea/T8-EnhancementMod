@@ -1,0 +1,45 @@
+{
+    "name": "enh_bo7_elemental_pop_screen_on_flip",
+    "template": "../templates/material_screen_flipbook.json",
+    "textures": {
+        "colorMap": "bo7_perks/enh_bo7_elemental_pop_screen_on_flip_c.png,stream",
+        "emissiveMap": "bo7_perks/enh_bo7_elemental_pop_screen_on_flip_e.png,stream",
+        "normalMap": "#hash_8c3c2dcaa1919434"
+    },
+    "values": {
+        "flipbookRows": [
+            8
+        ],
+        "flipbookCols": [
+            8
+        ],
+        "frameTime": [
+            0.1
+        ],
+        "emissiveScale": [
+            8
+        ],
+        "fresnelPower": [
+            0
+        ],
+        "luminanceTint": [
+            0
+        ],
+        "fresnelInvert": [
+            0
+        ],
+        "parallax": [
+            0
+        ],
+        "emissiveTint1": [
+            1,
+            1,
+            1
+        ],
+        "colorTint": [
+            1,
+            1,
+            1
+        ]
+    }
+}

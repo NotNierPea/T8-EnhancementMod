@@ -8,6 +8,13 @@ BO4GetMap()
     else if(level.script == "zm_orange") return "Tag";
     else if(level.script == "zm_office") return "Classified";//
     else if(level.script == "zm_zodt8") return "Voyage";//
+
+    return "Custom";
+}
+
+BO4CustomMap()
+{
+    return BO4GetMap() == "Custom";
 }
 
 BO4ChaosMap()
@@ -160,7 +167,7 @@ GetXPMultiplier()
 
 GetMapID()
 {
-    Map = 0;
+    Map = -1;
 
     switch(BO4GetMap())
     {
@@ -944,6 +951,8 @@ IsPaPOrPowerOn()
         return true;
         break;
     }
+
+    return true;
 }
 
 Spawn_EnhTrigger(origin, hintstring, angles, model, func, waitseconds, delete = true)
@@ -1221,6 +1230,8 @@ GetWeaponFromID(id)
 
         break;
     }
+
+    return "unknown_special_weapon";
 }
 
 SendWeaponMagic(weapon_name, Object, AOrigin, ObjectDest, no_scale = false) // thanks to ate for this || self for killing the zombies
@@ -1467,17 +1478,69 @@ SpawnTagBlocker(origin, angles, scale = 1, effect = true)
 
 ShieldPlay(music = false, loop = false, soundid = undefined, ignore_checks = false, player = undefined)
 {
+    state = ShieldMusicState(soundid);
+
+    if (music && isDefined(state))
+    {
+        ShieldPlayMusicState(state, player);
+        return;
+    }
+
     if (!isDefined(player))
     {
         foreach(player in level.players)
         {
-            player LUINotifyEvent(#"enh_music_manager", 4, soundid, music, loop, ignore_checks);
+            player ShieldPlayNotify(soundid, music, loop, ignore_checks);
         }
     }
     else
     {
-        player LUINotifyEvent(#"enh_music_manager", 4, soundid, music, loop, ignore_checks);
+        player ShieldPlayNotify(soundid, music, loop, ignore_checks);
     }
+}
+
+ShieldPlayNotify(soundid, music, loop, ignore_checks)
+{
+    if (!isDefined(level.EnhMusicSeq))
+        level.EnhMusicSeq = randomint(1000000);
+
+    level.EnhMusicSeq++;
+    self LUINotifyEvent(#"enh_music_manager", 7, soundid, music, loop, ignore_checks, 0, 0, level.EnhMusicSeq);
+}
+
+ShieldPlayMusicState(state, player)
+{
+    if (isDefined(player))
+    {
+        music::setmusicstate(state, player);
+        return;
+    }
+
+    if (!isDefined(level.EnhMusicState))
+        level.EnhMusicOverride = level.musicsystemoverride;
+
+    level.EnhMusicState = state;
+    level.musicsystemoverride = 1;
+    music::setmusicstate(state);
+}
+
+ShieldMusicState(soundid)
+{
+    switch (soundid)
+    {
+        case 1: return "enh_remedy_eye";
+        case 2: return "enh_retribution_eye";
+        case 3: return "enh_trial_pegasus";
+        case 4: return "enh_trial_perseus";
+        case 60: return "enh_eleph_phase0";
+        case 61: return "enh_eleph_phase1";
+        case 90: return "enh_burtus_theme";
+        case 91: return "enh_artifact_theme";
+        case 92: return "enh_artifact_theme_2";
+        case 93: return "enh_artifact_theme_3";
+    }
+
+    return undefined;
 }
 
 ShieldPlayJingle(soundid, player)
@@ -1536,6 +1599,13 @@ ShieldStopAllMusics(player = undefined)
 {
     if (!isDefined(player))
     {
+        if (isDefined(level.EnhMusicState))
+        {
+            level.EnhMusicState = undefined;
+            level.musicsystemoverride = level.EnhMusicOverride;
+            music::setmusicstate("none");
+        }
+
         foreach(player in level.players)
         {
             player LUINotifyEvent(#"enh_music_manager", 1, 99);

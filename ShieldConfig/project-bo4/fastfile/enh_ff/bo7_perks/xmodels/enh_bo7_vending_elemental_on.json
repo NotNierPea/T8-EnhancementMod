@@ -1,0 +1,21 @@
+{
+    "name": "enh_bo7_vending_elemental_on",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo7_elemental_on.gltf",
+    "scale": 1.0,
+    "materials": {
+        "t10_zm_machine_elemental_pop_on": "bo7_perks/materials/enh_bo7_elemental_pop_on_on.json",
+        "t10_zm_machine_elemental_pop_light_02_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_02_on_on.json",
+        "t10_zm_machine_elemental_pop_light_06_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_06_on_on.json",
+        "t10_zm_machine_elemental_pop_screen_on": "bo7_perks/materials/enh_bo7_elemental_pop_screen_on_flip.json",
+        "t10_zm_machine_elemental_pop_light_01_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_01_on_on.json",
+        "t10_zm_machine_elemental_pop_sign": "bo7_perks/materials/enh_bo7_elemental_pop_sign.json",
+        "t10_zm_machine_elemental_pop_light_04_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_04_on_on.json",
+        "t10_zm_machine_elemental_pop_light_03_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_03_on_on.json",
+        "t10_zm_machine_elemental_pop_light_05_on": "bo7_perks/materials/enh_bo7_elemental_pop_light_05_on_on.json",
+        "t10_zm_machine_elemental_pop_glass": "bo7_perks/materials/enh_bo7_elemental_pop_glass.json"
+    },
+    "stream": true,
+    "collision": "hull"
+}

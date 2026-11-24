@@ -11,7 +11,7 @@ SaveGames()
         return;
     }
 
-    if(GetDvarInt("shield_enh_SaveGame_Load", 0))
+    if(GetDvarInt("shield_enh_SaveGame_Load", 0) && !BO4CustomMap())
     {
         ShieldLog("^2Trying to Load Save...");
 
@@ -370,7 +370,14 @@ SaveGames()
 
     while(true)
     {
-        if(GetDvarInt(#"shield_enh_SaveGame", 0))
+        if(GetDvarInt(#"shield_enh_SaveGame", 0) && BO4CustomMap())
+        {
+            setDvar(#"shield_enh_SaveGame", 0);
+
+            foreach(player in level.players)
+                player iPrintLn("^1Saving is not supported on custom maps...");
+        }
+        else if(GetDvarInt(#"shield_enh_SaveGame", 0))
         {
             MainPlayer = GetPlayers()[0];
 

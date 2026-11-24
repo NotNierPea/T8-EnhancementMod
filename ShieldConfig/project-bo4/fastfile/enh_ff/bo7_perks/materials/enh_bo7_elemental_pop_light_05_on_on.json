@@ -1,0 +1,22 @@
+{
+    "name": "enh_bo7_elemental_pop_light_05_on_on",
+    "template": "../templates/material_emissive_lit.json",
+    "textures": {
+        "glossMap": "#hash_903dd7f6bd2ee1ed",
+        "normalMap": "#hash_8c3c2dcaa1919434",
+        "aoMap": "#hash_bfd1eb9d1e41b805",
+        "colorMap": "bo7_perks/enh_bo7_elemental_pop_light_05_on_c.png,stream",
+        "emissiveMap": "bo7_perks/enh_bo7_elemental_pop_light_05_on_e.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            10
+        ],
+        "emissiveTint1": [
+            1.5,
+            1.5,
+            1.5
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_p7_zm_vending_jugg_bottom",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_jugg_bottom_g.png,bc4,stream",
+        "normalMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_jugg_bottom_n.png,linear,stream",
+        "aoMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_jugg_bottom_o.png,bc4,stream",
+        "colorMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_jugg_bottom_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            4
+        ]
+    }
+}

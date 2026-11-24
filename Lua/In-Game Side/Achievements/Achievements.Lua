@@ -141,10 +141,7 @@ CoD.SetupAchievementsModels = function(hud, controller)
                   end
 
                   if bool_unlocked == true then
-                        local PathToSounds = '"project-bo4\\mods\\EnhancementModT8\\Sounds\\'
-                        local SoundPath = PathToSounds .. '\\' .. "achiv_sound.mp3" .. '"'
-
-                        Engine[@"exec"](Engine[@"getprimarycontroller"](), 'shield_play ' .. SoundPath .. ' "" ' .. '0' .. ' 0' .. ' 1' .. " 1 " .. "0")
+                        Engine[@"playsound"]( "enh_snd_achiv_sound" )
                   end
 
                   -- unlock the achv

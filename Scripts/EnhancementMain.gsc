@@ -34,9 +34,6 @@
 #include scripts\core_common\bots\bot_util.gsc;
 #include scripts\core_common\bots\bot_action.gsc;
 #include scripts\zm_common\zm_armor;
-#include scripts\zm\powerup\zm_powerup_nuke;
-#include scripts\zm\weapons\zm_weap_riotshield;
-#include scripts\zm\powerup\zm_powerup_nuke.gsc;
 #include scripts\core_common\ai\zombie_death.gsc;
 #include scripts\core_common\exploder_shared;
 #include scripts\zm_common\zm_vo.gsc;
@@ -93,6 +90,7 @@
 #include scripts/core_common/music_shared.gsc;
 #include scripts/core_common/lui_shared.gsc;
 #include scripts/core_common/animation_shared.gsc;
+#include scripts\core_common\ai\systems\gib.gsc;
 #include scripts\core_common\scoreevents_shared;
 #include scripts\core_common\scene_shared.gsc;
 #include scripts\zm_common\zm_zonemgr;
@@ -138,13 +136,10 @@
 #include scripts\zm_common\bgbs\zm_bgb_shields_up.gsc;
 #include scripts\zm_common\bgbs\zm_bgb_perkaholic.gsc;
 #include scripts\zm_common\bgbs\zm_bgb_refresh_mint.gsc;
-#include scripts\zm_common\bgbs\zm_bgb_burned_out.gsc;
 #include scripts\zm_common\bgbs\zm_bgb_quacknarok.gsc;
 #include scripts\zm_common\bgbs\zm_bgb_reign_drops.gsc;
 #include scripts\zm_common\bgbs\zm_bgb_perk_up.gsc;
 
-#include scripts\zm\perk\zm_perk_electric_cherry.gsc;
-#include scripts\zm\perk\zm_perk_wolf_protector.gsc;
 
 #include scripts\core_common\healthoverlay.gsc;
 #include scripts\core_common\visionset_mgr_shared.gsc;
@@ -265,7 +260,7 @@ Setup()
         // if host has tips on
         if (GetDvarInt(#"shield_enh_TipsChat", 1)) {
             player iPrintLn("^2Commands: /save (Saves a match), /thr (Third Person), /rmp (Rampage Mode), /cm <camo_id> (Changes Camo)");
-            player iPrintLn("^3Binds: To open Gestures/Emotes Menu [{+calloutwheel}] (PC) OR [{+activate}] and after [{+smoke}] (Controller), To ping an location, Hold [{+speed_throw}] and press [{+switchseat}]");
+            player iPrintLn("^3Binds: To ping an location, Hold [{+speed_throw}] and press [{+switchseat}]");
         }
     }
 

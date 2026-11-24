@@ -435,7 +435,7 @@ ControlEyeAttackLogic(attack_id, player)
 			}
 		}
 
-		zm_powerup_nuke::grab_nuke(getplayers()[0]);
+		[[ @zm_powerup_nuke<scripts\zm\powerup\zm_powerup_nuke.gsc>::grab_nuke ]](getplayers()[0]);
 
 		wait 1;
 		self clientfield::set("bs_att_blst", 0);

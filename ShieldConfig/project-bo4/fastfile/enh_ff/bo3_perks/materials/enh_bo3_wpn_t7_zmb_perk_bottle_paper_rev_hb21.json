@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_wpn_t7_zmb_perk_bottle_paper_rev_hb21",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_hb21_wpn_t7_zmb_perk_bottle_paper_whoswho_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            2,
+            2
+        ]
+    }
+}

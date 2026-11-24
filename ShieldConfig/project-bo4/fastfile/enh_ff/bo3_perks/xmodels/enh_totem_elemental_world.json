@@ -1,0 +1,154 @@
+{
+    "name": "enh_totem_elemental_world",
+    "header": "f18e634e17f725640000000000000000ecaa138f3e020000f4aa138f3e0200009851138f3e0200008053138f3e02000004ab138f3e020000b851138f3e02000020ab138f3e02000074fb188f3e02000000000000000000000000000000000000000000000000000000000000000000000000000000000000802a80913e020000f09e8b913e02000030ae8a913e020000903dd8893e02000000c8e0893e020000c07cdc893e02000060d9e6893e020000d045d8893e020000d8f8188f3e020000b8d13f8c3e0200000800000001cc653ec59fc43d011c443d34e39c3c34bc083cfd33963b05ac3f3babf7fa3afd44d73e000080400000803f0000803e000080400000803f000000400000003fa76ce7bff79edebfa35092c0a7b6d63f13fde53fd5938c40c80000000000000000000000000000000000000000000000e183a74000000000000020020707000201000000",
+    "boneNames": [
+        "tag_accessory",
+        "tag_fx"
+    ],
+    "boneNameIndices": [
+        {
+            "name": "tag_accessory",
+            "index": 0
+        },
+        {
+            "name": "tag_fx",
+            "index": 1
+        }
+    ],
+    "parentList": "01",
+    "quats": "0100000000000000",
+    "trans": "386dc73f000000009a33d7be00000000",
+    "partClassification": "0000",
+    "baseMat": "0000000000000000000000000000803f000000000000000000000000000000400000000000000000000000000000803f386dc73f000000009a33d7be00000040",
+    "boneInfo": "a76ce7bff79edebfc35092c0a7b6d63fe5c6e63fd5938c4000b085bd80c3eb3cc099b7bd580fd241000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "unkC0": "000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "meshes": [
+        ",hash_57e9a8bc50784b79",
+        ",hash_7f48bd8865e6ff8a",
+        ",hash_780aefd0e0f58713",
+        ",hash_39e60daa71091bc4",
+        ",hash_66e1ef3d6b32b625",
+        ",hash_26be02c507285192",
+        ",hash_5072d57dc998e8ca",
+        ",hash_3a38ad44fad2f52f"
+    ],
+    "meshMaterials": [
+        {
+            "entry": "040000000000000098f9188f3e020000b8f9188f3e020000",
+            "materials": [
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "ae73ba3e4caf573e77221440899c4e40"
+        },
+        {
+            "entry": "0600000000000000c8f9188f3e020000f8f9188f3e020000",
+            "materials": [
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "6919893edbba453e4f5f61405201fc3f79d01e3ec7605940"
+        },
+        {
+            "entry": "0600000000000000c8f9188f3e02000010fa188f3e020000",
+            "materials": [
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "549b9b3e2bcf4b3ebf38704009bcfc3fde2d1e3ec7605940"
+        },
+        {
+            "entry": "070000000000000028fa188f3e02000060fa188f3e020000",
+            "materials": [
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "#hash_50a55f22a78eca00",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "336ba13e90e9583e9f976b404531154052d71a3e94559540849c4e40"
+        },
+        {
+            "entry": "080000000000000080fa188f3e020000c0fa188f3e020000",
+            "materials": [
+                "#hash_36f2897445c07156",
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "#hash_50a55f22a78eca00",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "5502ae40ddb0a63e74425e3ecbe470403b151d4086ec1a3e969a8240899c4e40"
+        },
+        {
+            "entry": "0900000000000000e0fa188f3e02000028fb188f3e020000",
+            "materials": [
+                "#hash_36f2897445c07156",
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "#hash_50a56522a78ed432",
+                "#hash_50a55f22a78eca00",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "825c9f406564a63e520b5e3ea6c56940927417409c3e1c3e7fc0ee42ddbd8b40899c4e40"
+        },
+        {
+            "entry": "0a00000000000000784d158f3e0200004cfb188f3e020000",
+            "materials": [
+                "#hash_36f2897445c07156",
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "#hash_50a56522a78ed432",
+                "#hash_50a56022a78ecbb3",
+                "#hash_50a55f22a78eca00",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "2958a9402122a73ed90d643eb7ce69408a3314409c3e1c3e7fc0ee42e6b82a41ddbd8b40899c4e40"
+        },
+        {
+            "entry": "0a00000000000000784d158f3e020000c84d158f3e020000",
+            "materials": [
+                "#hash_36f2897445c07156",
+                "#hash_3722885701277433",
+                "#hash_9401a8c903c81fc",
+                "#hash_128ba82768af12e0",
+                "#hash_50a56322a78ed0cc",
+                "#hash_50a56622a78ed5e5",
+                "#hash_50a56522a78ed432",
+                "#hash_50a56022a78ecbb3",
+                "#hash_50a55f22a78eca00",
+                "enh_totem_icon_elemental"
+            ],
+            "himipInvSqRadii": "1497a840d2a9a63e7bad623e00fe68403de9154098fd1b3ec841ef42433cf640e1bd8b40899c4e40"
+        }
+    ],
+    "numCollSurfs": 0,
+    "numCollmaps": 0,
+    "collSurfs": [],
+    "collmaps": [],
+    "submodels": [],
+    "lossless": true,
+    "numSubmodels": 0,
+    "numLods": 8,
+    "numBones": 2
+}

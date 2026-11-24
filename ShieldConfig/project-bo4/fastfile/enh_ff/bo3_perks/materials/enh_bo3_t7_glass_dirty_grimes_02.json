@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_t7_glass_dirty_grimes_02",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_bo3_i_t7_glass_dirty_grimes_02_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            10,
+            10
+        ]
+    }
+}

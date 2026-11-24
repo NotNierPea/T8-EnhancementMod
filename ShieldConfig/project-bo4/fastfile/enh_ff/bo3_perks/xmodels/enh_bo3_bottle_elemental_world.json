@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_bottle_elemental_world",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_bottle_elemental_world.gltf",
+    "materials": {
+        "mtl_wpn_t7_zmb_perk_bottle_metal_stimup": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_metal_stimup.json",
+        "mtl_wpn_t7_zmb_perk_bottle_water_stimup": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_water_stimup.json",
+        "mtl_wpn_t7_zmb_perk_bottle_paper_stimup": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_paper_stimup.json",
+        "mtl_wpn_t7_zmb_perk_bottle_glass": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_glass.json"
+    },
+    "collision": "none"
+}

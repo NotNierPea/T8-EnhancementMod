@@ -14,6 +14,7 @@ CoD.InitEnhLuaFile()
 
 -- powerups timer (gsc + lua)
 CoD.PowerUpsTimerReload = function()
+      local PreviousZMPowerUpIcon = CoD.ZMPowerUpIcon
       CoD.ZMPowerUpIcon = InheritFrom( LUI.UIElement )
       CoD.ZMPowerUpIcon.__defaultWidth = 72
       CoD.ZMPowerUpIcon.__defaultHeight = 72
@@ -110,12 +111,16 @@ CoD.PowerUpsTimerReload = function()
                   } )
             end )
             LUI.OverrideFunction_CallOriginalSecond( self, "close", self.__onClose )
-            
+
             if PostLoadFunc then
                   PostLoadFunc( self, f1_arg1, f1_arg0 )
             end
-            
+
             return self
+      end
+
+      if PreviousZMPowerUpIcon then
+            PreviousZMPowerUpIcon.new = CoD.ZMPowerUpIcon.new
       end
 
       CoD.ZMPowerUpIcon.__resetProperties = function ( f6_arg0 )

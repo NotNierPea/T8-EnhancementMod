@@ -1,0 +1,14 @@
+{
+    "name": "enh_bo3_bottle_whos_who_view",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_bottle_whos_who_view.gltf",
+    "materials": {
+        "mtl_wpn_t7_zmb_perk_bottle_metal_rev": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_metal_rev_hb21.json",
+        "mtl_wpn_t7_zmb_perk_bottle_water_rev": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_water_rev_hb21.json",
+        "mtl_wpn_t7_zmb_perk_bottle_paper_rev": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_paper_rev_hb21.json",
+        "mtl_wpn_t7_zmb_perk_bottle_glass": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_glass.json"
+    },
+    "collision": "none",
+    "skeleton": "../skeletons/bottle_view.json"
+}

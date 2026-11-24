@@ -1,0 +1,8 @@
+{
+    "name": "enh_bo7_vulture_attack",
+    "gltf": "../models/enh_bo7_vulture.gltf",
+    "animation": "vulture_attack",
+    "framerate": 30,
+    "scale": 1.0,
+    "loop": false
+}

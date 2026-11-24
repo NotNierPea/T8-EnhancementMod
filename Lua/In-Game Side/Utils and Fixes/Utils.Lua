@@ -112,6 +112,8 @@ CoD.BO4GetMap = function()
     elseif(Engine[@"GetCurrentMap"]() == "zm_office") then return "Classified"
     elseif(Engine[@"GetCurrentMap"]() == "zm_zodt8") then return "Voyage"
     end
+
+    return "Custom"
 end
 
 CoD.GetErrorText = function(controller)

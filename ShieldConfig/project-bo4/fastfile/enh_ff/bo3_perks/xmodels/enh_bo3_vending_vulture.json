@@ -1,0 +1,11 @@
+{
+    "name": "enh_bo3_vending_vulture",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_vulture.gltf",
+    "materials": {
+        "t7_glass_dirty_streaks": "bo3_perks/materials/enh_bo3_t7_glass_dirty_streaks.json",
+        "mtl_p7_zm_vending_nuke": "bo3_perks/materials/enh_bo3_p7_zm_vending_nuke.json"
+    },
+    "collision": "hull"
+}

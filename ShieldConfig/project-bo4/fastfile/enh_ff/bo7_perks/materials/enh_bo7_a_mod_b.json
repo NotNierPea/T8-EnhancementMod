@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo7_a_mod_b",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo7_perks/enh_bo7_a_mod_b_g.png,bc4,stream",
+        "normalMap": "bo7_perks/enh_bo7_a_mod_b_n.png,linear,stream",
+        "aoMap": "bo7_perks/enh_bo7_a_mod_b_o.png,bc4,stream",
+        "colorMap": "bo7_perks/enh_bo7_a_mod_b_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            10
+        ]
+    }
+}

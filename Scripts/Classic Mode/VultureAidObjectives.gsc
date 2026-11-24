@@ -297,28 +297,27 @@ PaPUpdate()
 {
     level endon(#"end_game", #"game_ended");
 
-    PaPs = level.pack_a_punch.trigger_stubs;
-
-    foreach(pap in PaPs)
-    {
-        pap.vulture_pap = false; // mark as inactive initially
-    }
-
     while(true)
     {
+        // maps without a PaP (custom maps like Nacht) never get trigger_stubs
+        if (!isdefined(level.pack_a_punch) || !isarray(level.pack_a_punch.trigger_stubs))
+        {
+            wait 1;
+            continue;
+        }
+
         PaPs = level.pack_a_punch.trigger_stubs;
 
         foreach(pap in PaPs)
         {
-            pap_machine = pap.zbarrier;
-
-            if (!isDefined(pap) || !isDefined(pap_machine))
+            if (!isDefined(pap) || !isDefined(pap.zbarrier))
                 continue;
 
+            pap_machine = pap.zbarrier;
             is_on = pap_machine flag::get(#"Pack_A_Punch_on");
 
             // handle when it turns on
-            if (is_on && !pap.vulture_pap)
+            if (is_on && pap.vulture_pap !== true)
             {
                 pap thread vulture_add_new_objective(#"enh_objective", 3);
                 pap.vulture_pap = true;
@@ -326,7 +325,7 @@ PaPUpdate()
             }
 
             // handle when it turns off
-            else if (!is_on && pap.vulture_pap)
+            else if (!is_on && pap.vulture_pap === true)
             {
                 pap notify("release_objs");
                 pap.vulture_pap = false;
@@ -342,10 +341,16 @@ MagicBoxUpdate()
 {
 	level endon(#"end_game", #"game_ended");
 
+	// maps without a box never set level.chests
+	while (!isarray(level.chests))
+		wait 1;
+
 	// ffs treyarch...
 	foreach(chest in level.chests)
 	{
 		zbarrier = chest.zbarrier;
+		if (!isDefined(zbarrier))
+			continue;
 
 		collision = spawn("script_model", zbarrier.origin + (0, 0, -30), 1);
 		collision.angles = zbarrier.angles;
@@ -361,7 +366,7 @@ MagicBoxUpdate()
 
 	while(true)
 	{
-		if (level.chest_index != -1)
+		if (isDefined(level.chest_index) && level.chest_index != -1)
 		{
 			chest = level.chests[level.chest_index];
 			if (isDefined(chest))

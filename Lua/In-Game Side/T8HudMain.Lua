@@ -23,9 +23,20 @@ CoD.ScorePCNonGlobal = nil
 -- call overrides
 CoD.LoadShitAgain()
 
+local function PrepareEnhHud()
+      if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+            CoD.LoadAltHuds()
+      end
+
+      CoD.LoadShitAgain()
+end
+
 -- main hud
-LUI.createMenu[ "T7Hud_" .. Engine[@"GetCurrentMap"]() ] = function ( controller ) 
-      local self = LUI.createMenu.T7Hud_zm_factory( controller )
+local function BuildEnhHud( self, controller )
+      if self == nil or self.EnhHudBuilt then
+            return self
+      end
+      self.EnhHudBuilt = true
 
       Engine[ @"PrintInfo" ](0, "^2Loading Enhancement Huds...")
 
@@ -120,22 +131,6 @@ LUI.createMenu[ "T7Hud_" .. Engine[@"GetCurrentMap"]() ] = function ( controller
 
       HotkeyMgr.id = "HotkeyMgr"
 
-      -- gestures/callouts
-      local CalloutItems = CoD.EnhCalloutItems.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
-      CalloutItems:mergeStateConditions( {
-		{
-			stateName = "Visible",
-			condition = function ( menu, element, event )
-				local button = CoD.HUDUtility.EnhIsCalloutsButtonPressed( controller )
-				return button
-			end
-		}
-	} )
-      self:addElement( CalloutItems )
-	self.CalloutItems = CalloutItems
-
-      CalloutItems.id = "CalloutItems"
-
       -- debug lui stuff
       if Engine[@"getdvarint"]("shield_enh_lui_debug") == 1 then
             CoD.AddDebugWidgets(self, controller)
@@ -219,4 +214,41 @@ LUI.createMenu[ "T7Hud_" .. Engine[@"GetCurrentMap"]() ] = function ( controller
 
       CoD.LoadShitAgain()
       return self
+end
+
+if CoD.BO4GetMap() ~= "Custom" then
+      LUI.createMenu[ "T7Hud_" .. Engine[@"GetCurrentMap"]() ] = function ( controller )
+            PrepareEnhHud()
+            return BuildEnhHud( LUI.createMenu.T7Hud_zm_factory( controller ), controller )
+      end
+else
+      local function WrapFactoryHud()
+            if CoD.EnhFactoryHudWrapped then
+                  return
+            end
+
+            local factory = rawget( LUI.createMenu, "T7Hud_zm_factory" )
+            if type( factory ) ~= "function" then
+                  return
+            end
+
+            CoD.EnhFactoryHudWrapped = true
+            LUI.createMenu.T7Hud_zm_factory = function ( controller )
+                  PrepareEnhHud()
+                  return BuildEnhHud( factory( controller ), controller )
+            end
+      end
+
+      CoD.EnhFactoryHudWrapped = nil
+      WrapFactoryHud()
+
+      if not CoD.EnhFactoryHudRequire then
+            CoD.EnhFactoryHudRequire = true
+            local GameRequire = require
+            require = function ( ... )
+                  local result = GameRequire( ... )
+                  WrapFactoryHud()
+                  return result
+            end
+      end
 end

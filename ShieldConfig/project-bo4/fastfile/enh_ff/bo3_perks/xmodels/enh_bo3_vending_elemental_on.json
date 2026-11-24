@@ -1,0 +1,17 @@
+{
+    "name": "enh_bo3_vending_elemental_on",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_elemental_on.gltf",
+    "materials": {
+        "mtl_p7_zm_vending_marathon_coil": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_coil.json",
+        "mtl_p7_zm_vending_marathon_glass": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_glass.json",
+        "mtl_p7_zm_vending_marathon_light": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_light_on.json",
+        "mtl_p7_zm_vending_marathon_metal": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_metal.json",
+        "mtl_p7_zm_vending_marathon_paint": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_paint.json",
+        "mtl_p7_zm_vending_marathon_wood": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_wood.json",
+        "mtl_p7_zm_vending_marathon_plus": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_plus.json",
+        "mtl_p7_zm_vending_marathon_lebal": "bo3_perks/materials/enh_bo3_p7_zm_vending_marathon_lebal.json"
+    },
+    "collision": "hull"
+}

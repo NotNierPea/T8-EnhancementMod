@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo7_a_mod_glass",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo7_perks/enh_bo7_a_mod_glass_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            10,
+            10
+        ]
+    }
+}

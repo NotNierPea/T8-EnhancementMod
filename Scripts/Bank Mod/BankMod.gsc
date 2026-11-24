@@ -26,7 +26,7 @@ T8Bank()
     }
     #/
 
-    if(!GetDvarInt(#"shield_enh_BankMoney", 0)) 
+    if(!GetDvarInt(#"shield_enh_BankMoney", 0) || BO4CustomMap())
      return;
 
     callback::on_connect(&onPlayerConnect);

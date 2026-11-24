@@ -45,7 +45,7 @@ ClassicMode_RemoveSpecialists_Rework()
 
 func_should_drop_custom()
 {
-	return 1;
+	return isdefined(level.RandomClassicSpecials);
 }
 
 CheckDownedWeapon()

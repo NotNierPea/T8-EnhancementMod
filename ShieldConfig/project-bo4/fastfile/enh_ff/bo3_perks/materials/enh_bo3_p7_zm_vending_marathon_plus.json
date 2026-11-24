@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_p7_zm_vending_marathon_plus",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_bo3_i_t7_decal_metal_fasteners_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            2,
+            2
+        ]
+    }
+}

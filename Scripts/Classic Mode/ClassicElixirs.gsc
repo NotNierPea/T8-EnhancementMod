@@ -1,6 +1,6 @@
 ClassicMode_ElixirGum()
 {
-	if (!GetDvarInt("shield_enh_Gums", 0))
+	if (!GetDvarInt("shield_enh_Gums", 0) || BO4CustomMap())
 		return;
 	
 	ShieldLog("^1Init Classic Mode Custom Elixirs!!");

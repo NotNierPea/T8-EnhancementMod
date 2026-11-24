@@ -1,0 +1,22 @@
+{
+    "name": "enh_bo7_a_mod_c_on",
+    "template": "../templates/material_emissive_lit.json",
+    "textures": {
+        "glossMap": "bo7_perks/enh_bo7_a_mod_c_g.png,bc4,stream",
+        "normalMap": "bo7_perks/enh_bo7_a_mod_c_n.png,linear,stream",
+        "aoMap": "bo7_perks/enh_bo7_a_mod_c_o.png,bc4,stream",
+        "colorMap": "bo7_perks/enh_bo7_a_mod_c_c.png,stream",
+        "emissiveMap": "bo7_perks/enh_bo7_a_mod_c_e.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            10
+        ],
+        "emissiveTint1": [
+            1.5,
+            1.5,
+            1.5
+        ]
+    }
+}

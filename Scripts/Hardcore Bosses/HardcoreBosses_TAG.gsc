@@ -947,7 +947,7 @@ ChargeUpWipeArti()
 
     wait 50;
 
-    zm_powerup_nuke::grab_nuke(getplayers()[0]);
+    [[ @zm_powerup_nuke<scripts\zm\powerup\zm_powerup_nuke.gsc>::grab_nuke ]](getplayers()[0]);
     foreach (player in ReturnValidPlayers()) {
         player dodamage(player.health + 666, player.origin);
         continue;

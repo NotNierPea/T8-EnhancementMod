@@ -1,0 +1,13 @@
+{
+    "name": "enh_hb21_p6_zm_chugabud_glass",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_hb21_mtl_p6_zm_chugabud_glass_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            10,
+            10
+        ]
+    }
+}

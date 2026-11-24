@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_p7_zm_vending_wonder_21",
+    "template": "../templates/material_trans.json",
+    "textures": {
+        "colorMap": "bo3_perks/enh_bo3_mtl_p7_zm_vending_wonder_21_ca.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            2,
+            2
+        ]
+    }
+}

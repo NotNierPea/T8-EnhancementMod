@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_vending_speed_on",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_speed_on.gltf",
+    "materials": {
+        "mtl_p7_zm_vending_sleight": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight.json",
+        "mtl_p7_zm_vending_sleight_side": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_side.json",
+        "mtl_p7_zm_vending_sleight_detail": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_detail.json",
+        "mtl_p7_zm_vending_sleight_back": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_back.json",
+        "mtl_p7_zm_vending_sleight_coil": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_coil.json",
+        "mtl_p7_zm_vending_sleight_sign": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_sign_on.json",
+        "mtl_p7_zm_vending_sleight_glass": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_glass.json"
+    },
+    "collision": "hull"
+}

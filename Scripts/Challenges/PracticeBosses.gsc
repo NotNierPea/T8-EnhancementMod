@@ -1031,7 +1031,7 @@ TryGiveOptionLoadout(params) {
         }
         self clientfield::increment_to_player("zm_shield_break_rumble");
         self thread zm_audio::create_and_play_dialog(#"shield", #"destroy");
-        self thread riotshield::player_take_riotshield();
+        self thread [[ @riotshield<scripts\zm\weapons\zm_weap_riotshield.gsc>::player_take_riotshield ]]();
 
         self takeweapon(weapon);
         self notify(#"destroy_riotshield");

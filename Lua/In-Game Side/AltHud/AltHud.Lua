@@ -5445,6 +5445,7 @@ CoD.LoadAltHuds = function()
       }      
 
       -- for classic mode
+      local PreviousZMPerkVaporItem = CoD.ZMPerkVaporItem
       CoD.ZMPerkVaporItem = InheritFrom( LUI.UIElement )
       CoD.ZMPerkVaporItem.__defaultWidth = 70
       CoD.ZMPerkVaporItem.__defaultHeight = 98
@@ -5569,10 +5570,14 @@ CoD.LoadAltHuds = function()
             --end
 
             --CoD.EnhModPrintInfo("VaporItems for classic...")
-            
+
             return self
       end
-     
+
+      if PreviousZMPerkVaporItem then
+            PreviousZMPerkVaporItem.new = CoD.ZMPerkVaporItem.new
+      end
+
       CoD.ZMPerkVaporItem.__resetProperties = function ( f14_arg0 )
             f14_arg0.AltarName:completeAnimation()
             f14_arg0.VaporIcon:completeAnimation()

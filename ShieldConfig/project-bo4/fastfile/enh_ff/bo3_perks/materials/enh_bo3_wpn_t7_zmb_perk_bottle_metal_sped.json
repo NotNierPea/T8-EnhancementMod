@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_wpn_t7_zmb_perk_bottle_metal_sped",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo3_perks/enh_bo3_i_wpn_t7_zmb_perk_bottle_metal_g.png,bc4,stream",
+        "normalMap": "bo3_perks/enh_bo3_i_wpn_t7_zmb_perk_bottle_metal_n.png,linear,stream",
+        "aoMap": "bo3_perks/enh_bo3_i_wpn_t7_zmb_perk_bottle_metal_o.png,bc4,stream",
+        "colorMap": "bo3_perks/enh_bo3_i_wpn_t7_zmb_perk_bottle_metal_sped_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            4
+        ]
+    }
+}

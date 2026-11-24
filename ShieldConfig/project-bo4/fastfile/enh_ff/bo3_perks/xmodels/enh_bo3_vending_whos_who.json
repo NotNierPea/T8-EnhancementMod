@@ -1,0 +1,11 @@
+{
+    "name": "enh_bo3_vending_whos_who",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_whos_who.gltf",
+    "materials": {
+        "mtl_p6_zm_vending_chugabud": "bo3_perks/materials/enh_hb21_p6_zm_vending_chugabud.json",
+        "mtl_p6_zm_chugabud_glass": "bo3_perks/materials/enh_hb21_p6_zm_chugabud_glass.json"
+    },
+    "collision": "hull"
+}

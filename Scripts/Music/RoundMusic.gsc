@@ -1,14 +1,12 @@
 detour zm_audio<scripts\zm_common\zm_audio.gsc>::sndmusicsystem_playstate(state, var_ceca37b = 0) {
-    if (state === "game_over" && GetDvarInt(#"shield_enh_Round_Music", 0) && !GetDvarInt(#"shield_enh_Round_Music_Normal_GameOver", 0))
+    if (state === "game_over" && GetDvarInt(#"shield_enh_Round_Music", 0) && (!GetDvarInt(#"shield_enh_Round_Music_Normal_GameOver", 0) || math::cointoss()))
     {
-        PlayRandomGameOverMusic();
-        return;
-    }
-    
-    if (state === "game_over" && GetDvarInt(#"shield_enh_Round_Music", 0) && math::cointoss() && AnyGameoverDvarIsOn())
-    {
-        PlayRandomGameOverMusic();
-        return;
+        game_over = RandomGameOverMusic();
+        if (isdefined(game_over))
+        {
+            zm_audio::musicstate_create("enh_game_over", 5, game_over);
+            state = "enh_game_over";
+        }
     }
 
     return zm_audio::sndmusicsystem_playstate(state, var_ceca37b);
@@ -100,115 +98,98 @@ RoundMusicShouldPlay()
     return true;
 }
 
-AnyGameoverDvarIsOn()
+RandomGameOverMusic()
 {
+    states = [];
+
     if (GetDvarInt(#"shield_enh_Round_Music_Shadows_GameOver", 0))
     {
-        return true;
+        array::add(states, "enh_shadows_gameover", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_Zet_GameOver", 0))
     {
-        return true;
+        array::add(states, "enh_zet_gameover", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_OG_GameOver", 0))
     {
-        return true;
+        array::add(states, "enh_og_gameover", true);
     }
 
-    return false;
-}
+    if (!states.size)
+        return undefined;
 
-PlayRandomGameOverMusic()
-{
-    bundles_sounds = [];
-
-    if (GetDvarInt(#"shield_enh_Round_Music_Shadows_GameOver", 0))
-    {
-        array::add(bundles_sounds, 41, true);
-    }
-
-    if (GetDvarInt(#"shield_enh_Round_Music_Zet_GameOver", 0))
-    {
-        array::add(bundles_sounds, 58, true);
-    }
-
-    if (GetDvarInt(#"shield_enh_Round_Music_OG_GameOver", 0))
-    {
-        array::add(bundles_sounds, 59, true);
-    }
-
-    SoundToPlay = array::random(bundles_sounds);
-
-    // ignore checks -> true, to play in frontend lol
-    if (isDefined(SoundToPlay))
-        ShieldPlay(true, false, SoundToPlay, true);
+    return array::random(states);
 }
 
 PlayRandomStartMusic()
 {
-    bundles_sounds = [];
+    states = [];
 
     if (GetDvarInt(#"shield_enh_Round_Music_Shadows", 0))
     {
-        array::add(bundles_sounds, 30, true);
-        array::add(bundles_sounds, 31, true);
-        array::add(bundles_sounds, 32, true);
-        array::add(bundles_sounds, 33, true);
-        array::add(bundles_sounds, 34, true);
-        array::add(bundles_sounds, 35, true);
-        array::add(bundles_sounds, 36, true);
-        array::add(bundles_sounds, 37, true);
+        array::add(states, "enh_shadows_start1", true);
+        array::add(states, "enh_shadows_start2", true);
+        array::add(states, "enh_shadows_start3", true);
+        array::add(states, "enh_shadows_start4", true);
+        array::add(states, "enh_shadows_start5", true);
+        array::add(states, "enh_shadows_start3_long", true);
+        array::add(states, "enh_shadows_start4_long", true);
+        array::add(states, "enh_shadows_start5_long", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_Zet", 0))
     {
-        array::add(bundles_sounds, 50, true);
-        array::add(bundles_sounds, 51, true);
-        array::add(bundles_sounds, 52, true);
-        array::add(bundles_sounds, 53, true);
+        array::add(states, "enh_zet_start1", true);
+        array::add(states, "enh_zet_start2", true);
+        array::add(states, "enh_zet_start3", true);
+        array::add(states, "enh_zet_start4", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_OG", 0))
     {
-        array::add(bundles_sounds, 200, true);
+        array::add(states, "enh_og_round_start", true);
     }
 
-    SoundToPlay = array::random(bundles_sounds);
-
-    if (isDefined(SoundToPlay) && RoundMusicShouldPlay())
-        ShieldPlay(true, false, SoundToPlay);
+    PlayRoundMusicStates("enh_round_start", states);
 }
 
 PlayRandomEndMusic()
 {
-    bundles_sounds = [];
+    states = [];
 
     if (GetDvarInt(#"shield_enh_Round_Music_Shadows", 0))
     {
-        array::add(bundles_sounds, 38, true);
-        array::add(bundles_sounds, 39, true);
-        array::add(bundles_sounds, 40, true);
+        array::add(states, "enh_shadows_end1", true);
+        array::add(states, "enh_shadows_end2", true);
+        array::add(states, "enh_shadows_end3", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_Zet", 0))
     {
-        array::add(bundles_sounds, 55, true);
-        array::add(bundles_sounds, 56, true);
-        array::add(bundles_sounds, 57, true);
-        array::add(bundles_sounds, 54, true);
+        array::add(states, "enh_zet_end1", true);
+        array::add(states, "enh_zet_end2", true);
+        array::add(states, "enh_zet_end3", true);
+        array::add(states, "enh_zet_end4", true);
     }
 
     if (GetDvarInt(#"shield_enh_Round_Music_OG", 0))
     {
-        array::add(bundles_sounds, 201, true);
+        array::add(states, "enh_og_round_end", true);
     }
 
-    SoundToPlay = array::random(bundles_sounds);
+    PlayRoundMusicStates("enh_round_end", states);
+}
 
-    if (isDefined(SoundToPlay) && RoundMusicShouldPlay())
-        ShieldPlay(true, false, SoundToPlay);
+PlayRoundMusicStates(name, states)
+{
+    if (!states.size || !RoundMusicShouldPlay())
+        return;
+
+    zm_audio::musicstate_create(name, 3);
+    level.musicsystem.states[name].musarray = states;
+    level thread zm_audio::sndmusicsystem_playstate(name);
 }
 
 RoundMusic()

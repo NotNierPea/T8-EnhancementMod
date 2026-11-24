@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_p7_zm_vending_marathon_wood",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "#hash_903dd7f6bd2ee1ed",
+        "normalMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_marathon_wood_n.png,linear,stream",
+        "aoMap": "bo3_perks/enh_bo3_i_mtl_p7_zm_vending_marathon_wood_o.png,bc4,stream",
+        "colorMap": "bo3_perks/enh_bo3_bake_mtl_p7_zm_vending_marathon_wood.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            4
+        ]
+    }
+}

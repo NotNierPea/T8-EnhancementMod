@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo7_vending_elemental",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo7_elemental.gltf",
+    "scale": 1.0,
+    "materials": {
+        "t10_zm_machine_elemental_pop": "bo7_perks/materials/enh_bo7_elemental_pop.json",
+        "t10_zm_machine_elemental_pop_light": "bo7_perks/materials/enh_bo7_elemental_pop_light.json",
+        "t10_zm_machine_elemental_pop_screen": "bo7_perks/materials/enh_bo7_elemental_pop_screen.json",
+        "t10_zm_machine_elemental_pop_sign": "bo7_perks/materials/enh_bo7_elemental_pop_sign.json",
+        "t10_zm_machine_elemental_pop_glass": "bo7_perks/materials/enh_bo7_elemental_pop_glass.json"
+    },
+    "stream": true,
+    "collision": "hull"
+}

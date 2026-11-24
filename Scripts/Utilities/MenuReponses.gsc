@@ -9,11 +9,8 @@ MenuResponseSystem()
 	{
 		if (!IsBot(player))
 		{
-			player.IsPlayingGesture = false;
-
 			player callback::function_d8abfc3d(#"menu_response", &TryMenuResponse);
 			player callback::function_d8abfc3d(#"menu_response", &TryHotkeyResponse);
-			player callback::function_d8abfc3d(#"menu_response", &TryGestureResponse);
 			player callback::function_d8abfc3d(#"menu_response", &TryClassChange);
 			player callback::function_d8abfc3d(#"menu_response", &TryMainQuestContinue);
 			player callback::function_d8abfc3d(#"menu_response", &TryBoxPatchResponse);

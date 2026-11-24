@@ -1,0 +1,16 @@
+{
+    "name": "enh_hb21_p6_zm_vending_chugabud",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo3_perks/enh_hb21_mtl_zombie_vending_chug_a_bud_g.png,bc4,stream",
+        "normalMap": "bo3_perks/enh_hb21_mtl_zombie_vending_chug_a_bud_n.png,linear,stream",
+        "aoMap": "#hash_bfd1eb9d1e41b805",
+        "colorMap": "bo3_perks/enh_hb21_mtl_zombie_vending_chug_a_bud_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0,
+            4
+        ]
+    }
+}

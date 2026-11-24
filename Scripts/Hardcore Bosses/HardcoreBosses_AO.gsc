@@ -294,7 +294,7 @@ MonitorSoulBoxNuke()
 			self.Overpowering = true;
 
             // better?
-            zm_powerup_nuke::grab_nuke(getplayers()[0]);
+            [[ @zm_powerup_nuke<scripts\zm\powerup\zm_powerup_nuke.gsc>::grab_nuke ]](getplayers()[0]);
 
             self playsound(#"hash_58d1c989a1ea4137");
 

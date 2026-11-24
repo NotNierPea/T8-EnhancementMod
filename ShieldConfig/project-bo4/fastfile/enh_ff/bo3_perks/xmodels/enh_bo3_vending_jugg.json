@@ -1,0 +1,14 @@
+{
+    "name": "enh_bo3_vending_jugg",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_vending_jugg.gltf",
+    "materials": {
+        "mtl_p7_zm_vending_jugg": "bo3_perks/materials/enh_bo3_p7_zm_vending_jugg.json",
+        "mtl_p7_zm_vending_jugg_bottom": "bo3_perks/materials/enh_bo3_p7_zm_vending_jugg_bottom.json",
+        "mtl_p7_zm_vending_jugg_top": "bo3_perks/materials/enh_bo3_p7_zm_vending_jugg_top.json",
+        "mtl_p7_zm_vending_jugg_sign": "bo3_perks/materials/enh_bo3_p7_zm_vending_jugg_sign.json",
+        "mtl_p7_zm_vending_sleight_coil": "bo3_perks/materials/enh_bo3_p7_zm_vending_sleight_coil.json"
+    },
+    "collision": "hull"
+}

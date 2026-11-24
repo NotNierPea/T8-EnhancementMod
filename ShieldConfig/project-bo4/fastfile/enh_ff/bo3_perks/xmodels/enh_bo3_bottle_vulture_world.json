@@ -1,0 +1,13 @@
+{
+    "name": "enh_bo3_bottle_vulture_world",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_bottle_vulture_world.gltf",
+    "materials": {
+        "mtl_wpn_t7_zmb_perk_bottle_metal_mule": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_metal_mule.json",
+        "mtl_wpn_t7_zmb_perk_bottle_water_mule": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_water_mule.json",
+        "mtl_wpn_t7_zmb_perk_bottle_paper_mule": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_paper_mule.json",
+        "mtl_wpn_t7_zmb_perk_bottle_glass": "bo3_perks/materials/enh_bo3_wpn_t7_zmb_perk_bottle_glass.json"
+    },
+    "collision": "none"
+}

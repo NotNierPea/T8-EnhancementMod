@@ -1,0 +1,8 @@
+model,enh_bo7_vending_vulture
+model,enh_bo7_vending_vulture_on
+model,enh_bo7_vending_elemental
+model,enh_bo7_vending_elemental_on
+xanim,enh_bo7_vulture_inactive
+xanim,enh_bo7_vulture_power_on
+xanim,enh_bo7_vulture_purchasing
+xanim,enh_bo7_vulture_attack
