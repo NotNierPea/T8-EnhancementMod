@@ -247,6 +247,10 @@ CoD.MorePlayersFixesReload = function()
                         end
                         f2_local2 = f2_local2 + 1
                   end
+                  -- (the engine's are for clients 0 to 3)
+                  if CoD.EnhReviveIcons then
+                        CoD.EnhReviveIcons( f2_arg0, f2_arg1 )
+                  end
             end
             f2_arg0.m_inputDisabled = true
             if LUI.DEV ~= nil then

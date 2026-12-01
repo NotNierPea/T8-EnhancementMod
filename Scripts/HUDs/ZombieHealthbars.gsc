@@ -64,6 +64,13 @@ AddZombieHealthBars()
 
 objective_visibility_init()
 {
+	// (a bot has no HUD; 60 of them looking at every zombie were half of all the scripts' time)
+	if (isbot(self))
+		return;
+
+	// (one loop a player, not one more with every spawn)
+	self notify(#"enh_objective_visibility");
+	self endon(#"enh_objective_visibility");
 	level endon("end_game");
 	self endon("disconnect");
 	wait 0.05;
@@ -76,7 +83,10 @@ objective_visibility_init()
 
 	while(true)
 	{
-		wait 0.05;
+		if (MorePlayersOn())
+			wait 0.15;
+		else
+			wait 0.05;
 
 		// get ALL, even ingore ones
 		a_ai_enemies = [];
@@ -94,13 +104,18 @@ objective_visibility_init()
 
 		foreach(zomb in a_ai_valid_enemies)
 		{
-			if(self is_looking_at(zomb) && isdefined(zomb.number) && !IsInArray(self.zomb_array, zomb))
+			if (!isdefined(zomb.number))
+				continue;
+
+			b_looking = self is_looking_at(zomb);
+
+			if(b_looking && !IsInArray(self.zomb_array, zomb))
 			{
 				self LUINotifyEvent(#"enhancement_objective_visibility", 2, zomb.number, 1);
 				array::add(self.zomb_array, zomb);
 			}
 
-			if(!self is_looking_at(zomb) && isdefined(zomb.number) && IsInArray(self.zomb_array, zomb) || !isDefined(zomb.first_time_waypoint) && isdefined(zomb.number))
+			if(!b_looking && IsInArray(self.zomb_array, zomb) || !isDefined(zomb.first_time_waypoint))
 			{
 				self LUINotifyEvent(#"enhancement_objective_visibility", 2, zomb.number, 0);
 				if(IsInArray(self.zomb_array, zomb))

@@ -41,6 +41,13 @@ detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_94419264()
 
 	waitframe(1);
 
+	// (a bot's only for what it's about to use)
+	if (isbot(self))
+	{
+		self UnitriggersBot();
+		return;
+	}
+
 	if (isdefined(level.var_dc25ba05) && level.var_dc25ba05)
 		self thread [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_358a2fc7 ]]();
 
@@ -74,7 +81,47 @@ detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_94419264()
 		}
 
 		self [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_ba088f52 ]](trigger);
+
 		waitframe(1);
+	}
+}
+
+// the trigger a bot is about to use
+BotUnitrigger()
+{
+	if (!isdefined(self.bot) || !isdefined(self.bot.interact))
+		return undefined;
+
+	e_interact = self.bot.interact;
+
+	if (isentity(e_interact))
+		return undefined;
+
+	if (isdefined(e_interact.trigger_stub))
+		return e_interact.trigger_stub;
+
+	if (isdefined(e_interact.unitrigger_stub))
+		return e_interact.unitrigger_stub;
+
+	return isdefined(e_interact.script_unitrigger_type) ? e_interact : undefined;
+}
+
+UnitriggersBot()
+{
+	while (true)
+	{
+		if (self.var_13a302d2.size > 0 || isdefined(self BotUnitrigger()))
+		{
+			self UnitriggersNear();
+
+			foreach (trigger in self.var_13a302d2)
+			{
+				if (isdefined(trigger))
+					self [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_71b67b2a ]](trigger);
+			}
+		}
+
+		wait 0.25;
 	}
 }
 
@@ -122,6 +169,16 @@ UnitriggersNear()
 
 	if (!isalive(self) || !self MorePlayersHints())
 		return;
+
+	if (isbot(self))
+	{
+		stub = self BotUnitrigger();
+
+		if (isdefined(stub))
+			self UnitriggersMake(array(stub), n_player, 0);
+
+		return;
+	}
 
 	n_made = 0;
 	str_zone = isdefined(self.cached_zone_name) ? self.cached_zone_name : self.var_50a1b1f6;

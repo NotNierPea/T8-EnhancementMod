@@ -1355,11 +1355,30 @@ detour bot<scripts\core_common\bots\bot.gsc>::update_loop() {
             return;
         }
 
-        // without an enemy every third frame, in turns; with one every frame as the game's (the actions aim and fire a step an update)
+        // in turns: without an enemy every third frame, with one every frame as the game's (the actions aim and fire a step an update); with more than 16 players not all of them in one frame
         n_frame++;
+        n_turns = 1 + int((level.players.size - 1) / 16);
 
-        if (n_frame % 3 && !isdefined(self.enemy) && !isdefined(self.favoriteenemy) && !isdefined(self.bot.revivetarget)) {
-            waitframe(1);
+        if (!isdefined(self.enemy) && !isdefined(self.favoriteenemy) && !isdefined(self.bot.revivetarget))
+            n_turns *= 3;
+
+        // (a revive: the button is held by a tap an update)
+        if (isdefined(self.bot.revivetarget)) {
+            if (distancesquared(self.origin, self.bot.revivetarget.origin) < 200 * 200)
+                n_turns = 1;
+            else if (n_turns > 3)
+                n_turns = 3;
+        }
+
+        // (until its turn, a fifth of a second at most: a revive may come)
+        n_left = (n_turns - n_frame % n_turns) % n_turns;
+
+        if (n_left > 0) {
+            if (n_left > 4)
+                n_left = 4;
+
+            waitframe(n_left);
+            n_frame += n_left - 1;
             continue;
         }
 
@@ -1369,7 +1388,13 @@ detour bot<scripts\core_common\bots\bot.gsc>::update_loop() {
 
         if (!self isplayinganimscripted() && !self arecontrolsfrozen() && !self function_5972c3cf() && !self isinvehicle() && !self util::isflashed() && isdefined(self.sessionstate) && self.sessionstate == "playing") {
             self bot_action::update();
-            self thread bot_position::update(self.bot.tacbundle);
+
+            // (the tactical queries' queue takes one a frame, waiting in it costs)
+            if (level.players.size <= 16 || isdefined(self.bot.revivetarget) || !isdefined(self.enh_next_position) || gettime() >= self.enh_next_position) {
+                self.enh_next_position = gettime() + level.players.size * 40;
+                self thread bot_position::update(self.bot.tacbundle);
+            }
+
             self bot_stance::update(self.bot.tacbundle);
             self bot::update_swim();
         } else {
@@ -1406,11 +1431,16 @@ detour zm_bot<scripts\zm_common\bots\zm_bot.gsc>::function_69745ea0() {
             allenemies = self getenemiesinradius(self.origin, maxsightdist);
             allenemies = arraysortclosest(allenemies, self.origin);
             visibleenemy = allenemies[0];
+            n_looks = 0;
             foreach (enemy in allenemies) {
                 if (self cansee(enemy, 2500)) {
                     visibleenemy = enemy;
                     break;
                 }
+                // (each look is a trace)
+                n_looks++;
+                if (n_looks >= 8)
+                    break;
             }
             if (isdefined(visibleenemy) && isdefined(self.favoriteenemy) && self cansee(self.favoriteenemy, 2500)) {
                 if (distance(self.origin, visibleenemy.origin) < distance(self.origin, self.favoriteenemy.origin) * 0.9) {
@@ -1421,7 +1451,7 @@ detour zm_bot<scripts\zm_common\bots\zm_bot.gsc>::function_69745ea0() {
             }
         }
 
-        wait randomFloatRange(0.15, 0.25);
+        wait randomFloatRange(0.15, 0.25) * (1 + int((level.players.size - 1) / 16));
     }
 }
 
@@ -1563,6 +1593,7 @@ MorePlayersPatches()
 
     callback::on_disconnect(&on_player_disconnect);
     callback::on_disconnect(&UnitriggersDisconnect);
+    callback::on_laststand(&MorePlayersLaststand);
 
     level thread MorePlayersFields();
 }

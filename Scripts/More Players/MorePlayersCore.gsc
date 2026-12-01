@@ -620,3 +620,237 @@ detour zm_trial_towers_boss<scripts\zm_common\trials\zm_trial_towers_boss.gsc>::
 	MorePlaces("s_zm_towers_port_to_boss");
 	return [[ @zm_trial_towers_boss<scripts\zm_common\trials\zm_trial_towers_boss.gsc>::function_8318a404 ]]();
 }
+
+// a player past the fourth is being revived: their revive icon's text and ring (MorePlayersHud.Lua), the engine's are for clients 0 to 3
+MorePlayersReviving(n_player, n_reviver, n_time, n_done)
+{
+	foreach (player in getplayers())
+	{
+		if (!isbot(player))
+			player luinotifyevent(#"enh_reviving", 4, n_player, n_reviver, n_time, n_done);
+	}
+}
+
+detour zm_laststand<scripts\zm_common\zm_laststand.gsc>::revive_do_revive(e_revivee, w_reviver, w_revive_tool, t_secondary)
+{
+	if (!isplayer(e_revivee) || e_revivee getentitynumber() <= 3)
+		return [[ @zm_laststand<scripts\zm_common\zm_laststand.gsc>::revive_do_revive ]](e_revivee, w_reviver, w_revive_tool, t_secondary);
+
+	n_player = e_revivee getentitynumber();
+	n_time = self zm_laststand::revive_get_revive_time(e_revivee);
+	n_done = 0;
+
+	if (isdefined(e_revivee.var_6fc48a11) && n_time > 0)
+		n_done = e_revivee.var_6fc48a11 / n_time;
+
+	if (n_done < 0)
+		n_done = 0;
+
+	MorePlayersReviving(n_player, self getentitynumber() + 1, int(n_time * 1000), int(n_done * 1000));
+	revived = [[ @zm_laststand<scripts\zm_common\zm_laststand.gsc>::revive_do_revive ]](e_revivee, w_reviver, w_revive_tool, t_secondary);
+	MorePlayersReviving(n_player, 0, 0, 0);
+	return revived;
+}
+
+// a player past the fourth went down: their revive icon (MorePlayersHud.Lua), told by the server as far players aren't in a client's snapshot
+MorePlayersLaststand()
+{
+	if (MorePlayersOn() && self getentitynumber() > 3)
+		level thread MorePlayersDown(self, self getentitynumber());
+}
+
+MorePlayersDown(player, n_player)
+{
+	level notify("enh_down_" + n_player);
+	level endon("enh_down_" + n_player);
+
+	// (the time is set after the callback)
+	waitframe(1);
+
+	n_total = 0;
+	n_next = 0;
+
+	while (isdefined(player) && isdefined(player.laststand) && player.laststand)
+	{
+		if (gettime() >= n_next)
+		{
+			n_next = gettime() + 1000;
+			n_left = 45;
+
+			if (isdefined(player.bleedout_time))
+				n_left = player.bleedout_time;
+
+			if (n_left > n_total)
+				n_total = n_left;
+
+			MorePlayersTellDown(n_player, 1, int(n_left * 1000), int(n_total * 1000));
+		}
+
+		wait 0.1;
+	}
+
+	MorePlayersTellDown(n_player, 0, 0, 0);
+}
+
+MorePlayersTellDown(n_player, n_down, n_left, n_total)
+{
+	foreach (player in getplayers())
+	{
+		if (!isbot(player))
+			player luinotifyevent(#"enh_down", 4, n_player, n_down, n_left, n_total);
+	}
+}
+
+// who of the bots revives whom: the game's has a path made for every bot and every downed player, at each spawn, down, revive and death (60 players: the server fell behind)
+detour bot<scripts\core_common\bots\bot.gsc>::function_301f229d(team)
+{
+	if (!MorePlayersOn())
+		return [[ @bot<scripts\core_common\bots\bot.gsc>::function_301f229d ]](team);
+
+	if (isdefined(level.enh_revive_assign) && level.enh_revive_assign)
+		return;
+
+	level.enh_revive_assign = 1;
+	level thread MorePlayersReviveAssign(team);
+}
+
+// the nearest bots to the downed, once for all that happened meanwhile
+MorePlayersReviveAssign(team)
+{
+	wait 0.5;
+	level.enh_revive_assign = 0;
+
+	a_down = [];
+	a_bots = [];
+
+	foreach (player in getplayers(team))
+	{
+		if (!isalive(player))
+			continue;
+
+		if (isdefined(player.revivetrigger))
+		{
+			if (!(isdefined(player.revivetrigger.beingrevived) && player.revivetrigger.beingrevived))
+				a_down[a_down.size] = player;
+
+			continue;
+		}
+
+		if (isbot(player) && isdefined(player.bot) && !(isdefined(player.is_reviving_any) && player.is_reviving_any) && player ai::get_behavior_attribute("revive"))
+			a_bots[a_bots.size] = player;
+	}
+
+	// those on their way go on
+	a_covered = [];
+	a_free = [];
+
+	foreach (e_bot in a_bots)
+	{
+		e_target = e_bot bot::get_revive_target();
+
+		if (isdefined(e_target) && isinarray(a_down, e_target) && !isdefined(a_covered[e_target getentitynumber()]) && distancesquared(e_bot.origin, e_target.origin) < 2000 * 2000)
+		{
+			a_covered[e_target getentitynumber()] = 1;
+			continue;
+		}
+
+		a_free[a_free.size] = e_bot;
+	}
+
+	a_idle = a_free;
+
+	foreach (e_target in a_down)
+	{
+		if (isdefined(a_covered[e_target getentitynumber()]))
+			continue;
+
+		v_target = getclosestpointonnavmesh(e_target.origin, 64, 32);
+
+		if (!isdefined(v_target))
+			continue;
+
+		for (n_try = 0; n_try < 2; n_try++)
+		{
+			e_bot = arraygetclosest(v_target, a_free, 2000);
+
+			if (!isdefined(e_bot))
+				break;
+
+			arrayremovevalue(a_free, e_bot);
+
+			if (!(e_bot MorePlayersReach(v_target)))
+				continue;
+
+			arrayremovevalue(a_idle, e_bot);
+			e_bot bot::set_revive_target(e_target);
+			e_bot bot_position::reset();
+			break;
+		}
+	}
+
+	foreach (e_bot in a_idle)
+	{
+		if (isdefined(e_bot bot::get_revive_target()))
+		{
+			e_bot bot::clear_revive_target();
+			e_bot bot_position::reset();
+		}
+	}
+}
+
+// a way to there, not over 2000
+MorePlayersReach(v_target)
+{
+	if (tracepassedonnavmesh(self.origin, v_target, 15))
+		return true;
+
+	v_start = getclosestpointonnavmesh(self.origin, 64, 32);
+
+	if (!isdefined(v_start))
+		return false;
+
+	path = generatenavmeshpath(v_start, v_target, self);
+	return isdefined(path) && isdefined(path.pathpoints) && path.pathpoints.size > 0 && path.pathdistance <= 2000;
+}
+
+// a downed player's trigger asks every player ten times a second, twice: the answers that are sure, without the rest
+MorePlayersWaterRevive()
+{
+	return isdefined(level.can_revive_use_depthinwater_test) && level.can_revive_use_depthinwater_test;
+}
+
+detour zm_laststand<scripts\zm_common\zm_laststand.gsc>::can_revive(e_revivee, ignore_sight_checks, ignore_touch_checks)
+{
+	// (far from the trigger)
+	if (MorePlayersOn() && !(isdefined(ignore_touch_checks) && ignore_touch_checks) && !isdefined(level.revive_trigger_should_ignore_sight_checks) && !MorePlayersWaterRevive()
+		&& isdefined(e_revivee.revivetrigger) && distancesquared(self.origin, e_revivee.revivetrigger.origin) > 300 * 300)
+		return false;
+
+	return [[ @zm_laststand<scripts\zm_common\zm_laststand.gsc>::can_revive ]](e_revivee, ignore_sight_checks, ignore_touch_checks);
+}
+
+// (the sceptre's and the gravity spikes' revive only while it's on that player; the game looked up their place in the map first)
+detour zm_weap_scepter<scripts\zm\weapons\zm_weap_scepter.gsc>::function_d5c9a81(e_revivee)
+{
+	if (MorePlayersOn() && !(isdefined(e_revivee.var_4fc8bf2a) && e_revivee.var_4fc8bf2a) && !MorePlayersWaterRevive())
+		return false;
+
+	return [[ @zm_weap_scepter<scripts\zm\weapons\zm_weap_scepter.gsc>::function_d5c9a81 ]](e_revivee);
+}
+
+detour zm_weap_gravityspikes<scripts\zm\weapons\zm_weap_gravityspikes.gsc>::function_d5c9a81(e_revivee)
+{
+	if (MorePlayersOn() && !(isdefined(e_revivee.var_4fc8bf2a) && e_revivee.var_4fc8bf2a) && !MorePlayersWaterRevive())
+		return false;
+
+	return [[ @zm_weap_gravityspikes<scripts\zm\weapons\zm_weap_gravityspikes.gsc>::function_d5c9a81 ]](e_revivee);
+}
+
+// a trace ahead each time someone aims, for enemy players: none in zombies
+detour dialog_shared<scripts\core_common\dialog_shared.gsc>::enemy_threat()
+{
+	if (MorePlayersOn())
+		return;
+
+	return [[ @dialog_shared<scripts\core_common\dialog_shared.gsc>::enemy_threat ]]();
+}

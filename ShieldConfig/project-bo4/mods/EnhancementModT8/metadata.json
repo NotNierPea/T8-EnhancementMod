@@ -2050,6 +2050,20 @@
         },
         {
             "type": "eventstring",
+            "name": "enh_reviving",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "enh_down",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
             "name": "extraperks_icon",
             "mode": [
                 "zm"

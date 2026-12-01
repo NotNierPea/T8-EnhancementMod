@@ -358,6 +358,174 @@ local function FillOwn( list, own )
 	list:subscribeToModel( player.character, Icon )
 end
 
+------------------------ revive icons
+
+--[[
+	The engine's revive icons are for clients 0 to 3 (setupBleedOutWidget has a table of four a local client). From the
+	fifth player on the same widget stands on the player's entity, as Blackout's revive prompt does (at the screen's edge
+	out of view, smaller far away). Who is down comes from the server as "enh_down" each second (MorePlayersCore.gsc:
+	player, 1 or 0, the time left and the whole time in ms), who revives them as "enh_reviving" (player, reviver + 1 or 0,
+	the revive's time in ms, how much of it is done in thousandths): the reviver has the icon in the middle of the screen,
+	as the engine's.
+]]
+local REVIVE_CLIENTS = 127
+local REVIVE_LOST = 8000
+local REVIVE_HEIGHT = 30
+local REVIVE_SCALE = 0.45
+
+local function NewRevive( menu, controller, client, model )
+	local holder = LUI.UIElement.new( 0, 0, 0, 0, 0, 0, 0, 0 )
+	holder.id = "EnhRevive" .. client
+	holder:setModel( model, controller )
+	holder:setEntityContainerClamp( true )
+	holder:setEntityContainerScale( true )
+
+	local widget = CoD.ZM_Revive.new( menu, controller, 0, 0, 0, CoD.ZM_Revive.__defaultWidth, 0, 0, 0, CoD.ZM_Revive.__defaultHeight )
+	widget:setModel( model, controller )
+	widget:setScale( REVIVE_SCALE, REVIVE_SCALE )
+	holder:addElement( widget )
+	holder.widget = widget
+	menu:sendInitializationEvents( controller, widget )
+	menu.fullscreenContainer:addElement( holder )
+	return holder
+end
+
+CoD.EnhReviveIcons = function ( menu, controller )
+	local container = menu.fullscreenContainer
+	local root = DataSources.WorldSpaceIndicators.getModel( controller )
+	if container == nil or root == nil or container.enhRevives or CoD.ZM_Revive == nil then
+		return
+	end
+
+	container.enhRevives = {}
+	for client = GAME_CLIENTS, REVIVE_CLIENTS - 1 do
+		local model = root:create( "bleedOutModel" .. client )
+		for _, name in ipairs( { "clockPercent", "bleedOutPercent", "stateFlags", "arrowAngle", "hide", "direction", "enhDown" } ) do
+			model:create( name ):set( 0 )
+		end
+		model:create( "clamped" ):set( false )
+		model:create( "playerName" ):set( "" )
+		model:create( "prompt" ):set( @"zmui/revive" )
+
+		local item = {}
+		item.Place = function ( middle )
+			if item.middle == middle then
+				return
+			end
+			item.middle = middle
+			if middle then
+				item.holder:setEntityContainerStopUpdating( true )
+				item.holder:setLeftRight( 0.5, 0.5, 0, 0 )
+				item.holder:setTopBottom( 0.5, 0.5, 0, 0 )
+				item.holder:setScale( 1, 1 )
+			else
+				item.holder:setLeftRight( 0, 0, 0, 0 )
+				item.holder:setTopBottom( 0, 0, 0, 0 )
+				item.holder:setEntityContainerStopUpdating( false )
+				item.holder:setupEntityContainer( client, 0, 0, REVIVE_HEIGHT )
+			end
+		end
+		item.Tick = function ()
+			item.ticking = nil
+			if item.reviver == nil then
+				return
+			end
+			local passed = Engine[@"milliseconds"]() - item.start
+			-- (its end lost: the reviver left)
+			if passed > item.total * ( 1 - item.done ) + 1000 then
+				item.reviver = nil
+				item.Update()
+				return
+			end
+			model:create( "clockPercent" ):set( math.min( 1, item.done + passed / item.total ) )
+			item.ticking = true
+			container:addElement( LUI.UITimer.newElementTimer( 50, true, item.Tick ) )
+		end
+		item.Reviving = function ( reviver, total, done )
+			item.reviver = reviver > 0 and total > 0 and reviver - 1 or nil
+			item.start = Engine[@"milliseconds"]()
+			item.total = total
+			item.done = done / 1000
+			model:create( "clockPercent" ):set( item.reviver and item.done or 0 )
+			item.Update()
+			if item.reviver and not item.ticking then
+				item.Tick()
+			end
+		end
+		-- (no word for so long: its end was lost)
+		item.Check = function ()
+			item.checking = nil
+			if Number( model:create( "enhDown" ) ) ~= 1 then
+				return
+			end
+			if Engine[@"milliseconds"]() - item.heard >= REVIVE_LOST then
+				model:create( "enhDown" ):set( 0 )
+				return
+			end
+			item.checking = true
+			container:addElement( LUI.UITimer.newElementTimer( REVIVE_LOST / 2, true, item.Check ) )
+		end
+		item.Down = function ( down, left, total )
+			item.heard = Engine[@"milliseconds"]()
+			model:create( "bleedOutPercent" ):set( total > 0 and math.max( 0, math.min( 1, left / total ) ) or 0 )
+			model:create( "enhDown" ):set( down )
+			if down == 1 and not item.checking then
+				item.Check()
+			end
+		end
+		item.Update = function ()
+			local own = Engine[@"getclientnum"]( controller )
+			local on = Number( model:create( "enhDown" ) ) == 1 and own ~= client
+			if on and item.holder == nil then
+				item.holder = NewRevive( menu, controller, client, model )
+			end
+			if item.holder == nil then
+				return
+			end
+			if on ~= item.on then
+				item.on = on
+				if on then
+					model:create( "playerName" ):set( Engine[@"getgamertagforclient"]( controller, client ) )
+					item.holder:setupEntityContainer( client, 0, 0, REVIVE_HEIGHT )
+				else
+					item.reviver = nil
+				end
+				item.holder:setAlpha( on and 1 or 0 )
+			end
+
+			local middle = on and item.reviver ~= nil and item.reviver == own
+			item.Place( middle )
+			local clamped = Value( model:create( "clamped" ) )
+			model:create( "arrowAngle" ):set( Number( model:create( "direction" ) ) or 0 )
+			-- (bleeding out, being revived, at the screen's edge)
+			local flags = 0
+			if on then
+				flags = 1 + ( item.reviver and 2 or 0 ) + ( not middle and ( clamped == true or clamped == 1 ) and 4 or 0 )
+			end
+			model:create( "stateFlags" ):set( flags )
+		end
+		container.enhRevives[client] = item
+		container:subscribeToModel( model:create( "enhDown" ), item.Update, false )
+		container:subscribeToModel( model:create( "clamped" ), item.Update, false )
+		container:subscribeToModel( model:create( "direction" ), item.Update, false )
+	end
+
+	container:subscribeToGlobalModel( controller, "PerController", "scriptNotify", function ( model )
+		local event = Value( model )
+		if event ~= @"enh_reviving" and event ~= @"enh_down" then
+			return
+		end
+		local data = CoD.GetScriptNotifyData( model )
+		local item = data and container.enhRevives[data[1]]
+		if item then
+			local tell = event == @"enh_down" and item.Down or item.Reviving
+			tell( data[2] or 0, data[3] or 0, data[4] or 0 )
+		end
+	end )
+end
+
+------------------------
+
 CoD.ApplyMorePlayersHud = function ( hud, controller )
 	local SafeArea = hud.SafeAreaContainer
 	local score = SafeArea and SafeArea.ScorePC
