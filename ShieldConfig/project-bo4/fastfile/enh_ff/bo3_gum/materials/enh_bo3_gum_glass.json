@@ -1,0 +1,15 @@
+{
+    "name": "enh_bo3_gum_glass",
+    "template": "../templates/material_glass.json",
+    "textures": {
+        "colorMap": "bo3_gum/enh_bo3_gum_glass_c.png,stream",
+        "glossMap": "#hash_903dd7f6bd2ee1ed",
+        "normalMap": "bo3_gum/enh_bo3_gum_glass_n.png,linear,stream"
+    },
+    "values": {
+        "glossRange": [
+            6.0,
+            17.0
+        ]
+    }
+}

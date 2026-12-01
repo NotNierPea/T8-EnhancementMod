@@ -1,0 +1,17 @@
+{
+    "name": "enh_bo3_gum_nickel",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "bo3_gum/enh_bo3_gum_nickel_g.png,bc4,stream",
+        "normalMap": "bo3_gum/enh_bo3_gum_nickel_n.png,linear,stream",
+        "aoMap": "#hash_bfd1eb9d1e41b805",
+        "colorMap": "bo3_gum/enh_bo3_gum_nickel_c.png,stream",
+        "specColorMap": "bo3_gum/enh_bo3_gum_nickel_s.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            0.0,
+            17.0
+        ]
+    }
+}

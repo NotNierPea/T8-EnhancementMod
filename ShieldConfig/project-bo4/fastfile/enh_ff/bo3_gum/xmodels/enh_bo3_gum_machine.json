@@ -1,0 +1,22 @@
+{
+    "name": "enh_bo3_gum_machine",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_gum_machine.gltf",
+    "materials": {
+        "mtl_p7_zm_zod_bubblegum_machine_decal": "bo3_gum/materials/enh_bo3_gum_decal.json",
+        "mtl_p7_zm_zod_bubblegum_machine_hole": "bo3_gum/materials/enh_bo3_gum_hole.json",
+        "mtl_p7_zm_zod_bubblegum_machine_cast_iron": "bo3_gum/materials/enh_bo3_gum_cast_iron.json",
+        "mtl_p7_zm_zod_bubblegum_machine_metal_red": "bo3_gum/materials/enh_bo3_gum_metal_red.json",
+        "mtl_p7_zm_zod_bubblegum_machine_light_bulb": "bo3_gum/materials/enh_bo3_gum_light_bulb.json",
+        "mtl_p7_zm_zod_bubblegum_machine_filament": "bo3_gum/materials/enh_bo3_gum_filament.json",
+        "mtl_p7_zm_zod_bubblegum_machine_glass": "bo3_gum/materials/enh_bo3_gum_glass.json",
+        "mtl_p7_zm_zod_bubblegum_machine_nickel": "bo3_gum/materials/enh_bo3_gum_nickel.json",
+        "mtl_p7_zm_zod_bubblegum_machine_balls": "bo3_gum/materials/enh_bo3_gum_balls.json",
+        "mtl_p7_zm_bgb_regular_green": "bo3_gum/materials/enh_bo3_gum_ball_regular_green.json",
+        "mtl_p7_zm_bgb_regular_orange": "bo3_gum/materials/enh_bo3_gum_ball_regular_orange.json",
+        "mtl_p7_zm_bgb_regular_purple": "bo3_gum/materials/enh_bo3_gum_ball_regular_purple.json",
+        "mtl_p7_zm_bgb_regular_blue": "bo3_gum/materials/enh_bo3_gum_ball_regular_blue.json"
+    },
+    "collision": "hull"
+}

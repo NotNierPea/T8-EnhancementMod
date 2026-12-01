@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_gum_metal_red",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "#hash_903dd7f6bd2ee1ed",
+        "normalMap": "bo3_gum/enh_bo3_gum_metal_red_n.png,linear,stream",
+        "aoMap": "#hash_bfd1eb9d1e41b805",
+        "colorMap": "bo3_gum/enh_bo3_gum_metal_red_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            12.0,
+            12.0
+        ]
+    }
+}

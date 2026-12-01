@@ -1,0 +1,8 @@
+{
+    "name": "enh_bo3_gum_leave",
+    "gltf": "../models/enh_bo3_gum_lion.gltf",
+    "animation": "enh_bo3_gum_leave",
+    "framerate": 30,
+    "scale": 1.0,
+    "loop": false
+}

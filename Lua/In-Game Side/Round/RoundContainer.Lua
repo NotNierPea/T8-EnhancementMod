@@ -53,7 +53,7 @@ CoD.RoundContainerReload = function()
             
             self.Directed_Toggle = false
 
-            if Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 and Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+            if Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 and CoD.EnhHudStyle() == 1 then
                   DirectedText:setTopBottom(0.00, 0.00, 260.00, 300.00) -- later
                   DirectedBackground:setTopBottom(0.00, 0.00, 250.00, 300.00) -- later
                   Rampage_Inducer:setTopBottom(0.00, 0.00, -480.00, -320.00)

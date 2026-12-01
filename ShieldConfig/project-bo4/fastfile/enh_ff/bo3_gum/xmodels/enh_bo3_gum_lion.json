@@ -1,0 +1,12 @@
+{
+    "name": "enh_bo3_gum_lion",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_gum_lion.gltf",
+    "materials": {
+        "mtl_p7_zm_zod_bubblegum_machine_cast_iron": "bo3_gum/materials/enh_bo3_gum_cast_iron.json",
+        "mtl_p7_zm_zod_bubblegum_machine_eyes": "bo3_gum/materials/enh_bo3_gum_eyes.json",
+        "mtl_p7_zm_zod_bubblegum_machine_rubber": "bo3_gum/materials/enh_bo3_gum_rubber.json"
+    },
+    "collision": "none"
+}

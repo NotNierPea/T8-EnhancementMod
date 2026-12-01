@@ -1,0 +1,10 @@
+{
+    "name": "enh_bo3_gum_bulbs_idle_2",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_gum_bulbs_idle_2.gltf",
+    "collision": "none",
+    "materials": {
+        "mtl_p7_zm_zod_bubblegum_machine_light_bulb": "bo3_gum/materials/enh_bo3_gum_bulb_lit_idle.json"
+    }
+}

@@ -102,7 +102,7 @@ CoD.PC_Notif_Container.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_a
 
 					-- ! reload it multiple times to make sure this fucking shit gets loaded
 
-					if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+					if CoD.EnhHudStyle() == 1 then
 							-- for co-op
 							CoD.LoadAltHuds()
 					end
@@ -116,7 +116,7 @@ CoD.PC_Notif_Container.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_a
 	end
 
 	-- for solo
-	if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+	if CoD.EnhHudStyle() == 1 then
 		CoD.LoadAltHuds()
 	end
 

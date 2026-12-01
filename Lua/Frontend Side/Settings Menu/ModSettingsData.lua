@@ -123,6 +123,22 @@ local SETTINGS = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/zmbdamage_font3" ), value = 1 },
             }
         },
+        { name = @"shield/althud_style",            desc = @"shield/althud_style_desc",            dvar = "shield_enh_AltHud_Style",                json_type = "uint64_t", json_default = 0,
+            choices = {
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_enh" ), value = 0, default = true },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_bo3" ), value = 1 },
+            }
+        },
+        { name = @"shield/althud_size",             desc = @"shield/althud_size_desc",             dvar = "shield_enh_AltHud_Size",                 json_type = "uint64_t", json_default = 100,
+            choices = {
+                { option = "100%", value = 100, default = true },
+                { option = "95%",  value = 95 },
+                { option = "90%",  value = 90 },
+                { option = "85%",  value = 85 },
+                { option = "80%",  value = 80 },
+                { option = "75%",  value = 75 },
+            }
+        },
         { name = @"shield/RoundColor",              desc = @"shield/RoundColor_desc",              dvar = "shield_enh_RoundColor",                  json_type = "uint64_t", json_default = 4,
             choices = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/Pink" ),    value = 1, default = true },
@@ -265,6 +281,8 @@ DataSources.ShieldClassicSettingsRelated = DataSourceHelpers.ListSetup( "ShieldC
         "shield_enh_Perka",
         "shield_enh_AllWeaponsinBox",
         "shield_enh_AltHud",
+        "shield_enh_AltHud_Style",
+        "shield_enh_AltHud_Size",
         "shield_enh_second_grenade",
     }) do
         InsertSetting(list, controller, SETTINGS_BY_DVAR[dvar])

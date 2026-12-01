@@ -24,7 +24,7 @@ CoD.ScorePCNonGlobal = nil
 CoD.LoadShitAgain()
 
 local function PrepareEnhHud()
-      if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+      if CoD.EnhHudStyle() == 1 then
             CoD.LoadAltHuds()
       end
 
@@ -208,8 +208,10 @@ local function BuildEnhHud( self, controller )
       end
 
       -- alt hud
-      if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+      if CoD.EnhHudStyle() == 1 then
             CoD.ApplyAltHud(self, controller)
+      elseif CoD.EnhHudStyle() == 2 then
+            CoD.ApplyBO3Hud(self, controller)
       end
 
       CoD.LoadShitAgain()

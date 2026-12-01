@@ -36,6 +36,8 @@ CoD.PowerUpsTimerReload = function()
                         return 4
                   elseif image == "ui_icon_hud_zb_bonfiresale" then
                         return 5
+                  elseif image == "ui_icon_shield_power_up_minigun" then
+                        return 6
                   end
             end
 

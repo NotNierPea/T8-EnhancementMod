@@ -12,6 +12,27 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
+local Equipment_Table = {
+      [901] = @"ui_icon_equipment_zm_homunculus_dark",
+      [902] = @"ui_icon_inventory_cymbal_monkey", -- no dark version available..
+      [903] = @"ui_icon_equipment_zm_tomahawk_dark",
+      [904] = @"ui_icon_equipment_zm_snowball_dark",
+      [905] = @"ui_icon_equipment_zm_snowball_dark",
+
+      [906] = @"ui_icon_equipment_zm_music_box_dark",
+      [907] = @"ui_icon_equipment_zm_nesting_doll_dark",
+
+      [908] = @"ui_icon_inventory_zm_red_eqp_lightning_rod"
+}
+
+-- a second equipment's image, by the index the script sends
+CoD.EnhSecondEquipmentImage = function(index)
+      if index < 900 then
+            return RegisterImage(GetWeaponItemImageFromIndex(index))
+      end
+      return Equipment_Table[index] and RegisterImage(Equipment_Table[index]) or nil
+end
+
 CoD.ApplySecondEquipments = function(hud, controller, EquipmentsHud)
       -- Second Equipments
       local Second_Equipment = LUI.UIImage.new(0.00, 0.00, 64.00 - 6, 120.00 - 6, 0.00, 0.00, 3.00, 58.00)
@@ -41,29 +62,14 @@ CoD.ApplySecondEquipments = function(hud, controller, EquipmentsHud)
 	} )
 
       -- offset with althud
-      if Engine[@"getdvarint"]("shield_enh_AltHud") == 1 then
+      if CoD.EnhHudStyle() == 1 then
             Second_Equipment:setLeftRight( 0.00, 0.00, 114.00, 170.00 )
             ZMEquipmentItemCounter.Quantity:setLeftRight( 0.00, 0.00, 176.00, 176.00 )
       end
 
-      local Equipment_Table = {
-            [901] = @"ui_icon_equipment_zm_homunculus_dark",
-            [902] = @"ui_icon_inventory_cymbal_monkey", -- no dark version available..
-            [903] = @"ui_icon_equipment_zm_tomahawk_dark",
-            [904] = @"ui_icon_equipment_zm_snowball_dark",
-            [905] = @"ui_icon_equipment_zm_snowball_dark",
-
-            [906] = @"ui_icon_equipment_zm_music_box_dark",
-            [907] = @"ui_icon_equipment_zm_nesting_doll_dark",
-
-            [908] = @"ui_icon_inventory_zm_red_eqp_lightning_rod"
-      }
-
       EquipmentsHud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
             if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_equipment" ) then
                   local scriptData = CoD.GetScriptNotifyData(model)
-                  local Try_Image = nil
-
                   -- reset
                   if scriptData[1] == 1000 then
                         EquipmentsHud.Second_Equipment:setImage( RegisterImage(@"blacktransparent") )
@@ -71,13 +77,7 @@ CoD.ApplySecondEquipments = function(hud, controller, EquipmentsHud)
                         return
                   end
 
-                  if scriptData[1] < 900 then
-                        Try_Image = RegisterImage(GetWeaponItemImageFromIndex(scriptData[1]))
-                  else
-                        Try_Image = RegisterImage(Equipment_Table[scriptData[1]])
-                  end
-
-                  EquipmentsHud.Second_Equipment:setImage( Try_Image )
+                  EquipmentsHud.Second_Equipment:setImage( CoD.EnhSecondEquipmentImage(scriptData[1]) )
                   EquipmentsHud.ZMEquipmentItemCounter.Quantity:setText( CoD.BaseUtility.AlreadyLocalized( scriptData[2] ) )
             end
       end)

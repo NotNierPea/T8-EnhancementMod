@@ -1,0 +1,12 @@
+{
+    "name": "enh_bo3_gum_flying_time_0",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_gum_flying_time_0.gltf",
+    "materials": {
+        "mtl_p7_zm_bgb_regular_green": "bo3_gum/materials/enh_bo3_gum_ball_regular_green.json",
+        "mtl_p7_zm_bgb_regular_blue": "bo3_gum/materials/enh_bo3_gum_ball_regular_blue.json",
+        "mtl_p7_zm_bgb_regular_orange": "bo3_gum/materials/enh_bo3_gum_ball_regular_orange.json"
+    },
+    "collision": "none"
+}

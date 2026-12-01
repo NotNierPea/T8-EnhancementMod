@@ -1,0 +1,14 @@
+{
+    "name": "enh_bo3_gum_decal",
+    "template": "../templates/material_decal.json",
+    "textures": {
+        "colorMap": "bo3_gum/enh_bo3_gum_decal_c.png,stream",
+        "normalMap": "bo3_gum/enh_bo3_gum_decal_n.png,linear,stream"
+    },
+    "values": {
+        "glossRange": [
+            0.0,
+            8.0
+        ]
+    }
+}

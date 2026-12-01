@@ -1,0 +1,8 @@
+{
+    "name": "enh_bo3_gum_flying_02",
+    "gltf": "../models/enh_bo3_gum_flying_activated_0.gltf",
+    "animation": "enh_bo3_gum_flying_02",
+    "framerate": 30,
+    "scale": 1.0,
+    "loop": false
+}

@@ -43,3 +43,17 @@ soundalias,enh_bo7_perk_purchase
 soundalias,enh_bo7_vulture_attack_1
 soundalias,enh_bo7_vulture_attack_2
 soundalias,enh_bo7_vulture_attack_3
+soundalias,enh_bo3_gum_activate
+soundalias,enh_bo3_gum_open
+soundalias,enh_bo3_gum_close
+soundalias,enh_bo3_gum_take
+soundalias,enh_bo3_gum_ready
+soundalias,enh_bo3_gum_click
+soundalias,enh_bo3_gum_roar
+soundalias,enh_bo3_gum_elec_0
+soundalias,enh_bo3_gum_elec_1
+soundalias,enh_bo3_gum_elec_2
+soundalias,enh_bo3_gum_elec_3
+soundalias,enh_elixir_take
+soundalias,enh_elixir_take_ri
+soundalias,enh_elixir_take_npc

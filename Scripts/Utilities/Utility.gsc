@@ -793,11 +793,12 @@ IsBadElixir(bgb)
 {
     switch(bgb)
     {
-        // continue list later...
-        case #"zm_bgb_respin_cycle": return true;
-        case #"zm_bgb_danger_closest": return true;
-        case #"zm_bgb_crawl_space": return true;
-        case #"zm_bgb_board_games": return true;
+        // cut from BO4, their items are in the support mod
+        case #"zm_bgb_respin_cycle":
+        case #"zm_bgb_danger_closest":
+        case #"zm_bgb_crawl_space":
+        case #"zm_bgb_board_games":
+            return !isdefined(level.bgb[bgb].item_index) || level.bgb[bgb].item_index <= 0;
     }
 
     return false;
@@ -847,11 +848,11 @@ GetGumNamePlease(bgb)
         case #"zm_bgb_point_drops": return "Point Drops";
         case #"zm_bgb_pop_shocks": return "Pop Shocks";
         case #"zm_bgb_power_keg": return "Power Keg";
-        case #"zm_bgb_blood_debt": return "Blood Dept";
+        case #"zm_bgb_blood_debt": return "Blood Debt";
         case #"zm_bgb_power_vacuum": return "Power Vacuum";
         case #"zm_bgb_refresh_mint": return "Refresh Mint";
         case #"zm_bgb_reign_drops": return "Reign Drops";
-        case #"zm_bgb_respin_cycle": return "Respin Cycle"; // THIS DOES NOT EXISTS ANYWAYS!!!
+        case #"zm_bgb_respin_cycle": return "Respin Cycle";
         case #"zm_bgb_secret_shopper": return "Secret Shopper";
         case #"zm_bgb_shields_up": return "Shields Up";
         case #"zm_bgb_shopping_free": return "Shopping Free";
@@ -864,9 +865,39 @@ GetGumNamePlease(bgb)
         case #"zm_bgb_wall_power": return "Wall Power";
         case #"zm_bgb_whos_keeping_score": return "Who's Keeping Score";
         case #"zm_bgb_quacknarok": return "Quacknarok";
+
+        // BO3's (support mod)
+        case #"zm_bgb_armamental_accomplishment": return "Armamental Accomplishment";
+        case #"zm_bgb_arms_grace": return "Arms Grace";
+        case #"zm_bgb_board_to_death": return "Board To Death";
+        case #"zm_bgb_coagulant": return "Coagulant";
+        case #"zm_bgb_crate_power": return "Crate Power";
+        case #"zm_bgb_disorderly_combat": return "Disorderly Combat";
+        case #"zm_bgb_ephemeral_enhancement": return "Ephemeral Enhancement";
+        case #"zm_bgb_eye_candy": return "Eye Candy";
+        case #"zm_bgb_fatal_contraption": return "Fatal Contraption";
+        case #"zm_bgb_fear_in_headlights": return "Fear In Headlights";
+        case #"zm_bgb_firing_on_all_cylinders": return "Firing On All Cylinders";
+        case #"zm_bgb_flavor_hexed": return "Flavor Hexed";
+        case #"zm_bgb_idle_eyes": return "Idle Eyes";
+        case #"zm_bgb_im_feelin_lucky": return "I'm Feelin' Lucky";
+        case #"zm_bgb_impatient": return "Impatient";
+        case #"zm_bgb_killing_time": return "Killing Time";
+        case #"zm_bgb_lucky_crit": return "Lucky Crit";
+        case #"zm_bgb_mind_blown": return "Mind Blown";
+        case #"zm_bgb_on_the_house": return "On the House";
+        case #"zm_bgb_profit_sharing": return "Profit Sharing";
+        case #"zm_bgb_projectile_vomiting": return "Projectile Vomiting";
+        case #"zm_bgb_round_robbin": return "Round Robbin'";
+        case #"zm_bgb_self_medication": return "Self Medication";
+        case #"zm_bgb_slaughter_slide": return "Slaughter Slide";
+        case #"zm_bgb_soda_fountain": return "Soda Fountain";
+        case #"zm_bgb_tone_death": return "Tone Death";
+        case #"zm_bgb_unbearable": return "Unbearable";
+        case #"zm_bgb_unquenchable": return "Unquenchable";
     }
 
-    return "WTF";
+    return "the Elixir";
 }
 
 GiveClientWeapon(WeaponName, player)

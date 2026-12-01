@@ -1,0 +1,10 @@
+{
+    "name": "enh_bo3_gum_ball_time_swirl",
+    "templateModel": "../templates/xmodel_rigid.json",
+    "templateMesh": "../templates/xmodelmesh_rigid.json",
+    "gltf": "../models/enh_bo3_gum_ball_time_swirl.gltf",
+    "materials": {
+        "mtl_p7_zm_bgb_ultra_rare_mega_green": "bo3_gum/materials/enh_bo3_gum_ball_ultra_rare_mega_green.json"
+    },
+    "collision": "none"
+}

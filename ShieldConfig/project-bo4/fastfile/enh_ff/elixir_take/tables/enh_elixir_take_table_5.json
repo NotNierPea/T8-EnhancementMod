@@ -1,0 +1,12 @@
+{
+ "name": "enh_elixir_take_table_5",
+ "raw": "fdf1991a2652d60c0000000000000000e0b5843f36010000e0b5843f36010000e0b5843f36010000e0b5843f3601000040c2843f36010000d0b3843f3601000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+ "gestures": {
+  "10": "enh_elixir_take_gesture_15",
+  "18": "enh_elixir_take_gesture_15",
+  "20": "enh_elixir_take_gesture_15",
+  "28": "enh_elixir_take_gesture_15",
+  "30": "enh_elixir_take_gesture_16",
+  "38": "enh_elixir_take_gesture_17"
+ }
+}

@@ -5,7 +5,8 @@ states in enh_music, played like the game's own: round and game over songs an in
 mus_enh_<stem>_intro), the boss themes a looping loop each like zm_escape's boss (mus_enh_<stem>_loop). The boss themes are
 raised to a -1 dBFS peak: the mod's MP3s are 7-10 dB under the game's music.
 
-python build_enh_sounds.py
+python build_enh_sounds.py [--gum]
+--gum only puts the gum machine's sounds in the bank made before (the mod's MP3s are gone from the game's folder).
 """
 import json
 import os
@@ -62,6 +63,20 @@ BO7_MACHINE = {'enh_bo7_vulture_lp': ('c3159cfdda802b20', MACHINE_LOOP), 'enh_bo
                'enh_bo7_vulture_purchase': ('ae462776c2a8a896', MACHINE_SFX), 'enh_bo7_perk_purchase': ('88d79acd3e119b25', MACHINE_SFX),
                'enh_bo7_vulture_attack_1': ('17f6f15b81adabe9', MACHINE_SFX), 'enh_bo7_vulture_attack_2': ('6096ab3ffbe987c6', MACHINE_SFX),
                'enh_bo7_vulture_attack_3': ('304d392a2363bcbb', MACHINE_SFX)}
+# BO3's gum machine (build_bo3_gum.py): BO3's alias, its volume, near / far distances
+BO3_GUM = {'activate': ('zmb_bgb_machine_activate', 76, (225, 500, 625)), 'open': ('zmb_bgb_lionhead_leave_open', 78, (125, 425, 475)),
+           'close': ('zmb_bgb_lionhead_leave_close', 78, (125, 425, 475)), 'take': ('zmb_bgb_lionhead_take', 78, (125, 425, 475)),
+           'ready': ('zmb_bgb_machine_light_ready', 78, (150, 450, 500)), 'click': ('zmb_bgb_machine_light_click', 68, (50, 300, 325)),
+           'roar': ('zmb_bgb_lionhead_roar', 82, (225, 500, 625))}
+# the crackles of the sparks about the flying gumballs (BO3's fx_bgb_machine_flying_elec plays them), one of them each time
+BO3_GUM_ELEC = ('dst_electronics_elc_sm', 4, dict(VolMin=74, VolMax=78, PitchMin=-50, PitchMax=50, RandomizeType='pitch',
+                                                  DistMin=75, DistMaxDry=375, DistMaxWet=500))
+# taking an elixir (build_elixir_take.py): the grab off the game's drink sounds (left hand, right hand, as others hear it),
+# its gulping after the seconds here cut off
+ELIXIR = os.path.join(HERE, 'stock', 'elixir', 'sounds')
+ELIXIR_TAKE = {'enh_elixir_take': ('29b9e88ea95c2c04', 0.62), 'enh_elixir_take_ri': ('515923320741de53', 0.88),
+               'enh_elixir_take_npc': ('9d3038f27f9a39d', 0.62)}
+ELIXIR_FADE = 0.08
 JINGLE_BASE = os.path.join(HERE, 'stock', 'sounds', 'zmb_cha_ching.json')
 PEAK_DB = -1.0
 INTRO = {'bpm': 120, 'meter': 4, 'loopNumber': 1, 'loopStartOffset': 0, 'stopFadeBeats': 4}
@@ -163,14 +178,14 @@ def loud_wav(stem):
     return out
 
 
-def bo3_flac(bank, alias):
-    out = os.path.join(WORK, alias + '.flac')
+def bo3_flac(bank, alias, k=0):
+    out = os.path.join(WORK, alias + ('_%d' % k if k else '') + '.flac')
     if os.path.isfile(out):
         return out
     v = bank.alias(alias)
     if not v:
         raise SystemExit('enh sounds: no BO3 alias ' + alias)
-    data = bank.audio(v[0]['id'])
+    data = bank.audio(v[k]['id'])
     os.makedirs(WORK, exist_ok=True)
     with open(out, 'wb') as f:
         f.write(data)
@@ -193,7 +208,76 @@ def zone_block(lines):
         f.write(text)
 
 
+def cut_wav(src, out, seconds):
+    """the start of a sound, its end faded"""
+    import av
+    import numpy as np
+    c = av.open(src)
+    channels = c.streams.audio[0].channels
+    rs = av.AudioResampler(format='s16', layout='stereo' if channels == 2 else 'mono', rate=48000)
+    data = bytearray()
+    for frame in c.decode(audio=0):
+        for f in rs.resample(frame):
+            data += bytes(f.planes[0])[:f.samples * 2 * channels]
+    for f in rs.resample(None):
+        data += bytes(f.planes[0])[:f.samples * 2 * channels]
+    c.close()
+    a = np.frombuffer(bytes(data), dtype=np.int16).reshape(-1, channels).astype(np.float64)[:int(seconds * 48000)]
+    n = int(ELIXIR_FADE * 48000)
+    a[-n:] *= np.linspace(1, 0, n)[:, None]
+    os.makedirs(WORK, exist_ok=True)
+    with wave.open(out, 'wb') as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(np.rint(a).astype(np.int16).tobytes())
+    return out
+
+
+def take_sounds():
+    stock = json.load(open(os.path.join(ELIXIR, 'settings.json')))
+    out = []
+    for name, (h, seconds) in ELIXIR_TAKE.items():
+        path = cut_wav(os.path.join(ELIXIR, h + '.flac'), os.path.join(WORK, name + '.wav'), seconds)
+        s = stock[h]
+        settings = {k: v for k, v in s['settings'].items() if k not in ('Duck', 'Secondary')}
+        out.append({'name': name, 'type': 'zm_copy', 'Storage': 'loaded', 'cullDistance': s['cullDistance'], 'spatial': s['spatial'],
+                    'variants': [dict(settings, file=rel(path))]})
+    return out
+
+
+def gum_sounds(bank3):
+    """BO3's gum machine's aliases and the take's, their bgcache rows"""
+    aliases, rows = [], []
+    for ours, (bo3, vol, (near, dry, wet)) in BO3_GUM.items():
+        name = 'enh_bo3_gum_' + ours
+        aliases.append(jingle(name, bo3_flac(bank3, bo3), dict(MACHINE_SFX, VolMin=vol, VolMax=vol, DistMin=near, DistMaxDry=dry, DistMaxWet=wet)))
+        rows.append('soundalias,' + name)
+    bo3, count, own = BO3_GUM_ELEC
+    elec = [jingle('enh_bo3_gum_elec_%d' % k, bo3_flac(bank3, bo3, k), dict(MACHINE_SFX, **own)) for k in range(count)]
+    for a in elec + take_sounds():
+        aliases.append(a)
+        rows.append('soundalias,' + a['name'])
+    return aliases, rows
+
+
+def gum_only():
+    aliases, rows = gum_sounds(bo3snd.Bank(BO3, BO3_ZONES, BO3_DEC, ACTS))
+    bank = json.load(open(BANK))
+    ours = {a['name'] for a in aliases}
+    bank['aliases'] = [a for a in bank['aliases'] if a['name'] not in ours] + aliases
+    old = [r for r in open(BGCACHE).read().split('\n') if r and r not in rows]
+    for path, text in ((BANK, json.dumps(bank, indent=1) + '\n'), (BGCACHE, '\n'.join(old + rows) + '\n')):
+        with open(path + '.tmp', 'w', newline='\n') as f:
+            f.write(text)
+        os.replace(path + '.tmp', path)
+    print('enh sounds: %d gum machine aliases' % len(aliases))
+
+
 def main():
+    if '--gum' in sys.argv:
+        gum_only()
+        return
     aliases, rows, missing = [], [], []
 
     def add(stem, **settings):
@@ -252,6 +336,10 @@ def main():
     for name, (h, own) in BO7_MACHINE.items():
         aliases.append(jingle(name, bo7_wav(h), own))
         rows.append('soundalias,' + name)
+
+    got, got_rows = gum_sounds(bank3)
+    aliases += got
+    rows += got_rows
 
     bank = {'name': 'enh.all', 'templates': 'templates/sound_aliases.json', 'format': 'flac', 'aliases': aliases,
             'music': [{'name': MUSIC_SET, 'states': states}]}

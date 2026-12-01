@@ -1,0 +1,16 @@
+{
+    "name": "enh_bo3_gum_light_bulb",
+    "template": "../templates/material_model.json",
+    "textures": {
+        "glossMap": "#hash_903dd7f6bd2ee1ed",
+        "normalMap": "#hash_8c3c2dcaa1919434",
+        "aoMap": "#hash_bfd1eb9d1e41b805",
+        "colorMap": "bo3_gum/enh_bo3_gum_light_bulb_c.png,stream"
+    },
+    "values": {
+        "glossRange": [
+            17.0,
+            17.0
+        ]
+    }
+}

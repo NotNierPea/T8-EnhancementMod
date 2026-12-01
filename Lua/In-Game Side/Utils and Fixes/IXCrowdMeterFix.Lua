@@ -12,6 +12,28 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
+-- gone while the weapon is inspected (made again after the support mod hooks this menu, so it watches for itself)
+local function HideWhileInspecting( menu, controller )
+      if menu.ShieldInspectHud then
+            return
+      end
+      menu.ShieldInspectHud = true
+
+      local model = Engine[@"createmodel"]( Engine[@"getmodelforcontroller"]( controller ), "shield.inspecting" )
+      local hidden = false
+      menu:subscribeToModel( model, function ( value )
+            local inspecting = ( value:get() or 0 ) ~= 0
+            if inspecting == hidden then
+                  return
+            end
+
+            hidden = inspecting
+            local scoreboard = Engine[@"isvisibilitybitset"]( controller, Enum[@"uivisibilitybit"][@"bit_scoreboard_open"] )
+            menu:beginAnimation( 200 )
+            menu:setAlpha( ( inspecting or scoreboard ) and 0 or 1 )
+      end, false )
+end
+
 -- move the meter
 CoD.IXCrowdMeterFixReload = function()
       CoD.zm_towers_crowd_meter = InheritFrom( CoD.Menu )
@@ -175,6 +197,7 @@ CoD.IXCrowdMeterFixReload = function()
             
             local f1_local11 = self
             SizeToSafeArea( self, f1_arg0 )
+            HideWhileInspecting( self, f1_arg0 )
 
             return self
       end

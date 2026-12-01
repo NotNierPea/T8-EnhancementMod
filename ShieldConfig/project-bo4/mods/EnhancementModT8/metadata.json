@@ -413,6 +413,14 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/game/BO3Hud",
+            "path": "Lua\\Game\\BO3Hud.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/game/ReloadOverrides",
             "path": "Lua\\Game\\ReloadOverrides.luac",
             "hooks_post": [
@@ -684,6 +692,36 @@
             "type": "localizeentry",
             "name": "shield/althud_desc",
             "value": "an Alternative HUDs for zombies"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_style",
+            "value": "Alternative HUD: Style"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_style_desc",
+            "value": "Which HUD the Alternative HUD is: the Enhancement's own, or Black Ops 3's (The Giant)"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_style_enh",
+            "value": "Enhancement"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_style_bo3",
+            "value": "BO3"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_size",
+            "value": "Alternative HUD: BO3 Size"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_size_desc",
+            "value": "How big the BO3 HUD is: 100% is Black Ops 3's own size"
         },
         {
             "type": "localizeentry",
