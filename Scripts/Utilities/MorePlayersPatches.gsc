@@ -36,297 +36,6 @@ detour flag<scripts\core_common\flag_shared.gsc>::set(str_flag)
 }
 #/
 
-// TODO: CONFIG ERROR HERE, too many wallbuys, maybe check function_522794c2?
-detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_28304f6a()
-{
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_28304f6a ]]();
-
-    ShieldLog("^2Entering zm_unitrigger::function_28304f6a");
-    
-    level flag::wait_till("start_zombie_round_logic");
-
-    if (level._unitriggers._deferredinitlist.size) {
-        for (i = 0; i < level._unitriggers._deferredinitlist.size; i++) {
-            zm_unitrigger::register_static_unitrigger(level._unitriggers._deferredinitlist[i], level._unitriggers._deferredinitlist[i].trigger_func);
-        }
-
-        for (i = 0; i < level._unitriggers._deferredinitlist.size; i++) {
-            level._unitriggers._deferredinitlist[i] = undefined;
-        }
-
-        level._unitriggers._deferredinitlist = undefined;
-    }
-}
-
-detour zm_audio<scripts\zm_common\zm_audio.gsc>::can_speak(var_7faa9b94 = 0, var_7d84f04b = 0) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_audio<scripts\zm_common\zm_audio.gsc>::can_speak ]](var_7faa9b94, var_7d84f04b);
-
-    return true;
-}
-
-detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_522794c2(stub) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_522794c2 ]](stub);
-
-    //wait randomFloatRange(1.05, 3.25);
-
-    player_num = self getentitynumber();
-    player_to_use = self;
-
-    // TODO: make triggers work with 4+ players without crashing the config strings, not sure how but try.
-    if (player_num > 3) {
-        //player_to_use = GetPlayers()[0];
-        return;
-    }
-
-    function_ba39b142();
-    if (isdefined(level.var_dc25ba05) && level.var_dc25ba05) {
-        if (!isalive(player_to_use)) {
-            return;
-        }
-
-        trigger = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::check_and_build_trigger_from_unitrigger_stub ]](stub, player_to_use);
-        
-        if (!isdefined(trigger)) {
-            return;
-        }
-
-        trigger.parent_player = player_to_use;
-        trigger.stub = stub;
-
-        if (!isdefined(player_to_use.var_13a302d2)) {
-            player_to_use.var_13a302d2 = [];
-        }
-
-        if (!isinarray(player_to_use.var_13a302d2, trigger)) {
-            if (!isdefined(player_to_use.var_13a302d2)) {
-                player_to_use.var_13a302d2 = [];
-            } else if (!isarray(player_to_use.var_13a302d2)) {
-                player_to_use.var_13a302d2 = array(player_to_use.var_13a302d2);
-            }
-            player_to_use.var_13a302d2[player_to_use.var_13a302d2.size] = trigger;
-        }
-            
-        usable = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::assess_and_apply_visibility ]](trigger, stub, player_to_use, 1);
-        trigger triggerenable(usable);
-        [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_71b67b2a ]](trigger);
-    }
-}
-
-detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_bb454fe6()
-{
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_bb454fe6 ]]();
-
-    ShieldLog("^2Entering zm_unitrigger::function_bb454fe6 (from __main__)");
- 
-    level flag::wait_till("start_zombie_round_logic");
-    valid_range = level._unitriggers.largest_radius + 15;
-    valid_range_sq = valid_range * valid_range;
-    while (!isdefined(level.active_zone_names)) {
-        wait 0.25;
-    }
-    while (true) {
-        if (isdefined(level.var_dc25ba05) && level.var_dc25ba05) {
-            wait 2;
-            continue;
-        }
-        waited = 0;
-        active_zone_names = level.active_zone_names;
-        candidate_list = [];
-        for (j = 0; j < active_zone_names.size; j++) {
-            if (isdefined(level.zones[active_zone_names[j]].unitrigger_stubs)) {
-                candidate_list = arraycombine(candidate_list, level.zones[active_zone_names[j]].unitrigger_stubs, 1, 0);
-            }
-        }
-        candidate_list = arraycombine(candidate_list, level._unitriggers.dynamic_stubs, 1, 0);
-        players = getplayers();
-        for (i = 0; i < players.size; i++) {
-            player = players[i];
-            if (!isdefined(player) || player getEntityNumber() > 3) {
-                continue;
-            }
-            player_origin = player.origin + (0, 0, 35);
-            trigger = level._unitriggers.trigger_pool[player getentitynumber()];
-            old_trigger = undefined;
-            closest = [];
-            if (isdefined(trigger)) {
-                dst = valid_range_sq;
-                origin = trigger zm_unitrigger::unitrigger_origin();
-                dst = trigger.stub.test_radius_sq;
-                time_to_ressess = 0;
-                trigger_still_valid = 0;
-                if (distance2dsquared(player_origin, origin) < dst) {
-                    if (isdefined(trigger.reassess_time)) {
-                        trigger.reassess_time -= 0.05;
-                        if (trigger.reassess_time > 0) {
-                            continue;
-                        }
-                        time_to_ressess = 1;
-                    }
-                    trigger_still_valid = 1;
-                }
-                closest = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::get_closest_unitriggers ]](player_origin, candidate_list, valid_range);
-                if (isdefined(trigger) && time_to_ressess && (closest.size < 2 || isdefined(trigger.thread_running) && trigger.thread_running)) {
-                    if (zm_unitrigger::assess_and_apply_visibility(trigger, trigger.stub, player, 1)) {
-                        continue;
-                    }
-                }
-                if (trigger_still_valid && closest.size < 2) {
-                    if (zm_unitrigger::assess_and_apply_visibility(trigger, trigger.stub, player, 1)) {
-                        continue;
-                    }
-                }
-                if (trigger_still_valid) {
-                    old_trigger = trigger;
-                    trigger = undefined;
-                    level._unitriggers.trigger_pool[player getentitynumber()] = undefined;
-                } else if (isdefined(trigger)) {
-                    zm_unitrigger::cleanup_trigger(trigger, player);
-                }
-            } else {
-                closest = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::get_closest_unitriggers ]](player_origin, candidate_list, valid_range);
-            }
-            index = 0;
-            first_usable = undefined;
-            first_visible = undefined;
-            trigger_found = 0;
-            while (index < closest.size) {
-                if (!zm_utility::is_player_valid(player) && !(isdefined(closest[index].ignore_player_valid) && closest[index].ignore_player_valid)) {
-                    index++;
-                    continue;
-                }
-                if (!(isdefined(closest[index].registered) && closest[index].registered)) {
-                    index++;
-                    continue;
-                }
-                trigger = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::check_and_build_trigger_from_unitrigger_stub ]](closest[index], player);
-                if (isdefined(trigger)) {
-                    trigger.parent_player = player;
-                    if (zm_unitrigger::assess_and_apply_visibility(trigger, closest[index], player, 0)) {
-                        if (player zm_utility::is_player_looking_at(closest[index].origin, 0.9, 0)) {
-                            if (![[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::is_same_trigger ]](old_trigger, trigger) && isdefined(old_trigger)) {
-                                zm_unitrigger::cleanup_trigger(old_trigger, player);
-                            }
-                            level._unitriggers.trigger_pool[player getentitynumber()] = trigger;
-                            trigger_found = 1;
-                            break;
-                        }
-                        if (!isdefined(first_usable)) {
-                            first_usable = index;
-                        }
-                    }
-                    if (!isdefined(first_visible)) {
-                        first_visible = index;
-                    }
-                    if (isdefined(trigger)) {
-                        if ([[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::is_same_trigger ]](old_trigger, trigger)) {
-                            level._unitriggers.trigger_pool[player getentitynumber()] = undefined;
-                        } else {
-                            zm_unitrigger::cleanup_trigger(trigger, player);
-                        }
-                    }
-                    last_trigger = trigger;
-                }
-                index++;
-                waited = 1;
-                wait 1;
-            }
-            if (!isdefined(player)) {
-                continue;
-            }
-            if (trigger_found) {
-                continue;
-            }
-            if (isdefined(first_usable)) {
-                index = first_usable;
-            } else if (isdefined(first_visible)) {
-                index = first_visible;
-            }
-            trigger = [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::check_and_build_trigger_from_unitrigger_stub ]](closest[index], player);
-            if (isdefined(trigger)) {
-                trigger.parent_player = player;
-                level._unitriggers.trigger_pool[player getentitynumber()] = trigger;
-                if ([[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::is_same_trigger ]](old_trigger, trigger)) {
-                    continue;
-                }
-                if (isdefined(old_trigger)) {
-                    zm_unitrigger::cleanup_trigger(old_trigger, player);
-                }
-                if (isdefined(trigger)) {
-                    zm_unitrigger::assess_and_apply_visibility(trigger, trigger.stub, player, 0);
-                }
-            }
-        }
-
-        wait 1;
-    }
-}
-    
-detour zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_94419264() {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_94419264 ]]();
-
-    //ShieldLog("^2Entering zm_unitrigger::function_94419264 with player " + self getEntityNumber());
-    
-    if (!isdefined(self.var_13a302d2)) {
-        self.var_13a302d2 = [];
-    }
-    
-    wait 5;
-
-    if (isdefined(self) && isdefined(level.var_dc25ba05) && level.var_dc25ba05) {
-        self thread [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_358a2fc7 ]]();
-    }
-
-    while (isdefined(self)) {
-        trigger = self.useholdent;
-        if (isdefined(trigger)) {
-            self [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_71b67b2a ]](trigger);
-        } else {
-            self.var_13a302d2 = array::remove_undefined(self.var_13a302d2, 0);
-            if (!isdefined(self.var_9de1a3d2)) {
-                self.var_9de1a3d2 = 0;
-            }
-            if (self.var_9de1a3d2 >= self.var_13a302d2.size) {
-                self.var_9de1a3d2 = 0;
-            }
-            if (self.var_9de1a3d2 < self.var_13a302d2.size) {
-                if (isdefined(self.var_13a302d2[self.var_9de1a3d2])) {
-                    self [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_71b67b2a ]](self.var_13a302d2[self.var_9de1a3d2]);
-                }
-                self.var_9de1a3d2++;
-            }
-        }
-
-        [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_ba088f52 ]](trigger);
-        
-        wait 0.5;
-    }
-}
-
-function_ba39b142() {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_unitrigger<scripts\zm_common\zm_unitrigger.gsc>::function_ba39b142 ]]();
-    
-    if (!isdefined(level.var_9d46713)) {
-        level.var_9d46713 = 0;
-    }
-    if (!isdefined(level.var_9bb1f3e7)) {
-        level.var_9bb1f3e7 = 0;
-    }
-    while (level.var_9bb1f3e7 == gettime() && level.var_9d46713 >= 2) {
-        wait 0.5;
-    }
-    if (level.var_9bb1f3e7 != gettime()) {
-        level.var_9d46713 = 0;
-        level.var_9bb1f3e7 = gettime();
-    }
-    level.var_9d46713++;
-}
-
 /#
 detour zm_vo<scripts\zm_common\zm_vo.gsc>::function_fb728280()
 {
@@ -371,8 +80,8 @@ detour zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::function_66d020b0(var
         level thread [[ @zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::function_78e3c2ba ]](var_5817f611);
     }
     foreach (e_player in getplayers()) {
-        if (e_player getEntityNumber() <= 3)
-            e_player clientfield::set_player_uimodel("WorldSpaceIndicators.bleedOutModel" + e_player getentitynumber() + ".hide", 1);
+        if (self getentitynumber() <= 3)
+            e_player clientfield::set_player_uimodel("WorldSpaceIndicators.bleedOutModel" + self getentitynumber() + ".hide", 1);
     }
     if (!self laststand::player_is_in_laststand()) {
         str_stance = self getstance();
@@ -442,60 +151,13 @@ detour zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::function_66d020b0(var
     self.var_5817f611 = undefined;
     self notify(#"fasttravel_finished", {#var_9fa6220c:var_12230d08});
     foreach (e_player in getplayers()) {
-        if (e_player getEntityNumber() <= 3)
-            e_player clientfield::set_player_uimodel("WorldSpaceIndicators.bleedOutModel" + e_player getentitynumber() + ".hide", 0);
+        if (self getentitynumber() <= 3)
+            e_player clientfield::set_player_uimodel("WorldSpaceIndicators.bleedOutModel" + self getentitynumber() + ".hide", 0);
     }
     if (isdefined(var_6e7468ee) && var_6e7468ee && isdefined(level.var_34eb792d)) {
         self thread [[ level.var_34eb792d ]](self, var_12230d08);
     }
     self util::delay(0.3, undefined, &zm_audio::create_and_play_dialog, #"fast_travel", #"end");
-}
-
-detour zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::function_d4fbc062(var_6a4c362c) {
-    n_index = [[ @zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::get_player_index ]](self);
-
-    if (n_index > 3)
-    {
-        return var_6a4c362c[0];
-    }
-
-    a_e_players = getplayers();
-    if (self function_60d91d03(var_6a4c362c[n_index], a_e_players)) {
-        return var_6a4c362c[n_index];
-    }
-    foreach (var_f0bbde5 in var_6a4c362c) {
-        if (var_f0bbde5 == var_6a4c362c[n_index]) {
-            continue;
-        }
-        if (self function_60d91d03(var_f0bbde5, a_e_players)) {
-            return var_f0bbde5;
-        }
-    }
-    return var_6a4c362c[n_index];
-}
-
-function_60d91d03(var_f0bbde5, a_e_players) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_fasttravel<scripts\zm_common\zm_fasttravel.gsc>::function_60d91d03 ]](var_f0bbde5, a_e_players);
-
-    if (!isDefined(var_f0bbde5))
-        return false;
-
-    b_safe = 1;
-    foreach (e_player in a_e_players) {
-        if (isdefined(e_player.var_16735873) && e_player.var_16735873) {
-            continue;
-        }
-        if (abs(var_f0bbde5.origin[2] - e_player.origin[2]) > 60) {
-            continue;
-        }
-        if (distance2dsquared(var_f0bbde5.origin, e_player.origin) > 4096) {
-            continue;
-        }
-        b_safe = 0;
-        break;
-    }
-    return b_safe;
 }
 
 detour zombie_gegenees_util<scripts\zm_common\util\ai_gegenees_util.gsc>::function_5685dac6() {
@@ -645,6 +307,11 @@ boss_ix_orig(e_trig) {
 }
 
 detour zm_towers_main_quest<scripts\zm\zm_towers_main_quest.gsc>::function_6378f02b(e_trig) {
+    function_6378f02b(e_trig);
+}
+
+// (the practice mode starts it too)
+function_6378f02b(e_trig) {
     if (GetDvarInt(#"shield_com_clients", 0) <= 4)
     {
         level boss_ix_orig(e_trig);
@@ -898,9 +565,9 @@ function_756474bf() {
 
     // more players?
     default:
-        var_12e5a581 = int(15 * level.players.size / 4);
+        var_12e5a581 = int(min(24, 15 * level.players.size / 4));
         level.s_boss_battle.var_415fc88 = int(33 * level.players.size / 4);
-        level.s_boss_battle.var_2f02900b = 1;
+        level.s_boss_battle.var_2f02900b = 3;
         level.s_boss_battle.var_b7fe5d46 = int(18000 * level.players.size / 4);
         level.s_boss_battle.var_7fc7f236 = int(25000 * level.players.size / 4);
         level.s_boss_battle.var_1e4f5dab = int(15000 * level.players.size / 4);
@@ -950,79 +617,6 @@ function_756474bf() {
     level flag::set("spawn_zombies");
     level thread [[ @red_boss_battle<scripts\zm\zm_red_boss_battle.gsc>::function_290d42b8 ]]();
     level flag::wait_till(#"hash_6dab61ca45a8eaea");
-}
-
-function_6378f02b(e_trig) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-    {
-        level boss_ix_orig(e_trig);
-        return;
-    }
-    
-    level endon(#"end_game");
-    setclearanceceiling(142);
-    var_801d42e6 = 0;
-    b_teleported = 0;
-    level.boss_entry_tower_remains = getent("boss_entry_tower_remains", "targetname");
-    level.boss_entry_tower_remains hide();
-    entrance_tower_collision = getent("entrance_tower_collision", "targetname");
-    entrance_tower_collision disconnectpaths();
-    scene::init("p8_fxanim_zm_towers_boss_arena_gate_destroy_bundle");
-    var_d2fb9acc = getdvar(#"hash_3065419bcba97739", 0);
-    if (!var_d2fb9acc) {
-        while (!b_teleported) {
-            while (!var_801d42e6) {
-                e_trig waittill(#"touch");
-                var_a10268d3 = getplayers();
-                var_66c0821c = 0;
-                foreach (e_player in var_a10268d3) {
-                    if (e_player istouching(e_trig)) {
-                        var_66c0821c++;
-                    }
-                }
-                if (var_66c0821c == var_a10268d3.size) {
-                    var_801d42e6 = 1;
-                    continue;
-                }
-                var_801d42e6 = 0;
-            }
-            e_trig waittill(#"trigger");
-            level thread zm_audio::function_bca32e49(#"m_quest", #"open_gate", undefined, 1);
-            var_a10268d3 = getplayers();
-            var_66c0821c = 0;
-            foreach (e_player in var_a10268d3) {
-                if (e_player istouching(e_trig)) {
-                    var_66c0821c++;
-                }
-            }
-            if (var_66c0821c == var_a10268d3.size) {
-                b_teleported = 1;
-            }
-        }
-    }
-    e_gate = getent("arena_gate_west", "targetname");
-    v_amount = vectorscale(e_gate.script_vector, 1);
-    e_gate moveto(e_gate.origin + v_amount, 3);
-    e_gate playsound(#"hash_1259041350e5f60d");
-    wait 1;
-    level scene::init("boss_battle_tempo", "targetname");
-    level thread zm_utility::function_9ad5aeb1(1);
-    
-    wait 1;
-
-    structs_orig = struct::get_array("s_zm_towers_port_to_boss", "targetname");
-    players = getplayers();
-    for (i = 0; i < players.size; i++) {
-        players[i] dontinterpolate();
-        players[i] SetRandomOrigin(structs_orig[0].origin);
-        players[i] setplayerangles(structs_orig[0].angles);
-    }
-
-    callback::on_spawned(@zm_towers_main_quest<scripts\zm\zm_towers_main_quest.gsc>::function_d4e923e7);
-    level notify(#"hash_4a06aa98c6c7b671");
-    level thread [[ @zm_towers_main_quest<scripts\zm\zm_towers_main_quest.gsc>::function_9dad4c51 ]]();
-
-    level thread ix_boss_fight();
 }
 
 detour zm_perk_mod_widows_wine<scripts\zm\perk\zm_perk_mod_widows_wine.gsc>::widows_wine_perk_activate() {
@@ -1192,77 +786,11 @@ detour zombie_dog_util<scripts\zm_common\util\ai_dog_util.gsc>::function_71e3c90
         return 10;
     }
 
-    // still no return? then with players
-    return 5 * level.players.size;
-}
-
-detour zm_zonemgr<scripts\zm_common\zm_zonemgr.gsc>::function_d4cf2b9b(force_update = 0) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_zonemgr<scripts\zm_common\zm_zonemgr.gsc>::function_d4cf2b9b ]](force_update);
-    
-    pixbeginevent(#"hash_62bff2437ffcdbcd");
-    if (getdvarint(#"zm_zone_pathing", 1)) {
-        if (force_update) {
-            level.zone_paths = [];
-        }
-        players = getplayers();
-        active_players = [];
-        zone_paths = [];
-        foreach (player in getplayers()) {
-            if (player.sessionstate !== "spectator") {
-                active_players[active_players.size] = player;
-            }
-        }
-        foreach (player in active_players) {
-            ent_number = player getentitynumber();
-
-            if (ent_number > 4)
-                break;
-
-            var_c6bd50df = player zm_zonemgr::get_player_zone();
-            if (!isdefined(var_c6bd50df)) {
-                continue;
-            }
-            if (isdefined(level.zone_paths[ent_number]) && isdefined(level.zone_paths[ent_number][var_c6bd50df])) {
-                if (level.zone_paths[ent_number][var_c6bd50df].cost == 0) {
-                    zone_paths[ent_number] = level.zone_paths[ent_number];
-                    continue;
-                }
-            }
-            zone = level.zones[var_c6bd50df];
-            var_23ca4e6e = [];
-            zone_info = spawnstruct();
-            zone_info.cost = 0;
-            var_23ca4e6e[zone.name] = zone_info;
-            var_51c813e9 = 0;
-            zone_queue = [];
-            zone_queue[zone_queue.size] = zone.name;
-            while (zone_queue.size > var_51c813e9) {
-                zone = level.zones[zone_queue[var_51c813e9]];
-                if (isdefined(zone.var_d68ef0f9) && zone.var_d68ef0f9) {
-                    var_51c813e9++;
-                    continue;
-                }
-                zone_info = var_23ca4e6e[zone.name];
-                foreach (var_4a52ff35, adjacent_zone in zone.adjacent_zones) {
-                    if (isdefined(var_23ca4e6e[var_4a52ff35]) || isdefined(level.zones[var_4a52ff35].var_d68ef0f9) && level.zones[var_4a52ff35].var_d68ef0f9) {
-                        continue;
-                    }
-                    if (adjacent_zone.is_connected) {
-                        var_658cf985 = spawnstruct();
-                        var_658cf985.to_zone = zone.name;
-                        var_658cf985.cost = zone_info.cost + 1;
-                        var_23ca4e6e[var_4a52ff35] = var_658cf985;
-                        zone_queue[zone_queue.size] = var_4a52ff35;
-                    }
-                }
-                var_51c813e9++;
-            }
-            zone_paths[ent_number] = var_23ca4e6e;
-        }
-        level.zone_paths = zone_paths;
+    // more players: a few more (the zombies' limit stays 24)
+    if (zm_utility::is_trials()) {
+        return 20;
     }
-    pixendevent();
+    return int(min(16, 6 + level.players.size));
 }
 
 detour zm_towers_challenges<scripts\zm\zm_towers_challenges.gsc>::function_ea1042c6(var_986431d3, var_394c506d) {
@@ -1553,7 +1081,8 @@ detour zodt8_achievements<scripts\zm\zm_zodt8_achievements.gsc>::on_player_conne
 }
 
 detour zm_zodt8<scripts\zm\zm_zodt8.gsc>::function_96c0d840() {
-    return;
+    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
+        return [[ @zm_zodt8<scripts\zm\zm_zodt8.gsc>::function_96c0d840 ]]();
 }
 
 detour zm_zodt8<scripts\zm\zm_zodt8.gsc>::function_dc8b6da() {
@@ -1748,14 +1277,6 @@ detour zm_stats<scripts\zm_common\zm_stats.gsc>::update_global_counters_on_match
     return;
 }
 
-detour util<scripts\core_common\util_shared.gsc>::get_players(team = #"any") {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @util<scripts\core_common\util_shared.gsc>::get_players ]](team);
-
-    team = undefined;
-    return level.players;
-}
-
 detour hud_message<scripts\core_common\hud_message_shared.gsc>::init()
 {
     if (GetDvarInt(#"shield_com_clients", 0) <= 4)
@@ -1824,12 +1345,29 @@ detour bot<scripts\core_common\bots\bot.gsc>::update_loop() {
     self bot_position::start();
     self bot_stance::start();
 
+    n_frame = self getentitynumber();
+
     while (isdefined(self.bot)) {
+        if (!isbot(self) || !self bot::initialized()) {
+            self bot_action::stop();
+            self bot_position::stop();
+            self bot_stance::stop();
+            return;
+        }
+
+        // without an enemy every third frame, in turns; with one every frame as the game's (the actions aim and fire a step an update)
+        n_frame++;
+
+        if (n_frame % 3 && !isdefined(self.enemy) && !isdefined(self.favoriteenemy) && !isdefined(self.bot.revivetarget)) {
+            waitframe(1);
+            continue;
+        }
+
         self bot::function_ec403901();
         self bot::function_23c46f6e();
         self bot::function_92b0ec6b();
 
-        if (!self isplayinganimscripted() && !self arecontrolsfrozen() && !self function_5972c3cf() && !self isinvehicle() && isdefined(self.sessionstate) && self.sessionstate == "playing") {
+        if (!self isplayinganimscripted() && !self arecontrolsfrozen() && !self function_5972c3cf() && !self isinvehicle() && !self util::isflashed() && isdefined(self.sessionstate) && self.sessionstate == "playing") {
             self bot_action::update();
             self thread bot_position::update(self.bot.tacbundle);
             self bot_stance::update(self.bot.tacbundle);
@@ -1847,16 +1385,7 @@ detour bot<scripts\core_common\bots\bot.gsc>::update_loop() {
             }
         }
         
-        // reviving needs a waitframe
-        if (isDefined(self.bot.revivetarget))
-        {
-            //ShieldLog("bot is reviving, adding waitframe");
-            waitframe(1);
-        }
-        else
-            wait randomFloatRange(0.15, 0.25);
-
-        //waitframe(1);
+        waitframe(1);
     }
 }
 
@@ -1892,22 +1421,8 @@ detour zm_bot<scripts\zm_common\bots\zm_bot.gsc>::function_69745ea0() {
             }
         }
 
-        wait randomFloatRange(0.25, 0.50);
+        wait randomFloatRange(0.15, 0.25);
     }
-}
-
-// closest target function
-detour zm_utility<scripts\zm_common\zm_utility.gsc>::function_c52e1749(origin, players) {
-    if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_utility<scripts\zm_common\zm_utility.gsc>::function_c52e1749 ]](origin, players);
-
-    // strip the players array and make it 4
-    stripped_players = [];
-    for (i = 0; i < 4 && i < players.size; i++) {
-        stripped_players[i] = players[i];
-    }
-    
-    return [[ @zm_utility<scripts\zm_common\zm_utility.gsc>::function_c52e1749 ]](origin, stripped_players);
 }
 
 detour namespace_df88241c<script_174ebb9642933bf7>::function_59257d57() {
@@ -2047,6 +1562,9 @@ MorePlayersPatches()
     //callback::on_spawned(&bots_stronger);
 
     callback::on_disconnect(&on_player_disconnect);
+    callback::on_disconnect(&UnitriggersDisconnect);
+
+    level thread MorePlayersFields();
 }
 
 bots_stronger()

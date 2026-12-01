@@ -249,6 +249,10 @@ local function WatchVisibility( self, controller, update )
 	end
 end
 
+-- (MorePlayersHud.Lua's)
+CoD.EnhHudVisible = HudVisible
+CoD.EnhWatchHudVisible = WatchVisibility
+
 ------------------------ ammo
 
 -- the glow that climbs the tube: how far up it is (720p) and how bright
@@ -1308,7 +1312,8 @@ end
 -- (BO3's panels are blurred glass and overlap by 3; BO4's dark ones need a gap: how far up the other players' go)
 local OTHERS_UP = { 6, 11, 16 }
 
-local function NewScore( parent, controller, index, left, top, big )
+-- (players: a player's own models, without them the engine's list by index)
+local function NewScore( parent, controller, index, left, top, big, players )
 	local scale = big and 1 or 28 / 45
 	-- (the small one's panel is BO3's, 2.5 to 31.5: higher in its entry than the big one's)
 	local over = big and 0 or 2.5 - 10.75 * scale
@@ -1337,7 +1342,15 @@ local function NewScore( parent, controller, index, left, top, big )
 		entry.Bold = Text( entry, NUMBER_FONT, @"lui_alignment_left", 30.4, 110.4, 2.25, 30.25 )
 	end
 
-	entry:subscribeToGlobalModel( controller, "PlayerListZM", index .. ".clientNum", function ( model )
+	local function Watch( field, update )
+		if players then
+			entry:subscribeToModel( players:create( field ), update )
+		else
+			entry:subscribeToGlobalModel( controller, "PlayerListZM", index .. "." .. field, update )
+		end
+	end
+
+	Watch( "clientNum", function ( model )
 		local client = Number( model )
 		if client ~= nil then
 			entry.Label:setRGB( ZombieClientScoreboardColor( client ) )
@@ -1345,7 +1358,7 @@ local function NewScore( parent, controller, index, left, top, big )
 			entry.Glow:setRGB( ZombieClientScoreboardGlowColor( client ) )
 		end
 	end )
-	entry:subscribeToGlobalModel( controller, "PlayerListZM", index .. ".playerScore", function ( model )
+	Watch( "playerScore", function ( model )
 		local score = Value( model )
 		if score ~= nil then
 			entry.Label:setText( tostring( score ) )
@@ -1358,7 +1371,7 @@ local function NewScore( parent, controller, index, left, top, big )
 			end
 		end
 	end )
-	entry:subscribeToGlobalModel( controller, "PlayerListZM", index .. ".zombiePlayerIcon", function ( model )
+	Watch( "zombiePlayerIcon", function ( model )
 		local icon = Value( model )
 		if icon ~= nil then
 			entry.Portrait:setImage( RegisterImage( icon ) )
@@ -1367,7 +1380,7 @@ local function NewScore( parent, controller, index, left, top, big )
 	if big then
 		entry:setAlpha( 1 )
 	else
-		entry:subscribeToGlobalModel( controller, "PlayerListZM", index .. ".playerScoreShown", function ( model )
+		Watch( "playerScoreShown", function ( model )
 			local shown = Value( model )
 			entry:setAlpha( shown ~= nil and shown ~= 0 and shown ~= false and 1 or 0 )
 		end )
@@ -1385,6 +1398,30 @@ local function NewScores( root, controller )
 	scores.Third = NewScore( scores, controller, 2, 16.28, 26.12 - OTHERS_UP[2], false )
 	scores.Fourth = NewScore( scores, controller, 3, 16.28, 0 - OTHERS_UP[3], false )
 	return scores
+end
+
+-- with more than four players (MorePlayersHud.Lua): everyone else's entries, its own
+CoD.EnhBO3Score = function ( scores, controller, players )
+	return NewScore( scores, controller, 0, 16.28, 0, false, players )
+end
+
+CoD.EnhBO3HideScores = function ( scores )
+	Hide( scores.Second )
+	Hide( scores.Third )
+	Hide( scores.Fourth )
+end
+
+-- a row's place and where its points fly off from (they're in the score's container, flat)
+CoD.EnhBO3PlaceScore = function ( entry, points, column, row )
+	local scale = 28 / 45
+	local left, top = 16.28 + column * 92, 46.12 - row * 31
+	Place( entry, left, left + 134 * scale, top, top + 58 * scale )
+	if points then
+		local x, y = ( 75.72 + left ) * K - 8, 446 + ( top - 274.87 ) * K
+		points:setLeftRight( 0, 0, x, x + 128 )
+		points:setTopBottom( 0, 0, y, y + 99 )
+		points:setScale( 0.75, 0.75 )
+	end
 end
 
 local DIGITS = { "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" }

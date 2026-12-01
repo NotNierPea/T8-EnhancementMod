@@ -214,6 +214,9 @@ local function BuildEnhHud( self, controller )
             CoD.ApplyBO3Hud(self, controller)
       end
 
+      -- more than four players
+      CoD.ApplyMorePlayersHud(self, controller)
+
       CoD.LoadShitAgain()
       return self
 end

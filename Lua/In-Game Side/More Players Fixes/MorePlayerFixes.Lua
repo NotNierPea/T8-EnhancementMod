@@ -15,6 +15,19 @@ CoD.InitEnhLuaFile()
 local ScoreboardListPos = {}
 local ScoreBoardPos = 0
 
+-- the players the lists go through (a player's models only where the engine has them)
+local MAX_PLAYERS = 18
+
+local function Client( index, path )
+      return Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "Clients." .. index .. ( path and "." .. path or "" ) )
+end
+
+local function Subscribe( element, model, run )
+      if model then
+            element:subscribeToModel( model, run )
+      end
+end
+
 ------------------------
 
 -- fix 4+ players issues, unfinished and still needs more work
@@ -59,17 +72,10 @@ CoD.MorePlayersFixesReload = function()
                   local f352_local1 = Engine[@"createmodel"]( f352_local0, "PlayerList" )
                   local f352_local2 = Engine[@"getclientnum"]( f352_arg0 )
 
-                  CoD.EnhModPrintInfo("before!!!!")
-
-                  local MaxClients = 4
-
-                  if Engine[@"getdvarint"]("com_maxclients") > 4 then
-                        MaxClients = 2
-                  end
-
-                  CoD.EnhModPrintInfo("preparing PlayerList with max clients: " .. MaxClients)
-
-                  for f352_local3 = 0, MaxClients - 1, 1 do
+                  for f352_local3 = 0, MAX_PLAYERS - 1, 1 do
+                        if f352_local3 > 3 and not Client( f352_local3 ) then
+                              break
+                        end
                         local f352_local6 = DataSources.PlayerListZM.clientNumToArrayIndex( f352_local3, f352_local2 )
                         local f352_local7 = Engine[@"getplayerlistdata"]( f352_arg0, f352_local3 )
                         local f352_local8 = f352_local1:create( f352_local6 )
@@ -77,7 +83,7 @@ CoD.MorePlayersFixesReload = function()
                               Engine[@"setmodelvalue"]( Engine[@"createmodel"]( f352_local8, f352_local13 ), f352_local7[f352_local12] )
                         end
                         if CoD.ZombieUtility.InventoryIcon ~= nil then
-                              DataSources.PlayerListZM.subscriptions[f352_arg0]:subscribeToModel( f352_local0["zmInventory.player" .. f352_local3 .. "hasItem"], function ( model )
+                              Subscribe( DataSources.PlayerListZM.subscriptions[f352_arg0], f352_local0["zmInventory.player" .. f352_local3 .. "hasItem"], function ( model )
                                     if Engine[@"getmodelvalue"]( model ) == 1 then
                                           Engine[@"setmodelvalue"]( Engine[@"createmodel"]( f352_local8, "zombieInventoryIcon" ), CoD.ZombieUtility.InventoryIcon )
                                     else
@@ -87,7 +93,7 @@ CoD.MorePlayersFixesReload = function()
                         else
                               Engine[@"setmodelvalue"]( Engine[@"createmodel"]( f352_local8, "zombieInventoryIcon" ), "blacktransparent" )
                         end
-                        DataSources.PlayerListZM.subscriptions[f352_arg0]:subscribeToModel( Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "Clients." .. f352_local3 .. ".playerName" ), function ( model )
+                        Subscribe( DataSources.PlayerListZM.subscriptions[f352_arg0], Client( f352_local3, "playerName" ), function ( model )
                               local f354_local0 = Engine[@"getmodelvalue"]( model )
                               if f354_local0 ~= nil then
                                     Engine[@"setmodelvalue"]( Engine[@"createmodel"]( f352_local8, "playerName" ), f354_local0 )
@@ -96,7 +102,9 @@ CoD.MorePlayersFixesReload = function()
                               end
                         end )
                         local f352_local9 = Engine[@"createmodel"]( f352_local8, "clientModel" )
-                        f352_local9:set( Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "Clients." .. f352_local3 ) )
+                        if Client( f352_local3 ) then
+                              f352_local9:set( Client( f352_local3 ) )
+                        end
                   end
                   local f352_local3 = function ( f355_arg0, f355_arg1 )
                         DataSources.PlayerListZM.updateModelsForClient( f355_arg0, f355_arg1 )
@@ -151,10 +159,11 @@ CoD.MorePlayersFixesReload = function()
             local f13_local0 = {}
             local f13_local1 = DataSources.ZMPlayerList.getModel( f13_arg0 )
             local f13_local2 = Engine[@"getclientnum"]( f13_arg0 )
-            for f13_local3 = 0, Engine[@"getdvarint"]("com_maxclients"), 1 do
-                  local f13_local6 = tonumber( Engine[@"getmodelvalue"]( Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "scoreboard.team1." .. f13_local3 .. ".clientNum" ) ) )
+            for f13_local3 = 0, MAX_PLAYERS - 1, 1 do
+                  local entry = Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "scoreboard.team1." .. f13_local3 .. ".clientNum" )
+                  local f13_local6 = entry and tonumber( Engine[@"getmodelvalue"]( entry ) ) or -1
                   local f13_local7 = f13_local3 + 1
-                  if f13_local6 > -1 then
+                  if f13_local6 > -1 and Client( f13_local6, "scoreboard" ) then
                         local f13_local8 = Engine[@"createmodel"]( f13_local1, DataSources.PlayerListZM.clientNumToArrayIndex( f13_local6, f13_local2 ) )
                         local f13_local9 = f13_local8:create( "zombiePlayerIcon" )
                         local f13_local10 = Engine[@"getmodel"]( Engine[@"getglobalmodel"](), "Clients." .. f13_local6 .. ".scoreboard" )

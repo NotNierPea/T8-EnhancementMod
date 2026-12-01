@@ -1,5 +1,8 @@
 ix_boss_fight()
 {
+    // (what four players get, the game has none for more)
+    level.var_ced6f061 = 18;
+
     if(!GetDvarInt(#"shield_enh_Hardcore_Bosses", 0))
         return [[ @zm_towers_main_quest<scripts\zm\zm_towers_main_quest.gsc>::boss_fight ]]();
     

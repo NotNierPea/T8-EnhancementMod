@@ -84,6 +84,14 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/front/LobbyUpdates",
+            "path": "Lua\\Frontend\\LobbyUpdates.luac",
+            "hooks_post": [
+                "x64:4ed0bcba9d999e0f"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/front/AllWeapons",
             "path": "Lua\\Frontend\\AllWeapons.luac",
             "hooks_post": [
@@ -407,6 +415,14 @@
             "type": "luafile",
             "name": "ui/enh/game/AltHud",
             "path": "Lua\\Game\\AltHud.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
+            "name": "ui/enh/game/MorePlayersHud",
+            "path": "Lua\\Game\\MorePlayersHud.luac",
             "hooks_post": [
                 "x64:27cac000f20ef647"
             ]

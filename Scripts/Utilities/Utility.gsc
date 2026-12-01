@@ -1071,6 +1071,15 @@ SetRandomOrigin(origin, angles) // used to avoid death barriers
         case 3:
         RandomOrigin = origin + (0, -50, 0);
         break;
+        // more players: a second and a third ring
+        default:
+        n_angle = 22.5 + (EntNumber - 4) * 45;
+        RandomOrigin = origin + (cos(n_angle), sin(n_angle), 0) * (EntNumber < 12 ? 80 : 110);
+        v_ground = getclosestpointonnavmesh(RandomOrigin, 80, 16);
+
+        if (isdefined(v_ground) && abs(v_ground[2] - origin[2]) < 60)
+            RandomOrigin = (v_ground[0], v_ground[1], v_ground[2] + 2);
+        break;
     }
 
     self setorigin(RandomOrigin);

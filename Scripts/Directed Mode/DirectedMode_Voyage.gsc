@@ -175,14 +175,18 @@ detour zodt8_sentinel<scripts\zm\zm_zodt8_sentinel_trial.gsc>::function_647da52c
 }
 
 detour zodt8_sentinel<scripts\zm\zm_zodt8_sentinel_trial.gsc>::function_cfd304b3() {
-    if(!GetDvarInt(#"shield_enh_DirectedMode", 0)) 
+    if(!GetDvarInt(#"shield_enh_DirectedMode", 0))
+    {
+        FourPlayers();
         return [[ @zodt8_sentinel<scripts\zm\zm_zodt8_sentinel_trial.gsc>::function_cfd304b3 ]]();
+    }
 
     level endon(#"hash_349bc60cedc7491e");
     level.frozen_step_started = true;
     n_round = zm_round_logic::get_round_number();
     a_players = util::get_active_players();
     n_players = a_players.size;
+    n_time = 120;
     foreach (player in a_players) {
         player clientfield::set("bs_player_ice_br_cf", 1);
     }
