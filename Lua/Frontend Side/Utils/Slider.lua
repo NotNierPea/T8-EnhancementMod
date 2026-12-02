@@ -12,44 +12,61 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
-local function Enh_GetEditModeActions( f53_arg0, f53_arg1 )
-	local max_clients_com_shield = Engine[@"getmodel"]( Engine[@"getmodelforcontroller"]( f53_arg0 ), "max_clients_com_shield" )
+-- zombies at once: 16 of the client's actors are for all else, an older client has no room for more than the game's 24
+local ZOMBIES_DVAR = "shield_enh_ZombiesAtOnce"
+local ZOMBIES_KEY  = "ZombiesAtOnce"
+local ZOMBIES_JSON = "project-bo4/saved/server/EnhancementMain.json"
+local ZOMBIES_GAME = 24
+local ZombiesSaved = nil
 
-	if max_clients_com_shield == nil then
-		max_clients_com_shield = Engine[@"createmodel"]( Engine[@"getmodelforcontroller"]( f53_arg0 ), "max_clients_com_shield" )
+Engine[@"exec"]( Engine[@"getprimarycontroller"](), ('readjson %s "" %s uint64_t %s false %s'):format( ZOMBIES_DVAR, ZOMBIES_KEY, tostring(ZOMBIES_GAME), ZOMBIES_JSON ) )
+
+local function ZombiesMost()
+	return ( Engine[@"getdvarint"]("shield_max_actors") or 0 ) - 16
+end
+
+local function ZombiesSave()
+	local num = Engine[@"getdvarint"]( ZOMBIES_DVAR )
+
+	if ZombiesSaved ~= nil and num ~= ZombiesSaved then
+		ZombiesSaved = num
+		Engine[@"exec"]( Engine[@"getprimarycontroller"](), ('writejson "" %s %s uint64_t %s'):format( ZOMBIES_KEY, tostring(num), ZOMBIES_JSON ) )
 	end
-	
-	max_clients_com_shield:set(Engine[@"getdvarint"]("shield_com_clients"))
+end
 
+local function ZombiesSlider( controller )
+	local num = math.max( ZOMBIES_GAME, math.min( ZombiesMost(), Engine[@"getdvarint"]( ZOMBIES_DVAR ) or 0 ) )
+	local model = Engine[@"createmodel"]( Engine[@"getmodelforcontroller"]( controller ), "enh_zombies_at_once" )
+	model:set( num )
+	ZombiesSaved = num
+
+	local models = {
+		actionName = @"shield/zombies_at_once",
+		widgetType = "slider",
+		perControllerValueModel = "enh_zombies_at_once",
+		lowValue = ZOMBIES_GAME,
+		highValue = ZombiesMost(),
+		currentValue = num
+	}
+
+	return {
+		models = models,
+		properties = {
+			updateAction = function ( menu, element, part )
+				Engine[@"setdvar"]( ZOMBIES_DVAR, models.lowValue + math.floor( (models.highValue - models.lowValue) * part + 0.5 ) )
+			end
+		}
+	}
+end
+
+local function Enh_GetEditModeActions( f53_arg0, f53_arg1 )
 	CoD.EnhModPrintInfo("get")
 	local f53_local0 = {}
 
-	local f53_local4 = {}
-	local f53_local5 = {
-		actionName = @"shield/client_num",
-		widgetType = "slider",
-		perControllerValueModel = "max_clients_com_shield",
-		lowValue = 0,
-		highValue = 127
-	}
-	local f53_local6 = Engine[@"getmodelforcontroller"]( f53_arg0 )
-	f53_local5.currentValue = 0
-	f53_local4.models = f53_local5
-	f53_local4.properties = {
-		updateAction = function ( f60_arg0, f60_arg1, f60_arg2, f60_arg3 )
-			local GetNum = math.floor((f53_local5.highValue - f53_local5.lowValue) * f60_arg2)
-
-			Engine[@"setdvar"]("shield_com_clients", GetNum)
-
-			Engine[@"setlobbymaxclients"](Enum[@"lobbytype"][@"lobby_type_game"], GetNum) 
-			Engine[@"setlobbymaxclients"](Enum[@"lobbytype"][@"lobby_type_private"], GetNum)
-			Engine[@"setlobbymaxclients"](Engine[@"getprimarycontroller"](), GetNum)
-			Dvar[@"hash_4FF45B41C6046F8"]:set(GetNum)
-			Engine[@"setmodelvalue"](Engine[@"createmodel"]( Engine[@"createmodel"]( Engine[@"getglobalmodel"](), "PartyPrivacy" ), "maxPlayers" ), GetNum)
-		end
-	}
-
-	table.insert( f53_local0, f53_local4 )
+	-- (the player limit is the support mod's)
+	if ZombiesMost() > ZOMBIES_GAME then
+		table.insert( f53_local0, ZombiesSlider( f53_arg0 ) )
+	end
 
 	CoD.EnhModPrintInfo("out")
 
@@ -123,7 +140,17 @@ CoD.CraftActionSliderEnh.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1
 	local emptyFocusable = CoD.emptyFocusable.new( f1_arg0, f1_arg1, 0.5, 0.5, -187.5, 187.5, 0.5, 0.5, -30, 30 )
 	self:addElement( emptyFocusable )
 	self.emptyFocusable = emptyFocusable
-	
+
+	-- what the slider (only zombies at once) does, in grey under its frame as the support mod's hints; goes wherever the list puts the slider
+	local Hint = LUI.UIText.new( 0, 0, 0, 375, 0, 0, 66, 84 )
+	Hint:setTTF( "notosans_regular" )
+	Hint:setRGB( 0.62, 0.62, 0.62 )
+	Hint:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
+	Hint:setAlignment( Enum[@"luialignment"][@"lui_alignment_top"] )
+	Hint:setText( "The amount of zombies that can spawn at once in a match (Note: some will not spawn in if there are too many players.)" )
+	self:addElement( Hint )
+	self.Hint = Hint
+
 	self:mergeStateConditions( {
 		{
 			stateName = "Disabled",
@@ -231,9 +258,11 @@ CoD.CraftActionSliderEnh.__clipsPerState = {
 }
 
 CoD.CraftActionSliderEnh.__onClose = function ( f13_arg0 )
+	ZombiesSave()
 	f13_arg0.EditBox:close()
 	f13_arg0.CraftActionSliderWidget:close()
 	f13_arg0.emptyFocusable:close()
+	f13_arg0.Hint:close()
 	f13_arg0.FrameBorder:close()
 end
 

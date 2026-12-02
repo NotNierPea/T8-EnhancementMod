@@ -246,6 +246,154 @@ CoD.Text3DContainer.new = function(menu, controller)
 	return self
 end
 
+--[[
+	zombie health bars: one a zombie, standing on its entity (setupEntityContainer) where the objective waypoints had them,
+	so no objective ids and no limit (ZombieHealthbars.gsc). "enhancement_healthbar": request, entity number, serial (a
+	zombie's own: an entity number comes again), then 1 add (health in thousandths, kind), 2 health, 3 the white bar,
+	4 shown (1 or 0), 0 remove
+]]
+local HEALTHBAR_NAMES = {
+	[0] = "",
+	[1] = "Zombie",
+	[2] = "Stoker",
+	[3] = "Blight Father",
+	[4] = "Lightning Zombie",
+	[5] = "Poison Zombie",
+	[6] = "Fire Zombie",
+	[7] = "Water Zombie",
+	[8] = "Destroyer",
+	[9] = "Marauder",
+	[10] = "Tiger",
+	[11] = "Brutus",
+	[12] = "Hellhound",
+	[13] = "Werewolf",
+	[14] = "Nosferatu",
+	[15] = "Nova Crawler",
+	[16] = "Skeleton Zombie",
+	[17] = "Gegenees",
+	[18] = "Electric Zombie",
+}
+
+-- the objectives' offsets: blight fathers and gegenees are taller
+local HEALTHBAR_Z = 24
+local HEALTHBAR_Z_TALL = 75
+local HEALTHBAR_TALL = { [3] = true, [17] = true }
+
+local function HealthBarPart( value )
+	return math.max( 0, math.min( 1, ( tonumber( value ) or 0 ) / 1000 ) )
+end
+
+-- the parts' height over the entity's point: the old objective widget (120x180) stood on it with its bottom
+local HEALTHBAR_UP = 90
+
+-- a bar's fill to a part, over ms (0 at once)
+local function HealthBarSet( image, part, ms )
+	if image.part == part then
+		return
+	end
+	image.part = part
+	if ms > 0 then
+		image:beginAnimation( "keyframe", ms, false, false, CoD.TweenType.Linear )
+	else
+		image:completeAnimation()
+	end
+	image:setShaderVector( 0, part, 0, 0, 0 )
+end
+
+local function HealthBarFill( holder, r, g, b )
+	local image = LUI.UIImage.new( 0, 0, -100, 100, 0, 0, 43 - HEALTHBAR_UP, 50 - HEALTHBAR_UP )
+	image:setMaterial( LUI.UIImage.GetCachedMaterial( @"hash_4316E67E1DF2198E" ) )
+	image:setShaderVector( 1, 0.01, 0, 0, 0 )
+	image:setShaderVector( 2, 1, 0, 0, 0 )
+	image:setShaderVector( 3, 0, 0, 0, 0 )
+	image:setRGB( r, g, b )
+	holder:addElement( image )
+	return image
+end
+
+-- the holder sits on the entity's point, its parts laid out as in the old objective widget
+local function HealthBarNew( container, ent )
+	local holder = LUI.UIElement.new( 0, 0, 0, 0, 0, 0, 0, 0 )
+	holder.id = "EnhHealthBar" .. ent
+	holder:setEntityContainerClamp( false )
+	-- smaller far away, as the objective did (its bundle's scale3d)
+	holder:setEntityContainerScale( true )
+	holder:setAlpha( 0 )
+
+	local name = LUI.UIText.new( 0, 0, -102, 375, 0, 0, 15 - HEALTHBAR_UP, 36.5 - HEALTHBAR_UP )
+	name:setRGB( 1, 1, 1 )
+	name:setTTF( "0arame_mono_stencil" )
+	name:setLetterSpacing( 0.5 )
+	name:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
+	name:setAlignment( Enum[@"luialignment"][@"lui_alignment_top"] )
+	holder:addElement( name )
+	holder.name = name
+
+	local back = LUI.UIImage.new( 0, 0, -104, 104, 0, 0, 37 - HEALTHBAR_UP, 56 - HEALTHBAR_UP )
+	back:setMaterial( LUI.UIImage.GetCachedMaterial( "ui_multiply" ) )
+	back:setRGB( 0, 0, 0 )
+	back:setAlpha( 0.8 )
+	holder:addElement( back )
+
+	holder.white = HealthBarFill( holder, 1, 1, 1 )
+	holder.red = HealthBarFill( holder, 1, 0, 0 )
+	container:addElement( holder )
+	return holder
+end
+
+-- the container's bars by entity number, from the script's notifies
+local function HealthBarsSetup( container, controller )
+	container.healthBars = {}
+	container:subscribeToGlobalModel( controller, "PerController", "scriptNotify", function ( model )
+		if not CoD.ModelUtility.IsParamModelEqualToHashString( model, @"enhancement_healthbar" ) then
+			return
+		end
+		local data = CoD.GetScriptNotifyData( model )
+		if data == nil then
+			return
+		end
+		local request, ent, serial = tonumber( data[1] ), tonumber( data[2] ), tonumber( data[3] )
+		if ent == nil or serial == nil then
+			return
+		end
+		local bar = container.healthBars[ent]
+
+		if request == 1 then
+			-- (a zombie before on this entity number: its remove was lost)
+			if bar ~= nil and bar.serial ~= serial then
+				bar:close()
+				bar = nil
+			end
+			if bar == nil then
+				bar = HealthBarNew( container, ent )
+				bar.serial = serial
+				container.healthBars[ent] = bar
+			end
+			local kind = tonumber( data[5] ) or 0
+			bar.name:setText( HEALTHBAR_NAMES[kind] or "" )
+			bar:setupEntityContainer( ent, 0, 0, HEALTHBAR_TALL[kind] and HEALTHBAR_Z_TALL or HEALTHBAR_Z )
+			bar:setAlpha( 0 )
+			local part = HealthBarPart( data[4] )
+			HealthBarSet( bar.red, part, 0 )
+			HealthBarSet( bar.white, part, 0 )
+			return
+		end
+
+		if bar == nil or bar.serial ~= serial then
+			return
+		elseif request == 2 then
+			HealthBarSet( bar.red, HealthBarPart( data[4] ), 200 )
+		elseif request == 3 then
+			HealthBarSet( bar.white, HealthBarPart( data[4] ), 400 )
+		elseif request == 4 then
+			bar:setAlpha( tonumber( data[4] ) == 1 and 1 or 0 )
+		elseif request == 0 then
+			bar:close()
+			container.healthBars[ent] = nil
+		end
+	end )
+end
+
 -- used for vulture images, weapon drops, damage numbers, extra stuff that are not needed to be in objectives, so we use lui's setupGeneric3DWidget instead.
 CoD.Widgets3DContainer = InheritFrom( LUI.UIElement )
 CoD.Widgets3DContainer.__defaultWidth = 1920
@@ -291,6 +439,7 @@ CoD.Widgets3DContainer.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_a
             end
       end)
 
+      HealthBarsSetup( self, f1_arg1 )
 
       self.vultureImages = self.vultureImages or {}
 

@@ -1495,7 +1495,7 @@ detour zm_characters<scripts\zm_common\zm_characters.gsc>::function_b04c6f1f() {
 
 detour zm_round_logic<scripts\zm_common\zm_round_logic.gsc>::get_zombie_spawn_delay(n_round) {
     if (GetDvarInt(#"shield_com_clients", 0) <= 4)
-        return [[ @zm_round_logic<scripts\zm_common\zm_round_logic.gsc>::get_zombie_spawn_delay ]](n_round);
+        return ZombiesAtOnceDelay([[ @zm_round_logic<scripts\zm_common\zm_round_logic.gsc>::get_zombie_spawn_delay ]](n_round));
         
     if (n_round > 60) {
         n_round = 60;
@@ -1528,7 +1528,7 @@ detour zm_round_logic<scripts\zm_common\zm_round_logic.gsc>::get_zombie_spawn_de
             break;
         }
     }
-    return n_delay;
+    return ZombiesAtOnceDelay(n_delay);
 }
 
 detour zm<scripts\zm_common\zm.gsc>::player_too_many_players_check() {

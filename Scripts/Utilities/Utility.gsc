@@ -1416,39 +1416,6 @@ release_obj_id_directed(objid)
     level.releasedobjectives_directed[level.releasedobjectives_directed.size] = objid;
 }
 
-// 20-64
-get_next_obj_id_health()
-{
-    if (!isDefined(level.numgametypereservedobjectives_health))
-    {
-        level.numgametypereservedobjectives_health = 20;
-        level.releasedobjectives_health = [];
-    }
-
-    if (level.numgametypereservedobjectives_health < 64) {
-        nextid = level.numgametypereservedobjectives_health;
-        level.numgametypereservedobjectives_health++;
-    } else if (level.releasedobjectives_health.size > 0) {
-        nextid = array::pop_front(level.releasedobjectives_health, 0);
-    }
-    if (!isdefined(nextid)) {
-        ShieldLog("limited health, returning 63");
-        nextid = 63;
-    }
-    return nextid;
-}
-
-release_obj_id_health(objid)
-{
-    for (i = 0; i < level.releasedobjectives_health.size; i++) {
-        if (objid == level.releasedobjectives_health[i] && objid == 63) {
-            return;
-        }
-        //assert(objid != level.releasedobjectives_health[i]);
-    }
-    level.releasedobjectives_health[level.releasedobjectives_health.size] = objid;
-}
-
 SpawnVoyageBlocker(origin, angles, scale = 1, effect = true)
 {
     block_origin = origin;

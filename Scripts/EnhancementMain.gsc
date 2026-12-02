@@ -232,6 +232,7 @@ Setup()
     thread CustomAchivWaits();
     thread SecondaryEquipment();
     thread PowerUpsTimer();
+    thread ZombiesAtOnceInit();
 
     // moved, not really related to classic lol
     thread ClassicMode_ElixirGum();

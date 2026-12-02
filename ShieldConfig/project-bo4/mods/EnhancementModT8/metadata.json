@@ -1136,8 +1136,8 @@
         },
         {
             "type": "localizeentry",
-            "name": "shield/client_num",
-            "value": "Set Players Engine/Party Limit"
+            "name": "shield/zombies_at_once",
+            "value": "Zombies At Once"
         },
         {
             "type": "localizeentry",
@@ -1932,6 +1932,13 @@
         {
             "type": "eventstring",
             "name": "enhancement_objective_health",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "enhancement_healthbar",
             "mode": [
                 "zm"
             ]

@@ -1,65 +1,22 @@
-AddObjectiveHealthBar(b_on = 1, icon = #"enh_objective_health", archetype_index = 0) 
-{
-    self endon(#"death");
-
-    if (isdefined(b_on) && b_on)
-    {
-		self.n_obj_id = get_next_obj_id_health();
-
-		//ShieldLog("using health for id: " + self.n_obj_id);
-
-		//if (Objective_State(self.n_obj_id) == "empty") {
-			//ShieldLog("Registering Objective ID: " + self.n_obj_id);
-
-		// offset Y -> 75, blight and gegenees use different icon
-		if (archetype_index == 3 || archetype_index == 17)
-		{
-			icon = #"enh_objective_health_y";
-		}
-
-		objective_add(self.n_obj_id, "active", self, icon);
-		objective_onentity(self.n_obj_id, self);
-
-		//}
-		//else {
-		//	//ShieldLog("Re-configuring Objective ID: " + self.n_obj_id);
-		//	Objective_OnEntity(self.n_obj_id, self);
-		//	Objective_SetState(self.n_obj_id, "active");
-		//}
-
-		function_da7940a3(self.n_obj_id, 1);
-
-		self thread NotifyDeath();
-		
-		// hide
-		LUINotifyEvent(#"enhancement_objective_visibility", 2, self.n_obj_id, 0);
-    }
-}
-
-NotifyDeath()
-{
-    self util::waittill_any_ents(self, "death", level, "release_objs");
-
-	n_obj_id = self.n_obj_id;
-
-	LUINotifyEvent(#"enhancement_objective_health", 4, self.number, 0, 0, 0);
-	LUINotifyEvent(#"enhancement_objective_health", 5, self.number, 0, 0, 0, 0);
-
-	wait 0.45;
-
-	//ShieldLog("Releasing Objective ID: " + n_obj_id);
-	objective_setinvisibletoall(n_obj_id);
-    //objective_delete(n_obj_id);
-    release_obj_id_health(n_obj_id);
-}
-
+// health bars stand on the zombie's entity in the HUD (Objectives3D.Lua), no objective ids, so no limit
+// "enhancement_healthbar": request, entity number, serial (an entity number comes again), then the request's values:
+// 1 add (health in thousandths, kind), 2 health, 3 the white bar, 4 shown (1 or 0), 0 remove
 AddZombieHealthBars()
 {
-    if(!GetDvarInt(#"shield_enh_HealthBars", 0))
-     	return;
+	if (!GetDvarInt(#"shield_enh_HealthBars", 0))
+		return;
 
-    callback::on_spawned(&objective_visibility_init);
-    callback::on_ai_spawned(&HealthBarSpawn);
+	callback::on_spawned(&objective_visibility_init);
+	callback::on_ai_spawned(&HealthBarSpawn);
+}
+
+// health in thousandths
+HealthBarPart()
+{
+	if (!isdefined(self.health) || !isdefined(self.maxhealth) || self.maxhealth <= 0)
+		return 0;
+
+	return int(max(0, min(1000, self.health * 1000 / self.maxhealth)));
 }
 
 objective_visibility_init()
@@ -73,56 +30,52 @@ objective_visibility_init()
 	self endon(#"enh_objective_visibility");
 	level endon("end_game");
 	self endon("disconnect");
-	wait 0.05;
-	self.zomb_array = array();
 
 	if (!level flag::get("initial_blackscreen_passed"))
 		level flag::wait_till("initial_blackscreen_passed");
 
-    ShieldLog("starting objective_visibility_init..");
+	// (time for a late joiner's HUD)
+	wait 1;
 
-	while(true)
+	ShieldLog("starting objective_visibility_init..");
+
+	n_player = self getentitynumber();
+
+	// the bars of the zombies there before: a player joining late misses their adds
+	foreach (zomb in getaiteamarray(level.zombie_team))
+	{
+		if (!isdefined(zomb.enh_bar_serial))
+			continue;
+
+		zomb.enh_bar_seen[n_player] = undefined;
+		self LUINotifyEvent(#"enhancement_healthbar", 5, 1, zomb.enh_bar_num, zomb.enh_bar_serial, zomb HealthBarPart(), zomb.enh_bar_kind);
+	}
+
+	while (true)
 	{
 		if (MorePlayersOn())
 			wait 0.15;
 		else
 			wait 0.05;
 
-		// get ALL, even ingore ones
-		a_ai_enemies = [];
-		a_ai_valid_enemies = [];
-		a_ai_enemies = getaiteamarray(level.zombie_team);
-
-		for (i = 0; i < a_ai_enemies.size; i++) {
-			if (!isdefined(a_ai_valid_enemies)) {
-				a_ai_valid_enemies = [];
-			} else if (!isarray(a_ai_valid_enemies)) {
-				a_ai_valid_enemies = array(a_ai_valid_enemies);
-			}
-			a_ai_valid_enemies[a_ai_valid_enemies.size] = a_ai_enemies[i];
-		}
-
-		foreach(zomb in a_ai_valid_enemies)
+		// get ALL, even ignored ones
+		foreach (zomb in getaiteamarray(level.zombie_team))
 		{
-			if (!isdefined(zomb.number))
+			if (!isdefined(zomb.enh_bar_serial))
 				continue;
 
 			b_looking = self is_looking_at(zomb);
+			b_shown = isdefined(zomb.enh_bar_seen[n_player]);
 
-			if(b_looking && !IsInArray(self.zomb_array, zomb))
-			{
-				self LUINotifyEvent(#"enhancement_objective_visibility", 2, zomb.number, 1);
-				array::add(self.zomb_array, zomb);
-			}
+			if (b_looking == b_shown)
+				continue;
 
-			if(!b_looking && IsInArray(self.zomb_array, zomb) || !isDefined(zomb.first_time_waypoint))
-			{
-				self LUINotifyEvent(#"enhancement_objective_visibility", 2, zomb.number, 0);
-				if(IsInArray(self.zomb_array, zomb))
-					ArrayRemoveValue(self.zomb_array, zomb);
+			if (b_looking)
+				zomb.enh_bar_seen[n_player] = 1;
+			else
+				zomb.enh_bar_seen[n_player] = undefined;
 
-				zomb.first_time_waypoint = true;
-			}
+			self LUINotifyEvent(#"enhancement_healthbar", 4, 4, zomb.enh_bar_num, zomb.enh_bar_serial, b_looking ? 1 : 0);
 		}
 	}
 }
@@ -262,73 +215,84 @@ GetArchetypeIndex(archetype)
 
 HealthBarSpawn()
 {
-    self endon(#"death");
+	self endon(#"death");
 
 	wait 1;
 
-	Archetype_Index = GetArchetypeIndex(self.archetype);
-	self AddObjectiveHealthBar(true, undefined, Archetype_Index);
-
-	// for lua usage
-	self.number = self.n_obj_id;
-	
-	wait 0.5;
-
-	// for AE
+	// (the add needs the HUD: it isn't there before the black screen)
 	if (!level flag::get("initial_blackscreen_passed"))
 		level flag::wait_till("initial_blackscreen_passed");
 
-	if (!isDefined(self.number) || !isDefined(self.health) || !isDefined(self.maxhealth))
-	 return;
+	if (!isdefined(self.health) || !isdefined(self.maxhealth))
+		return;
 
-	LUINotifyEvent(#"enhancement_objective_health", 4, self.number, ConvertNumToLUI(self.health), ConvertNumToLUI(self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth));
-	LUINotifyEvent(#"enhancement_objective_health", 6, self.number, ConvertNumToLUI(self.health), ConvertNumToLUI(self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth), Archetype_Index);
+	if (!isdefined(level.enh_healthbar_serial))
+		level.enh_healthbar_serial = 0;
+
+	level.enh_healthbar_serial++;
+
+	self.enh_bar_seen = [];
+	self.enh_bar_num = self getentitynumber();
+	self.enh_bar_kind = GetArchetypeIndex(self.archetype);
+	self.enh_bar_white = self HealthBarPart();
+	self.enh_bar_serial = level.enh_healthbar_serial;
+
+	LUINotifyEvent(#"enhancement_healthbar", 5, 1, self.enh_bar_num, self.enh_bar_serial, self.enh_bar_white, self.enh_bar_kind);
+
+	self thread HealthBarDeath();
 
 	// Track last damage time
-    self.last_damage_time = GetTime();
-    self.white_bar_update_delay = 1.15; // seconds to wait after last damage
+	self.last_damage_time = GetTime();
+	self.white_bar_update_delay = 1.15; // seconds to wait after last damage
 
-    // Only one white bar update thread at a time
-    if (!isdefined(self.monitor_white_bar_thread))
-        self.monitor_white_bar_thread = self thread MonitorWhiteBarUpdateZMB();
+	self thread MonitorWhiteBarUpdateZMB();
 
-	while(isdefined(self)) // monitor health
+	while (isdefined(self)) // monitor health
 	{
 		self waittill("damage");
-		LUINotifyEvent(#"enhancement_objective_health", 4, self.number, ConvertNumToLUI(self.health), ConvertNumToLUI(self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth));
+		LUINotifyEvent(#"enhancement_healthbar", 4, 2, self.enh_bar_num, self.enh_bar_serial, self HealthBarPart());
 
-		// Update last damage time
-        self.last_damage_time = GetTime();
-
-        // Reset the white bar update thread if it's waiting
-        if (isdefined(self.monitor_white_bar_thread))
-        {
-            self notify(#"reset_white_bar_timer");
-        }
+		// Update last damage time, the white bar waits again
+		self.last_damage_time = GetTime();
+		self notify(#"reset_white_bar_timer");
 	}
+}
+
+// the bar runs empty, then goes
+HealthBarDeath()
+{
+	n_num = self.enh_bar_num;
+	n_serial = self.enh_bar_serial;
+
+	self util::waittill_any_ents(self, "death", level, "release_objs");
+
+	LUINotifyEvent(#"enhancement_healthbar", 4, 2, n_num, n_serial, 0);
+	LUINotifyEvent(#"enhancement_healthbar", 4, 3, n_num, n_serial, 0);
+
+	wait 0.45;
+
+	LUINotifyEvent(#"enhancement_healthbar", 3, 0, n_num, n_serial);
 }
 
 MonitorWhiteBarUpdateZMB()
 {
-    self endon(#"death");
+	self endon(#"death");
 
-    while(true)
-    {
-        // Wait for reset or timeout
-        self waittilltimeout(self.white_bar_update_delay, #"reset_white_bar_timer");
+	while (true)
+	{
+		// Wait for reset or timeout
+		self waittilltimeout(self.white_bar_update_delay, #"reset_white_bar_timer");
 
-        // If timeout, update white bar
-        if (GetTime() - self.last_damage_time >= self.white_bar_update_delay)
-        {
-            UpdateHealthBarWhite();
-        }
-    }
-}
+		// If timeout, update white bar (only when it moved: 80 zombies sending it each 1.15 s were a lot)
+		if (GetTime() - self.last_damage_time < self.white_bar_update_delay * 1000)
+			continue;
 
-UpdateHealthBarWhite()
-{
-    self endon(#"death");
+		n_part = self HealthBarPart();
 
-	Archetype_Index = GetArchetypeIndex(self.archetype);
-    LUINotifyEvent(#"enhancement_objective_health", 6, self.number, ConvertNumToLUI(self.health), ConvertNumToLUI(self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth), ConvertNumToLUI(self.health / self.maxhealth), Archetype_Index);
+		if (n_part == self.enh_bar_white)
+			continue;
+
+		self.enh_bar_white = n_part;
+		LUINotifyEvent(#"enhancement_healthbar", 4, 3, self.enh_bar_num, self.enh_bar_serial, n_part);
+	}
 }

@@ -52,7 +52,7 @@ local DirectedHints = {
 
 ------------------------
 
--- this is used for health bars, directed, pings
+-- this is used for directed, pings (health bars: Objectives3D.Lua)
 CoD.ObjectivesReload = function()
       -- objectives stuff
       CoD.EnhObjective = InheritFrom( LUI.UIElement )
@@ -68,49 +68,6 @@ CoD.ObjectivesReload = function()
             f1_arg0:addElementToPendingUpdateStateList( self )
 
             ---------------------------- ---------------------------- ---------------------------- ----------------------------
-
-            -- stuff here
-            -- text
-            local CursorHintText = LUI.UIText.new(0.5, 0.5, -102, 375, 0.5, 0.5, 15, 36.5)
-            CursorHintText:setRGB(1, 1, 1)
-            CursorHintText:setText("Zombie")
-            CursorHintText:setTTF( "0arame_mono_stencil" )
-            CursorHintText:setLetterSpacing( 0.5 )
-            CursorHintText:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
-            CursorHintText:setAlignment( Enum[@"luialignment"][@"lui_alignment_top"] )
-            self:addElement( CursorHintText )
-            self.CursorHintText = CursorHintText
-
-            -- health bars
-            local health_bar_bg = LUI.UIImage.new(0.5, 0.5, -100 - 4, 100 + 4, 0.5, 0.5, -7 + 50 - 6, 0 + 50 + 6)
-            --health_bar_bg:setImage(RegisterImage(@"progress_bar_frame")) -- changed -> progress_bar_frame
-            health_bar_bg:setMaterial(LUI.UIImage.GetCachedMaterial("ui_multiply"))
-            health_bar_bg:setRGB(0, 0, 0)
-            health_bar_bg:setAlpha(0.80)
-            self:addElement(health_bar_bg)
-            self.health_bar_bg = health_bar_bg
-
-            local health_bar_l = LUI.UIImage.new(0.5, 0.5, -100, 100, 0.5, 0.5, -7 + 50, 0 + 50)
-            --health_bar_l:setImage(RegisterImage(@"hash_76D2FBF31F53910C"))
-            health_bar_l:setMaterial(LUI.UIImage.GetCachedMaterial(@"hash_4316E67E1DF2198E"))
-            health_bar_l:setShaderVector(1.000000, 0.01, 0, 0, 0) 
-            health_bar_l:setShaderVector(2.000000, 1, 0, 0, 0)   
-            health_bar_l:setShaderVector(3.000000, 0, 0, 0, 0) 
-            health_bar_l:setRGB(1, 1, 1)
-            health_bar_l:setAlpha(1)
-            self:addElement(health_bar_l)
-            self.health_bar_l = health_bar_l
-
-            local health_bar = LUI.UIImage.new(0.5, 0.5, -100, 100, 0.5, 0.5, -7 + 50, 0 + 50)
-            --health_bar:setImage(RegisterImage(@"hash_76D2FBF31F53910C"))
-            health_bar:setMaterial(LUI.UIImage.GetCachedMaterial(@"hash_4316E67E1DF2198E"))
-            health_bar:setShaderVector(1.000000, 0.01, 0, 0, 0) 
-            health_bar:setShaderVector(2.000000, 1, 0, 0, 0)   
-            health_bar:setShaderVector(3.000000, 0, 0, 0, 0) 
-            health_bar:setRGB(1, 0, 0)
-            health_bar:setAlpha(1)
-            self:addElement(health_bar)
-            self.health_bar = health_bar
 
             local vulture_image = LUI.UIImage.new(0.5, 0.5, -32, 32, 0.5, 0.5, -32, 32)
             vulture_image:setImage(RegisterImage(@"vulture_box"))
@@ -282,10 +239,6 @@ CoD.ObjectivesReload = function()
                               -- vulutre's
                               local ImageID = scriptData[3]
 
-                              self.health_bar_bg:setAlpha(0)
-                              self.health_bar:setAlpha(0)
-                              self.health_bar_l:setAlpha(0)
-                              self.CursorHintText:setAlpha(0)
                               
                               self.DamageText:setText("")
 
@@ -315,10 +268,6 @@ CoD.ObjectivesReload = function()
                               local ImageID = scriptData[3]
                               local ClientNum = scriptData[4]
 
-                              self.health_bar_bg:setAlpha(0)
-                              self.health_bar:setAlpha(0)
-                              self.health_bar_l:setAlpha(0)
-                              self.CursorHintText:setAlpha(0)
                               
                               self.DamageText:setText("")
                               
@@ -336,10 +285,6 @@ CoD.ObjectivesReload = function()
                               -- directed ping
                         elseif hide_show == 4 then
                               CoD.EnhModPrintInfo("setting up objective for directed: " .. self.objId)
-                              self.health_bar_bg:setAlpha(0)
-                              self.health_bar:setAlpha(0)
-                              self.health_bar_l:setAlpha(0)
-                              self.CursorHintText:setAlpha(0)
                               self.DamageText:setText("")
                               self.hint_objective:setText("")
 
@@ -371,79 +316,6 @@ CoD.ObjectivesReload = function()
                   end
             end)
 
-            local HealthBar_Old = 0
-            local HealthBar_L_Old = 0
-
-            local Zombie_Names_Table = {
-                  [0] = "",
-                  [1] = "Zombie",
-                  [2] = "Stoker",
-                  [3] = "Blight Father",
-                  [4] = "Lightning Zombie",
-                  [5] = "Poison Zombie",
-                  [6] = "Fire Zombie",
-                  [7] = "Water Zombie",
-                  [8] = "Destroyer",
-                  [9] = "Marauder",
-                  [10] = "Tiger",
-                  [11] = "Brutus",
-                  [12] = "Hellhound",
-                  [13] = "Werewolf",
-                  [14] = "Nosferatu",
-                  [15] = "Nova Crawler",
-                  [16] = "Skeleton Zombie",
-                  [17] = "Gegenees",
-                  [18] = "Electric Zombie",
-            }
-
-            self:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
-                  if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"enhancement_objective_health" ) then
-                        local scriptData = CoD.GetScriptNotifyData(model)
-                        
-                        local main_id = self.objId
-                        local id = scriptData[1]
-                        local health = scriptData[2] / 100
-                        local health_max = scriptData[3] / 100
-                        local health_bar_calc = scriptData[4] / 100
-                        local ArchetypeIndex = scriptData[6]
-
-                        if(id == main_id) then
-                              self.health_bar_bg:setAlpha(1)
-                              self.health_bar:setAlpha(1)
-                              self.health_bar_l:setAlpha(1)
-                              self.CursorHintText:setAlpha(1)
-
-                              self.ping_image:setAlpha(0)
-                              self.vulture_image:setAlpha(0)
-                              
-                              if scriptData[6] ~= nil then
-                                    CursorHintText:setText(Zombie_Names_Table[ArchetypeIndex])
-                              end
-                              
-                              if health_bar_calc == HealthBar_Old or scriptData[5] ~= nil then -- check if same..
-
-                              else                                        
-                                    health_bar:beginAnimation("keyframe", 200, false, false, CoD.TweenType.Linear) -- 300 S
-                                    health_bar:setShaderVector(0.000000, health_bar_calc, 0, 0, 0)
-                                    HealthBar_Old = health_bar_calc
-                              end
-                              
-                              -- white one
-                              if scriptData[5] ~= nil then
-                                    local health_bar_calc_l = scriptData[5] / 100
-
-                                    if health_bar_calc_l == HealthBar_L_Old then
-
-                                    else
-                                          health_bar_l:beginAnimation("keyframe", 400, false, false, CoD.TweenType.Linear) -- 300 S
-                                          health_bar_l:setShaderVector(0.000000, health_bar_calc_l, 0, 0, 0)
-                                          HealthBar_L_Old = health_bar_calc_l
-                                    end
-                              end
-                        end
-                  end
-            end)
-
             self:setAlpha(0)
 
             --CoD.EnhModPrintInfo("Init an Objective..")
@@ -462,10 +334,6 @@ CoD.ObjectivesReload = function()
       }
 
       CoD.EnhObjective.__onClose = function ( f73_arg0 )
-            f73_arg0.CursorHintText:close()
-            f73_arg0.health_bar:close()
-            f73_arg0.health_bar_l:close()
-            f73_arg0.health_bar_bg:close()
             f73_arg0.vulture_image:close()
             f73_arg0.ping_image:close()
             f73_arg0.hint_objective:close()
