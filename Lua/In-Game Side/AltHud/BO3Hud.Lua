@@ -23,6 +23,8 @@ local BOUNCE = Enum[@"luitween"][@"luitween_bounce"]
 local GLOW = @"uie_t7_core_hud_mapwidget_panelglow"
 -- how strong the light over the numbers is (BO3's 0.23, in linear light)
 local OVERLAY = 0.13
+-- how dark the shade behind the ammo is: BO3's multiply (in linear light) darkens ~10%; BO4's took 25% off bright floors, a dark box
+local SHADE = 0.1
 local LIGHTNING = @"uie_t7_zm_derriese_hud_notification_anim"
 local NUMBER_FONT = "enh_bo3_trippin"
 
@@ -945,9 +947,10 @@ local function NewAmmo( root, hud, controller )
 	local ammo = LUI.UIElement.new( 1, 1, -427 * K, 3 * K, 1, 1, -249 * K, 0 )
 	root:addElement( ammo )
 
-	ammo.Shade = Image( ammo, GLOW, 54, 515, 52.25, 215.75, @"ui_multiply" )
-	Tint( ammo.Shade, 0.37, 0.41, 0.47 )
-	ammo.Shade:setAlpha( 0.4 )
+	-- BO3's multiply shade (0.37/0.41/0.47 at 0.4) as plain black at BO3's darkening: a multiply is also wrong with HDR (the HUD is its own layer)
+	ammo.Shade = Image( ammo, GLOW, 54, 515, 52.25, 215.75 )
+	ammo.Shade:setRGB( 0, 0, 0 )
+	ammo.Shade:setAlpha( SHADE )
 	ammo.Shade:setZRot( -4 )
 
 	local prop = NewDpad( ammo )
@@ -1131,7 +1134,7 @@ local function StartAmmo( ammo )
 	ammo:completeAnimation()
 	ammo:setAlpha( 1 )
 
-	Play( ammo.Shade, { Alpha( 0 ), { 449 }, { 500, Alpha( 0.4 ) } } )
+	Play( ammo.Shade, { Alpha( 0 ), { 449 }, { 500, Alpha( SHADE ) } } )
 	Play( ammo.Prop, {
 		function ( element )
 			Place( element, 196.69, 430, 45.54, 189.54 )

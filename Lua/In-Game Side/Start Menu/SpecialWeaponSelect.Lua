@@ -24,8 +24,9 @@ DataSources.ShieldSpecialWeaponsList = DataSourceHelpers.ListSetup( "ShieldSpeci
       }
 
       local StoryID = CoD.ZMStoryUtility.GetCurrentMapStory()
-      
-      if StoryID ~= 1 then
+
+      -- the Aether ones on the Aether maps, and on the stock Chaos maps (enh_aether_heroes_<map> zones), not custom maps
+      if StoryID ~= 1 or CoD.BO4GetMap() ~= "Custom" then
             table.insert(filters, {
                   models = {
                         name = Engine[@"hash_4F9F1239CFD921FE"](@"hash_7790ff78e52080c5"),

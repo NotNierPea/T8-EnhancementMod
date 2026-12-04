@@ -24,6 +24,22 @@
             "hook": "zm_orange",
             "type": "level",
             "override": true
+        },
+        "enh_aether_heroes_zm_towers": {
+            "hook": "zm_towers",
+            "type": "level"
+        },
+        "enh_aether_heroes_zm_zodt8": {
+            "hook": "zm_zodt8",
+            "type": "level"
+        },
+        "enh_aether_heroes_zm_mansion": {
+            "hook": "zm_mansion",
+            "type": "level"
+        },
+        "enh_aether_heroes_zm_red": {
+            "hook": "zm_red",
+            "type": "level"
         }
     }
 }
