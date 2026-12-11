@@ -45,7 +45,9 @@ CoD.PowerUpsTimerReload = function()
             icon:linkToElementModel( self, "image", true, function ( model )
                   local f2_local0 = model:get()
                   if f2_local0 ~= nil then
-                        icon:setImage( RegisterImage( f2_local0 ) )
+                        -- the alternative HUD's style's picture of it (T6Hud.Lua, IW7Hud.Lua)
+                        local styled = CoD.EnhStylePowerUps and CoD.EnhStylePowerUps[CoD.EnhHudStyle()]
+                        icon:setImage( RegisterImage( styled and styled[f2_local0] or f2_local0 ) )
                         self.id_timer = ConvertPowerupImageToTimerID( f2_local0 )
                         self.Timer:setText("")
                   end

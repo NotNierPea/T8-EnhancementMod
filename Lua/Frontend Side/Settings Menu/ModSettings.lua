@@ -357,6 +357,41 @@ CoD.ShieldEnhModMenu_SafeAreaFront.new = function ( f1_arg0, f1_arg1, f1_arg2, f
 
 	UI_Settings_Config.id = "UI_Settings_Config"
 
+	-- the HUD menu (HudMenu.lua): which HUD, its picture, its options
+	local Hud_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760, 300 - 760, 0.5, 0.5, 0 - 140 + 200, 50 - 140 + 200 )
+
+	Hud_Settings.MiddleText:setTTF( "notosans_bold" )
+	Hud_Settings.MiddleText:setText("HUD")
+
+	Hud_Settings.MiddleTextFocus:setText("HUD")
+	Hud_Settings.MiddleTextFocus:setTTF( "notosans_bold" )
+
+	Hud_Settings:linkToElementModel( self, nil, false, function ( model )
+		Hud_Settings:setModel( model, f1_arg1 )
+	end )
+	self:addElement( Hud_Settings )
+	self.Hud_Settings = Hud_Settings
+
+	f1_arg0:AddButtonCallbackFunction( Hud_Settings, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		PlaySoundAlias( "uin_paint_image_flip_toggle" )
+		CoD.EnhModPrintInfo("Hud_Settings")
+
+		OpenOverlay( self, "Shield_Enh_HudMenu", controller )
+
+	end, function ( element, menu, controller ) -- idk if the keyboard checks important or not
+		if IsGamepad( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/join", nil, "ui_confirm" )
+			return true
+		elseif IsMouseOrKeyboard( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"hash_0", nil, "ui_confirm" )
+			return false
+		else
+			return false
+		end
+	end, false )
+
+	Hud_Settings.id = "Hud_Settings"
+
 	local Game_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760 + 400, 300 - 760 + 400, 0.5, 0.5, 0 - 340, 50 - 340)
 	
 	Game_Settings.MiddleText:setTTF( "notosans_bold" )
@@ -780,6 +815,7 @@ CoD.ShieldEnhModMenu_SafeAreaFront.__onClose = function ( f8_arg0 )
 
 	f8_arg0.UI_Settings:close()
 	f8_arg0.UI_Settings_Config:close()
+	f8_arg0.Hud_Settings:close()
 	f8_arg0.AchivButton:close()
 	f8_arg0.actionsListPCEnh:close()
 	f8_arg0.Game_Settings:close()

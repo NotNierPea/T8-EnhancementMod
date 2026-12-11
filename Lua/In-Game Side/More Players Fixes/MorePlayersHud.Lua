@@ -224,8 +224,8 @@ local function NewListing( list, hud, player )
 end
 
 local function NewRow( list, hud, player )
-	if list.style == 2 then
-		player.row = CoD.EnhBO3Score( list.scores, list.controller, player.model )
+	if list.hooks then
+		player.row = list.hooks.New( list.scores, list.controller, player.model )
 	else
 		player.row = NewListing( list, hud, player )
 	end
@@ -264,11 +264,11 @@ local function Layout( list )
 	local columns = math.max( 1, math.ceil( count / MAX_ROWS ) )
 	local rows = math.max( 1, math.ceil( count / columns ) )
 
-	if list.style == 2 then
+	if list.hooks then
 		for index = 1, count do
 			local player = shown[index]
 			local column = math.floor( ( index - 1 ) / rows )
-			CoD.EnhBO3PlaceScore( player.row, player.points, column, ( index - 1 ) % rows )
+			list.hooks.Place( player.row, player.points, column, ( index - 1 ) % rows )
 		end
 		return
 	end
@@ -301,8 +301,8 @@ local function HideGame( list )
 			entry.setAlpha = function () end
 		end
 	end
-	if list.style == 2 and CoD.EnhBO3HideScores then
-		CoD.EnhBO3HideScores( list.scores )
+	if list.hooks and list.hooks.Hide then
+		list.hooks.Hide( list.scores )
 	end
 end
 
@@ -541,10 +541,13 @@ CoD.ApplyMorePlayersHud = function ( hud, controller )
 	list.controller = controller
 	list.score = score
 	list.style = CoD.EnhHudStyle()
-	list.scores = SafeArea.BO3Hud and SafeArea.BO3Hud.Scores
+	-- (a style of the alternative HUD with its own scores: BO3Hud.Lua, T6Hud.Lua, IW7Hud.Lua)
+	local styled = list.style >= 2 and SafeArea.EnhStyleHud or nil
+	list.scores = styled and styled.Scores
+	list.hooks = list.scores and styled.ScoreHooks
 	list.players = {}
 	list.outfits = {}
-	if list.style == 2 and list.scores == nil then
+	if list.style >= 2 and list.hooks == nil then
 		return
 	end
 

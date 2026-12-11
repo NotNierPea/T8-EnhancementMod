@@ -68,6 +68,14 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/front/HudMenu",
+            "path": "Lua\\Frontend\\HudMenu.luac",
+            "hooks_post": [
+                "x64:4ed0bcba9d999e0f"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/front/Slider",
             "path": "Lua\\Frontend\\Slider.luac",
             "hooks_post": [
@@ -437,6 +445,22 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/game/T6Hud",
+            "path": "Lua\\Game\\T6Hud.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
+            "name": "ui/enh/game/IW7Hud",
+            "path": "Lua\\Game\\IW7Hud.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/game/ReloadOverrides",
             "path": "Lua\\Game\\ReloadOverrides.luac",
             "hooks_post": [
@@ -717,7 +741,7 @@
         {
             "type": "localizeentry",
             "name": "shield/althud_style_desc",
-            "value": "Which HUD the Alternative HUD is: the Enhancement's own, or Black Ops 3's (The Giant)"
+            "value": "Which HUD the Alternative HUD is: the Enhancement's own, Black Ops 3's (The Giant), Black Ops 2's or Infinite Warfare's (both ported by Kingslayer Kyle)"
         },
         {
             "type": "localizeentry",
@@ -731,13 +755,23 @@
         },
         {
             "type": "localizeentry",
+            "name": "shield/althud_style_bo2",
+            "value": "BO2"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/althud_style_iw",
+            "value": "IW"
+        },
+        {
+            "type": "localizeentry",
             "name": "shield/althud_size",
-            "value": "Alternative HUD: BO3 Size"
+            "value": "Alternative HUD: Size"
         },
         {
             "type": "localizeentry",
             "name": "shield/althud_size_desc",
-            "value": "How big the BO3 HUD is: 100% is Black Ops 3's own size"
+            "value": "How big the BO3, BO2 or IW HUD is: 100% is the game's own size"
         },
         {
             "type": "localizeentry",
@@ -1946,6 +1980,13 @@
         {
             "type": "eventstring",
             "name": "enhancement_debug_info",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "shield_enh_round_start",
             "mode": [
                 "zm"
             ]

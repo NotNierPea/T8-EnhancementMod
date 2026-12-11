@@ -214,6 +214,7 @@ Setup()
     thread T8WeaponsDrops();
     thread EnableWeaponInspection();
     thread ZombieCounterT8(); // gsc
+    thread AltHudRoundStart();
     thread RemoveBlackScreen();
     thread GameOverFunctions();
     thread BoxPatches();

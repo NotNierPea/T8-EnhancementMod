@@ -97,7 +97,7 @@ local SETTINGS = {
         { name = @"shield/custom_vos_bo6",    desc = @"shield/custom_vos_bo6_desc",    dvar = "shield_enh_CustomVO_Power_BO6",    choices = "toggle" },
     },
     UI = {
-        { name = @"shield/althud",                desc = @"shield/althud_desc",                dvar = "shield_enh_AltHud",              choices = "toggle" },
+        { name = @"shield/althud",                desc = @"shield/althud_desc",                dvar = "shield_enh_AltHud",              choices = "toggle", menu = "hud", hidden = true },
         { name = @"shield/remove_blackscreen",    desc = @"shield/remove_blackscreen_desc",    dvar = "shield_enh_RemoveBlackScreen",   choices = "toggle" },
         { name = @"shield/gameover_options",      desc = @"shield/gameover_options_desc",      dvar = "shield_enh_GameOverOptions",     choices = "toggle" },
         { name = @"shield/counter_zombie",        desc = @"shield/counter_zombie_desc",        dvar = "shield_enh_Counter_Enabled",     choices = "toggle" },
@@ -123,13 +123,15 @@ local SETTINGS = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/zmbdamage_font3" ), value = 1 },
             }
         },
-        { name = @"shield/althud_style",            desc = @"shield/althud_style_desc",            dvar = "shield_enh_AltHud_Style",                json_type = "uint64_t", json_default = 0,
+        { name = @"shield/althud_style",            desc = @"shield/althud_style_desc",            dvar = "shield_enh_AltHud_Style",                json_type = "uint64_t", json_default = 0, menu = "hud", hidden = true,
             choices = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_enh" ), value = 0, default = true },
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_bo3" ), value = 1 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_bo2" ), value = 2 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_style_iw" ),  value = 3 },
             }
         },
-        { name = @"shield/althud_size",             desc = @"shield/althud_size_desc",             dvar = "shield_enh_AltHud_Size",                 json_type = "uint64_t", json_default = 100,
+        { name = @"shield/althud_size",             desc = @"shield/althud_size_desc",             dvar = "shield_enh_AltHud_Size",                 json_type = "uint64_t", json_default = 100, menu = "hud",
             choices = {
                 { option = "100%", value = 100, default = true },
                 { option = "95%",  value = 95 },
@@ -139,7 +141,7 @@ local SETTINGS = {
                 { option = "75%",  value = 75 },
             }
         },
-        { name = @"shield/RoundColor",              desc = @"shield/RoundColor_desc",              dvar = "shield_enh_RoundColor",                  json_type = "uint64_t", json_default = 4,
+        { name = @"shield/RoundColor",              desc = @"shield/RoundColor_desc",              dvar = "shield_enh_RoundColor",                  json_type = "uint64_t", json_default = 4, menu = "hud",
             choices = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/Pink" ),    value = 1, default = true },
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/Blue" ),    value = 2 },
@@ -147,7 +149,7 @@ local SETTINGS = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/Default" ), value = 4 },
             }
         },
-        { name = @"shield/althud_interaction_font", desc = @"shield/althud_interaction_font_desc", dvar = "shield_enh_Althud_Interaction_FontStyle", json_type = "uint64_t", json_default = 1,
+        { name = @"shield/althud_interaction_font", desc = @"shield/althud_interaction_font_desc", dvar = "shield_enh_Althud_Interaction_FontStyle", json_type = "uint64_t", json_default = 1, menu = "hud",
             choices = {
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_interaction_font1" ), value = 0, default = true },
                 { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/althud_interaction_font2" ), value = 1 },
@@ -237,11 +239,14 @@ local function InsertSetting( list, controller, setting )
     ))
 end
 
+-- (a setting with a menu is shown there: "hud" = HudMenu.lua's; hidden ones are set by a menu's own buttons)
 local function BuildSettingsList( controller, categories )
     local list = {}
     for _, category in ipairs(categories) do
         for _, setting in ipairs(category) do
-            InsertSetting(list, controller, setting)
+            if not setting.menu then
+                InsertSetting(list, controller, setting)
+            end
         end
     end
     return list
@@ -274,14 +279,39 @@ DataSources.UISettingsData        = MakeDataSource( "UISettingsData",        { S
 DataSources.UISettingsConfigData  = MakeDataSource( "UISettingsConfigData",  { SETTINGS.UIConfig } )
 DataSources.ShieldClassicSettings = MakeDataSource( "ShieldClassicSettings", { SETTINGS.Classic } )
 
+-- the HUD menu's options (HudMenu.lua's dropdowns): the HUD settings not set by its buttons, their choices resolved
+CoD.EnhHudSettings = function()
+    local list = {}
+    for _, settings_array in pairs(SETTINGS) do
+        for _, setting in ipairs(settings_array) do
+            if setting.menu == "hud" and not setting.hidden then
+                table.insert(list, { name = setting.name, desc = setting.desc, dvar = setting.dvar, json_type = setting.json_type or "bool", choices = ResolveChoices(setting) })
+            end
+        end
+    end
+    -- (SETTINGS is keyed by category: the dvars' order, the same every time)
+    table.sort(list, function( a, b ) return a.dvar < b.dvar end)
+    return list
+end
+
+DataSources.HudSettingsData = DataSourceHelpers.ListSetup( "HudSettingsData", function( controller )
+    local list = {}
+    for _, settings_array in pairs(SETTINGS) do
+        for _, setting in ipairs(settings_array) do
+            if setting.menu == "hud" and not setting.hidden then
+                InsertSetting(list, controller, setting)
+            end
+        end
+    end
+    return list
+end, nil, nil, SetupSubscription )
+
 -- Classic Related
 DataSources.ShieldClassicSettingsRelated = DataSourceHelpers.ListSetup( "ShieldClassicSettingsRelated", function( controller )
     local list = {}
     for _, dvar in ipairs({
         "shield_enh_Perka",
         "shield_enh_AllWeaponsinBox",
-        "shield_enh_AltHud",
-        "shield_enh_AltHud_Style",
         "shield_enh_AltHud_Size",
         "shield_enh_second_grenade",
     }) do
@@ -297,9 +327,9 @@ DataSources.SearchSettingsData = DataSourceHelpers.ListSetup( "SearchSettingsDat
 
 	for _, settings_array in pairs(SETTINGS) do
 		for _, setting in ipairs(settings_array) do
-            if query == "" or
+            if not setting.hidden and ( query == "" or
                string.find( string.lower(Engine[@"localize"](setting.name)), query, 1, true ) or
-               string.find( string.lower(Engine[@"localize"](setting.desc)), query, 1, true )
+               string.find( string.lower(Engine[@"localize"](setting.desc)), query, 1, true ) )
             then
                 InsertSetting(list, controller, setting)
             end

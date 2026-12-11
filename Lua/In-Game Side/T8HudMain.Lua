@@ -212,6 +212,10 @@ local function BuildEnhHud( self, controller )
             CoD.ApplyAltHud(self, controller)
       elseif CoD.EnhHudStyle() == 2 then
             CoD.ApplyBO3Hud(self, controller)
+      elseif CoD.EnhHudStyle() == 3 then
+            CoD.ApplyT6Hud(self, controller)
+      elseif CoD.EnhHudStyle() == 4 then
+            CoD.ApplyIW7Hud(self, controller)
       end
 
       -- more than four players

@@ -28,12 +28,16 @@ local SHADE = 0.1
 local LIGHTNING = @"uie_t7_zm_derriese_hud_notification_anim"
 local NUMBER_FONT = "enh_bo3_trippin"
 
--- 0 stock, 1 the mod's own, 2 BO3's
+-- 0 stock, 1 the mod's own, 2 BO3's, 3 BO2's (T6Hud.Lua), 4 Infinite Warfare's (IW7Hud.Lua)
 CoD.EnhHudStyle = function ()
 	if Engine[@"getdvarint"]( "shield_enh_AltHud" ) ~= 1 then
 		return 0
 	end
-	return Engine[@"getdvarint"]( "shield_enh_AltHud_Style" ) == 1 and 2 or 1
+	local style = Engine[@"getdvarint"]( "shield_enh_AltHud_Style" )
+	if style == 1 or style == 2 or style == 3 then
+		return style + 1
+	end
+	return 1
 end
 
 local function ReadSize()
@@ -117,8 +121,8 @@ local function Lightning( parent, left, right, top, bottom )
 	return element
 end
 
--- keyframes: the first is the start, the others { milliseconds, what it moves to, tween }
-local function Play( element, frames, loop )
+-- keyframes: the first is the start, the others { milliseconds, what it moves to, tween }; done: called at the end
+local function Play( element, frames, loop, done )
 	local run = ( element.bo3Run or 0 ) + 1
 	local index = 1
 	element.bo3Run = run
@@ -140,6 +144,9 @@ local function Play( element, frames, loop )
 		if index > #frames then
 			if not loop then
 				element:registerEventHandler( "transition_complete_keyframe", nil )
+				if done then
+					done( element )
+				end
 				return
 			end
 			index = 2
@@ -184,11 +191,12 @@ local function Hide( element )
 	element.setAlpha = function () end
 end
 
--- a stock piece kept where it is put
+-- a stock piece kept where it is put (its own setters kept in enhPinned, to move it again)
 local function Pin( element )
-	if element == nil then
+	if element == nil or element.enhPinned then
 		return
 	end
+	element.enhPinned = { element.setLeftRight, element.setTopBottom }
 	element.setLeftRight = function () end
 	element.setTopBottom = function () end
 end
@@ -254,6 +262,17 @@ end
 -- (MorePlayersHud.Lua's)
 CoD.EnhHudVisible = HudVisible
 CoD.EnhWatchHudVisible = WatchVisibility
+
+-- (the other styles': T6Hud.Lua, IW7Hud.Lua)
+CoD.EnhHudKit = {
+	Value = Value,
+	Number = Number,
+	Tint = Tint,
+	Play = Play,
+	Stop = Stop,
+	Hide = Hide,
+	Pin = Pin
+}
 
 ------------------------ ammo
 
@@ -1664,6 +1683,7 @@ CoD.ApplyBO3Hud = function ( hud, controller )
 	local root = LUI.UIElement.new( 0, 1, 0, 0, 0, 1, 0, 0 )
 	SafeArea:addElement( root )
 	SafeArea.BO3Hud = root
+	SafeArea.EnhStyleHud = root
 	root.id = "BO3Hud"
 
 	-- the stock pieces this replaces
@@ -1685,6 +1705,8 @@ CoD.ApplyBO3Hud = function ( hud, controller )
 	root.Perks = NewPerks( root, controller )
 	if not rush then
 		root.Scores = NewScores( root, controller )
+		-- (MorePlayersHud.Lua's)
+		root.ScoreHooks = { New = CoD.EnhBO3Score, Place = CoD.EnhBO3PlaceScore, Hide = CoD.EnhBO3HideScores }
 	end
 	root.Notification = NewNotification( root, hud, controller )
 	TakeNotifications( SafeArea.ZmNotifBGBContainerFactory, root.Notification )
