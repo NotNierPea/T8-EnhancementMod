@@ -137,3 +137,47 @@ detour zm_red_challenges<scripts\zm\zm_red_challenges.gsc>::init()  {
     level.var_edbe6a7f[2] = 0;
     level.var_edbe6a7f[3] = 0;
 }
+
+// zm_red: fields its server scripts never set; frees bits for the Aether heroes' zone (enh_aether_heroes_zm_red). Same list in both VMs.
+EnhSkippedFields()
+{
+	if(isdefined(level.enh_cf_skip))
+		return level.enh_cf_skip;
+
+	if(util::get_map_name() != "zm_red")
+	{
+		level.enh_cf_skip = [];
+		return level.enh_cf_skip;
+	}
+
+	skip = [];
+	skip["scriptmover"] = [];
+	skip["scriptmover"]["" + #"aoe_indicator"] = 1;
+	skip["scriptmover"]["" + #"spike_spawn"] = 1;
+	skip["scriptmover"]["" + #"spike_explode"] = 1;
+	skip["scriptmover"]["" + #"hash_38dbf4f346c0b609"] = 1;
+	skip["scriptmover"]["" + #"hash_9055852bfeb9f00"] = 1;
+	skip["scriptmover"]["" + #"hash_440ca00839d907a8"] = 1;
+	skip["scriptmover"]["rob_zm_prop_fade"] = 1;
+	skip["scriptmover"]["sndRattle"] = 1;
+	skip["actor"] = [];
+	skip["actor"]["" + #"hash_561a1fd86bc1a53a"] = 1;
+	skip["actor"]["mtl_blight_father_clientfield"] = 1;
+	skip["toplayer"] = [];
+	skip["toplayer"]["bgb_blow_bubble"] = 1;
+	skip["allplayers"] = [];
+	skip["allplayers"]["" + #"lightning_bolt_fx"] = 1;
+	skip["allplayers"]["sndRattle"] = 1;
+	level.enh_cf_skip = skip;
+	return skip;
+}
+
+detour clientfield<scripts\core_common\clientfield_shared.gsc>::register(str_pool_name, str_name, n_version, n_bits, str_type)
+{
+	skip = EnhSkippedFields();
+
+	if(isdefined(str_pool_name) && isdefined(str_name) && isdefined(skip[str_pool_name]) && isdefined(skip[str_pool_name][str_name]))
+		return;
+
+	return [[ @clientfield<scripts\core_common\clientfield_shared.gsc>::register ]](str_pool_name, str_name, n_version, n_bits, str_type);
+}
