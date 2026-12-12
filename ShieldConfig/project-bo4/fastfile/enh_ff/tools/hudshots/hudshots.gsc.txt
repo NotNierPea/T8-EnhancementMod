@@ -1,0 +1,164 @@
+// HUD screenshots for the HUD menu's previews: run_hudshots.ps1 compiles this (a .gsc copy in a temp project; .txt here so the
+// mod's own build never takes it) and hotloads it in a quickstart match: hotload project-bo4/hudshots/compiled.gscc
+// The match is staged (round 20, score, perks, specialist ready, no zombies, a fixed view), then per HUD style (the runner
+// starts a match per style, the HUD set before it: hudshots_styles is that one) its steps are logged for the runner:
+// "hudshots: <n> style <id>", "hudshots: <n> shot <name>" (it screenshots); it sets the dvar hudshots_go to n when done.
+// Dvars from the runner: hudshots_styles, hudshots_pos ("x y z pitch yaw").
+#include scripts\core_common\flag_shared;
+#include scripts\core_common\util_shared;
+#include scripts\core_common\values_shared;
+#include scripts\zm_common\zm_powerups.gsc;
+#include scripts\zm_common\zm_round_logic.gsc;
+
+#namespace hudshots;
+
+autoexec hudshots_enter()
+{
+    level thread run();
+}
+
+run()
+{
+    level.hudshots_step = 0;
+    level.hudshots_score = 24680;
+    level flag::wait_till("initial_blackscreen_passed");
+
+    player = undefined;
+    while (!isdefined(player) || !isalive(player))
+    {
+        wait 0.5;
+        player = getplayers()[0];
+    }
+    ShieldLog("^6hudshots: ready");
+
+    player setup();
+    styles = strtok(GetDvarString(#"hudshots_styles", "bo4 enh bo3 bo2 iw"), " ");
+    foreach (style in styles)
+    {
+        player stage_style(style);
+    }
+    player finish();
+    ShieldLog("^6hudshots: done");
+}
+
+// a step the runner does: logged, then waits for its hudshots_go
+step(name)
+{
+    level.hudshots_step++;
+    ShieldLog("^6hudshots: " + level.hudshots_step + " " + name);
+    while (GetDvarInt(#"hudshots_go", 0) < level.hudshots_step)
+    {
+        wait 0.1;
+    }
+}
+
+// a power-up dropped where the player stands (picked up at once)
+drop(name)
+{
+    if (!isdefined(level.zombie_powerups[name]))
+    {
+        ShieldLog("^3hudshots: no " + name + " power-up on this map");
+        return;
+    }
+    level thread zm_powerups::specific_powerup_drop(name, self.origin, undefined, 0.1, undefined, 0, 1, 1);
+}
+
+setup()
+{
+    // no zombies, nothing hurts or chases the player
+    level flag::clear("spawn_zombies");
+    level.zombie_total = 0;
+    foreach (zombie in getaiteamarray(level.zombie_team))
+    {
+        if (isalive(zombie))
+        {
+            zombie kill();
+        }
+    }
+    self val::set(#"hudshots", "takedamage", 0);
+    self val::set(#"hudshots", "ignoreme", 1);
+
+    // the view (the runner's hudshots_pos; none: where the player is)
+    pos = strtok(GetDvarString(#"hudshots_pos", ""), " ");
+    if (pos.size >= 5)
+    {
+        self setorigin((float(pos[0]), float(pos[1]), float(pos[2])));
+        self setplayerangles((float(pos[3]), float(pos[4]), 0));
+    }
+    wait 0.5;
+    self val::set(#"hudshots", "freezecontrols", 1);
+
+    // round 20 (as the round logic sets it), the score, four perks (free perk power-ups: the perk API is hashed)
+    zm_round_logic::set_round_number(20);
+    setroundsplayed(20);
+    self.score = level.hudshots_score;
+    for (i = 0; i < 4; i++)
+    {
+        self drop("free_perk");
+        wait 3;
+    }
+    self gadgetpowerset(level.var_a53a05b5, 100);
+    wait 4;
+}
+
+// (while the points shot's taken: points every 0.12 s, so some are flying whenever it lands)
+points_rain()
+{
+    level endon(#"hudshots_points_end");
+    amounts = array(10, 50, 90, 130);
+    for (i = 0; ; i++)
+    {
+        self.score += amounts[i % amounts.size];
+        wait 0.12;
+    }
+}
+
+stage_style(style)
+{
+    // round 20 and the score back before the HUD's rebuilt (the old one sees it)
+    self.score = level.hudshots_score;
+    zm_round_logic::set_round_number(20);
+    setroundsplayed(20);
+    step("style " + style);
+    self gadgetpowerset(level.var_a53a05b5, 100);
+
+    // power-ups running (their timers), their notices gone (IW's queue shows one per 2.5 s)
+    self drop("insta_kill");
+    wait 0.6;
+    self drop("double_points");
+    wait 0.6;
+    self drop("fire_sale");
+    wait 9;
+    step("shot " + style + "_base");
+
+    self thread points_rain();
+    wait 0.4;
+    step("shot " + style + "_points");
+    level notify(#"hudshots_points_end");
+    wait 2;
+
+    self drop("full_ammo");
+    wait 0.8;
+    step("shot " + style + "_maxammo");
+    wait 3;
+
+    // the round's end: its number changes (BO2 blinks, BO3 flashes, IW claps), then the next one's start
+    zm_round_logic::set_round_number(21);
+    setroundsplayed(21);
+    wait 2;
+    step("shot " + style + "_round");
+    LUINotifyEvent(#"shield_enh_round_start", 1, 21);
+    wait 2;
+}
+
+finish()
+{
+    level notify(#"hudshots_points_end");
+    self val::reset(#"hudshots", "freezecontrols");
+    self val::reset(#"hudshots", "ignoreme");
+    self val::reset(#"hudshots", "takedamage");
+    self.score = level.hudshots_score;
+    zm_round_logic::set_round_number(20);
+    setroundsplayed(20);
+    level flag::set("spawn_zombies");
+}
