@@ -918,6 +918,11 @@ detour zm_towers_challenges<scripts\zm\zm_towers_challenges.gsc>::player_give_re
 
 detour zm_red_pap_quest<scripts\zm\zm_red_pap_quest.gsc>::function_c20c157a(str_loc)
 {
+	// directed mode marks the cage locks
+	if (!isdefined(level.ae_cage_locks))
+		level.ae_cage_locks = [];
+	level.ae_cage_locks[str_loc] = self;
+
 	if(!GetDvarInt(#"shield_enh_ClassicMode", 0))
 		return [[ @zm_red_pap_quest<scripts\zm\zm_red_pap_quest.gsc>::function_c20c157a ]](str_loc);
 

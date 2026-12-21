@@ -439,3 +439,25 @@ weapon,elixir_take/weapons/enh_elixir_take_4.json
 weapon,elixir_take/weapons/enh_elixir_take_5.json
 bgcache,elixir_take/bgcache.csv
 // elixir take: end
+
+// bo7 directed hud: begin
+image,bo7_directed/enh_bo7dm_quest_backer.png,rgba
+image,bo7_directed/enh_bo7dm_quest_header.png,rgba
+image,bo7_directed/enh_bo7dm_quest_crescent.png,rgba
+image,bo7_directed/enh_bo7dm_quest_icon.png,rgba
+image,bo7_directed/enh_bo7dm_quest_frame.png,rgba
+image,bo7_directed/enh_bo7dm_quest_frame_fail.png,rgba
+image,bo7_directed/enh_bo7dm_icon_objective.png,rgba
+image,bo7_directed/enh_bo7dm_icon_update.png,rgba
+image,bo7_directed/enh_bo7dm_icon_checkmark.png,rgba
+image,bo7_directed/enh_bo7dm_icon_fail.png,rgba
+image,bo7_directed/enh_bo7dm_progress_fill.png,rgba
+image,bo7_directed/enh_bo7dm_splash_backer.png,rgba
+image,bo7_directed/enh_bo7dm_splash_border.png,rgba
+image,bo7_directed/enh_bo7dm_splash_glow.png,rgba
+image,bo7_directed/enh_bo7dm_obj.png,rgba
+image,bo7_directed/enh_bo7dm_obj_outer.png,rgba
+image,bo7_directed/enh_bo7dm_quest_shade.png,rgba
+ttf,fonts/enh_bo7_hyperspace_bold.otf
+ttf,fonts/enh_bo7_hyperspace_heavy.otf
+// bo7 directed hud: end

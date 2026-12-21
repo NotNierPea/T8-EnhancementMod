@@ -22,15 +22,8 @@ Directed_Change_GameOver_Screen()
     }
 }
 
+// hud plays the sounds
 Directed_SetObjective(objective_id) {
-    if (isdefined(level.players) && objective_id != 0 && objective_id != 999 && objective_id != 1000)
-    {
-        foreach(player in level.players)
-        {
-            player playsoundtoplayer(#"hash_2ef2e5af521e9817", player);
-        }
-    }
-
     level.Directed_Objective = objective_id;
     LUINotifyEvent(#"enhancement_directed_objective", 1, objective_id);
 }
@@ -78,8 +71,8 @@ DirectedMode()
     if (GetDvarString(#"g_gametype", "") != "zclassic")
         return;
 
-    // remove later when all maps are added
-    if (BO4GetMap() != "IX" && BO4GetMap() != "Voyage" && BO4GetMap() != "Blood")
+    // every map but classified
+    if (!isinarray(array("IX", "Voyage", "Blood", "Dead", "AE", "AO", "Tag"), BO4GetMap()))
         return;
 
     ShieldLog("^3Directed Mode Enabled!");
@@ -104,19 +97,19 @@ DirectedMode()
         break;
 
         case "AE":
-
+        AEDirectedMode();
         break;
 
         case "AO":
-
+        AODirectedMode();
         break;
 
         case "Dead":
-
+        DOTNDirectedMode();
         break;
 
         case "Tag":
-
+        TagDirectedMode();
         break;
 
         case "Classified":

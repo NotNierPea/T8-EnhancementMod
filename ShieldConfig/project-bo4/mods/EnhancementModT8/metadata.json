@@ -586,7 +586,7 @@
         {
             "type": "localizeentry",
             "name": "shield/directed_mode_desc",
-            "value": "Guides you through the main quest step by step, with on-screen instructions and markers (Similar to BO6/7's, Only supports VOD/IX/BOTD)"
+            "value": "Guides you through the main quest step by step, with on-screen instructions and markers (Similar to BO6/7's, every map except Classified)"
         },
         {
             "type": "localizeentry",

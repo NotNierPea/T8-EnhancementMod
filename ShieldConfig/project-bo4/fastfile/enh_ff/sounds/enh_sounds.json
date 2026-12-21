@@ -3332,6 +3332,42 @@
      "file": "_work/enh_elixir_take_npc.wav"
     }
    ]
+  },
+  {
+   "name": "enh_bo7dm_obj_start",
+   "file": "bo7_directed/enh_bo7dm_obj_start.wav",
+   "type": "announcer",
+   "Storage": "loaded",
+   "StartDelay": 0,
+   "VolMin": 90,
+   "VolMax": 90
+  },
+  {
+   "name": "enh_bo7dm_obj_update",
+   "file": "bo7_directed/enh_bo7dm_obj_update.wav",
+   "type": "announcer",
+   "Storage": "loaded",
+   "StartDelay": 0,
+   "VolMin": 90,
+   "VolMax": 90
+  },
+  {
+   "name": "enh_bo7dm_obj_complete",
+   "file": "bo7_directed/enh_bo7dm_obj_complete.wav",
+   "type": "announcer",
+   "Storage": "loaded",
+   "StartDelay": 0,
+   "VolMin": 90,
+   "VolMax": 90
+  },
+  {
+   "name": "enh_bo7dm_obj_fail",
+   "file": "bo7_directed/enh_bo7dm_obj_fail.wav",
+   "type": "announcer",
+   "Storage": "loaded",
+   "StartDelay": 0,
+   "VolMin": 90,
+   "VolMax": 90
   }
  ],
  "music": [

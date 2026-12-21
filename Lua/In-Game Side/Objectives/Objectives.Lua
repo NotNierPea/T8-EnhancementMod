@@ -19,8 +19,9 @@ local PingImages = {
       [4] = "vulture_perk"
 }
 
+-- bo7 objective marker
 local DirectedImages = {
-      [1] = "directed_icon",
+      [1] = "enh_bo7dm_obj",
 }
 
 local DirectedHints = {
@@ -50,6 +51,53 @@ local DirectedHints = {
       [30009] = "Moon's Orb",
 }
 
+-- dotn telescope signs
+local ZodiacSigns = { "Aquarius", "Pisces", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn" }
+-- ancient evil
+DirectedHints[50000] = "Wait"
+DirectedHints[50001] = "NOW!"
+DirectedHints[50010] = "Charon"
+DirectedHints[50011] = "Gaia"
+DirectedHints[50012] = "Hemera"
+DirectedHints[50013] = "Ouranos"
+DirectedHints[50020] = "Hand!"
+for turns = 1, 4 do
+      DirectedHints[50100 + turns] = "Shoot x" .. turns
+end
+
+-- alpha omega clocks
+for hour = 0, 13 do
+      for minute = 0, 45, 15 do
+            local shown = hour
+            if hour == 0 then
+                  shown = 12
+            elseif hour > 12 then
+                  shown = hour - 12
+            end
+            DirectedHints[60000 + hour * 100 + minute] = string.format("%d:%02d", shown, minute)
+      end
+end
+
+-- alpha omega code
+for hour = 0, 13 do
+      for minute = 0, 45, 15 do
+            DirectedHints[80000 + hour * 100 + minute] = string.format("Code %04d", hour * 100 + minute)
+      end
+end
+
+-- tag dials
+for count = 1, 9 do
+      DirectedHints[70000 + count] = "Left x" .. count
+      DirectedHints[70100 + count] = "Right x" .. count
+end
+DirectedHints[70200] = "Done"
+
+for order = 0, 2 do
+      for sign = 0, 11 do
+            DirectedHints[40000 + order * 12 + sign] = (order + 1) .. ": " .. ZodiacSigns[sign + 1]
+      end
+end
+
 ------------------------
 
 -- this is used for directed, pings (health bars: Objectives3D.Lua)
@@ -76,6 +124,39 @@ CoD.ObjectivesReload = function()
             self:addElement(vulture_image)
             self.vulture_image = vulture_image
 
+            -- marker ping
+            local bo7_ping = LUI.UIImage.new(0.5, 0.5, -32, 32, 0.5, 0.5, -32, 32)
+            bo7_ping:setImage(RegisterImage(@"enh_bo7dm_obj_outer"))
+            bo7_ping:setMaterial(LUI.UIImage.GetCachedMaterial(@"ui_add"))
+            bo7_ping:setRGB(1, 0.76, 0.3)
+            bo7_ping:setAlpha(0)
+            self:addElement(bo7_ping)
+            self.bo7_ping = bo7_ping
+            local ping_step = 0
+            local function BO7Ping()
+                  if not self.bo7_pinging then
+                        return
+                  end
+                  ping_step = ping_step % 3 + 1
+                  if ping_step == 1 then
+                        bo7_ping:beginAnimation(1)
+                        bo7_ping:setScale(0.9, 0.9)
+                        bo7_ping:setAlpha(0.8)
+                  elseif ping_step == 2 then
+                        bo7_ping:beginAnimation(1100)
+                        bo7_ping:setScale(1.7, 1.7)
+                        bo7_ping:setAlpha(0)
+                  else
+                        bo7_ping:beginAnimation(700)
+                        bo7_ping:setAlpha(0)
+                  end
+            end
+            bo7_ping:registerEventHandler("transition_complete_keyframe", function (element, event)
+                  if not event.interrupted then
+                        BO7Ping()
+                  end
+            end)
+
             local ping_image = LUI.UIImage.new(0.5, 0.5, -32, 32, 0.5, 0.5, -32, 32)
             ping_image:setImage(RegisterImage(@"vulture_box"))
             ping_image:setRGB(1, 1, 1)
@@ -83,10 +164,10 @@ CoD.ObjectivesReload = function()
             self:addElement(ping_image)
             self.ping_image = ping_image
 
-            local hint_objective = LUI.UIText.new( 0.5, 0.5, -192, 192, 0.5, 0.5, 45, 75)
+            local hint_objective = LUI.UIText.new( 0.5, 0.5, -192, 192, 0.5, 0.5, 52, 82)
             hint_objective:setText( "" )
             hint_objective:setTTF( "skorzhen" )
-            hint_objective:setRGB( 1, 0.35, 0.35 )
+            hint_objective:setRGB( 1, 0.85, 0.66 )
             hint_objective:setMaterial( LUI.UIImage.GetCachedMaterial( @"hash_90D57B1E92D39D7" ) )
             hint_objective:setShaderVector( 0, 0.8, 0, 0, 0 )
             hint_objective:setShaderVector( 1, 0, 0, 0, 0 )
@@ -183,6 +264,32 @@ CoD.ObjectivesReload = function()
             self:addElement( WaypointText )
             self.WaypointText = WaypointText
 
+            -- marker distance
+            local bo7_dist_shadow = LUI.UIText.new( 0.5, 0.5, -78.5, 81.5, 0.5, 0.5, 30, 48 )
+            local bo7_dist = LUI.UIText.new( 0.5, 0.5, -80, 80, 0.5, 0.5, 30, 48 )
+            for _, text in ipairs( { bo7_dist_shadow, bo7_dist } ) do
+                  text:setTTF( "enh_bo7_hyperspace_heavy" )
+                  text:setAlignment( Enum[@"luialignment"][@"lui_alignment_center"] )
+                  text:setAlignment( Enum[@"luialignment"][@"lui_alignment_top"] )
+                  text:setText( "" )
+                  self:addElement( text )
+            end
+            bo7_dist_shadow:setRGB( 0, 0, 0 )
+            bo7_dist_shadow:setAlpha( 0.6 )
+            bo7_dist:setRGB( 1, 1, 1 )
+            bo7_dist_shadow:setAlpha( 0 )
+            bo7_dist:setAlpha( 0 )
+            self.bo7_dist = bo7_dist
+            self.bo7_dist_shadow = bo7_dist_shadow
+            bo7_dist:linkToElementModel( self, "distanceText", true, function ( model )
+                  local value = model:get()
+                  if value ~= nil then
+                        local text = LocalizeIntoStringIfNotEmpty( @"hash_37235825812D46C6", value )
+                        bo7_dist:setText( text )
+                        bo7_dist_shadow:setText( text )
+                  end
+            end )
+
             -- damage
             local DamageText = LUI.UIText.new(0.5, 0.5, -375, 375, 0.5, 0.5, -20, 35)
 
@@ -238,6 +345,10 @@ CoD.ObjectivesReload = function()
 
                               -- vulutre's
                               local ImageID = scriptData[3]
+                              self.bo7_pinging = false
+                              self.bo7_ping:setAlpha(0)
+                              self.bo7_dist:setAlpha(0)
+                              self.bo7_dist_shadow:setAlpha(0)
 
                               
                               self.DamageText:setText("")
@@ -266,6 +377,10 @@ CoD.ObjectivesReload = function()
 
                               -- ping's
                               local ImageID = scriptData[3]
+                              self.bo7_pinging = false
+                              self.bo7_ping:setAlpha(0)
+                              self.bo7_dist:setAlpha(0)
+                              self.bo7_dist_shadow:setAlpha(0)
                               local ClientNum = scriptData[4]
 
                               
@@ -292,17 +407,26 @@ CoD.ObjectivesReload = function()
                               local ExtraText = scriptData[4]
                               local ExtraText2 = scriptData[5]
 
-                              self.WaypointText:setAlpha(1)
-                              self.WaypointText:setRGB( 1, 0.35, 0.35 )
-                              self.ping_image:setRGB( 1, 0.35, 0.35 )
+                              -- bo7 marker
+                              self.WaypointText:setAlpha(0)
+                              self.bo7_dist:setAlpha(1)
+                              self.bo7_dist_shadow:setAlpha(0.6)
+                              self.ping_image:setRGB( 1, 1, 1 )
                               self.ping_image:setAlpha(1)
-                              self.ping_image:setImage(RegisterImage(DirectedImages[ImageID]))
+                              self.ping_image:setImage(RegisterImage(DirectedImages[ImageID] or DirectedImages[1]))
+                              if not self.bo7_pinging then
+                                    self.bo7_pinging = true
+                                    BO7Ping()
+                              end
 
                               if ExtraText ~= nil and ExtraText ~= "" then
                                     self.hint_objective:setText(ExtraText)
 
                                     if DirectedHints[ExtraText] ~= nil then
                                           self.hint_objective:setText(DirectedHints[ExtraText])
+                                    -- keypad codes
+                                    elseif type(ExtraText) == "number" and ExtraText >= 90000 and ExtraText < 100000 then
+                                          self.hint_objective:setText(string.format("Code %04d", ExtraText - 90000))
                                     end
                               end
                               if ExtraText2 ~= nil and ExtraText2 ~= "" then
@@ -311,6 +435,10 @@ CoD.ObjectivesReload = function()
                         else 
                               self:setAlpha(0)
                               self.DamageText:setText("")
+                              self.bo7_pinging = false
+                              self.bo7_ping:setAlpha(0)
+                              self.bo7_dist:setAlpha(0)
+                              self.bo7_dist_shadow:setAlpha(0)
                         end
                         end
                   end
@@ -336,6 +464,9 @@ CoD.ObjectivesReload = function()
       CoD.EnhObjective.__onClose = function ( f73_arg0 )
             f73_arg0.vulture_image:close()
             f73_arg0.ping_image:close()
+            f73_arg0.bo7_ping:close()
+            f73_arg0.bo7_dist:close()
+            f73_arg0.bo7_dist_shadow:close()
             f73_arg0.hint_objective:close()
             f73_arg0.DamageText:close()
       end
