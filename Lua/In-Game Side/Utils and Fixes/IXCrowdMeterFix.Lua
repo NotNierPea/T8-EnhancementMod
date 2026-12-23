@@ -1097,20 +1097,21 @@ CoD.IXCrowdMeterFixReload = function()
       end
 end
 
--- Ancient Evil: the Oracle challenge banner sits where Directed Mode's objective is, so with Directed Mode on it moves right
+-- move the AE challenge banner in directed mode
 CoD.AEChallengeHudFixReload = function()
+      local hud = CoD.zm_red_challenges_hud
       local create = LUI.createMenu.zm_red_challenges_hud
-      if not create or create == CoD.EnhAEChallengeHudWrapper then
+      -- wrap it once
+      if not hud or not create or hud.EnhMoved then
             return
       end
 
-      CoD.EnhAEChallengeHudOriginal = create
-      CoD.EnhAEChallengeHudWrapper = function ( controller, arg1 )
-            local menu = CoD.EnhAEChallengeHudOriginal( controller, arg1 )
+      hud.EnhMoved = true
+      LUI.createMenu.zm_red_challenges_hud = function ( controller, arg1 )
+            local menu = create( controller, arg1 )
             if menu and Engine[@"getdvarint"]( "shield_enh_DirectedMode" ) == 1 then
                   menu:setLeftRight( 0, 1, 1250, 1250 )
             end
             return menu
       end
-      LUI.createMenu.zm_red_challenges_hud = CoD.EnhAEChallengeHudWrapper
 end
