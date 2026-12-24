@@ -552,7 +552,8 @@ CoD.ApplyMorePlayersHud = function ( hud, controller )
 	end
 
 	local own = Engine[@"getclientnum"]( controller )
-	for client = 0, MAX_CLIENTS - 1 do
+	-- the engine clears the last match's players up to this match's limit only
+	for client = 0, math.min( MAX_CLIENTS, Dvar[@"com_maxclients"]:get() ) - 1 do
 		if client ~= own then
 			local player = NewPlayer( list, client )
 			list.players[client] = player
