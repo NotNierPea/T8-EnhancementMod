@@ -503,6 +503,62 @@ SetMainQuestStep(step_id)
     }
 }
 
+RestoreGenericEEQuests(a_names, a_steps)
+{
+    if (!isdefined(a_names) || !isdefined(a_steps))
+        return;
+
+    cur_map = BO4GetMap();
+    for (i = 0; i < a_names.size; i++)
+    {
+        q_name = a_names[i];
+        q_step = a_steps[i];
+        if (!isdefined(q_name) || !isdefined(q_step) || q_step <= 0)
+            continue;
+
+        if ((cur_map == "IX" || cur_map == "Voyage") && q_name == #"main_quest")
+            continue;
+        if (cur_map == "Blood" && q_name == #"paschal_quest")
+            continue;
+
+        level thread RestoreSingleEEQuest(q_name, q_step);
+    }
+}
+
+RestoreSingleEEQuest(q_name, q_step)
+{
+    level endon(#"end_game", #"game_ended");
+
+    while (!isdefined(level._ee) || !isdefined(level._ee[q_name]) || !isdefined(level._ee[q_name].steps))
+        waitframe(1);
+
+    ee = level._ee[q_name];
+    n_limit = (q_step < ee.steps.size) ? q_step : ee.steps.size;
+    for (i = 0; i < n_limit; i++)
+    {
+        if (isdefined(ee.steps[i]) && isdefined(ee.steps[i].name))
+            level thread OverrideQuest(q_name, ee.steps[i].name, &FreeSkipClean, &FreeSkipClean);
+    }
+}
+
+RestoreDeadEEFlags(a_flags)
+{
+    level endon(#"end_game", #"game_ended");
+
+    if (!isdefined(a_flags) || a_flags.size <= 0)
+        return;
+
+    level flag::wait_till("all_players_spawned");
+    level flag::wait_till("initial_blackscreen_passed");
+    wait(1.0);
+
+    foreach (f in a_flags)
+    {
+        if (isdefined(f) && level flag::exists(f) && !level flag::get(f))
+            level flag::set(f);
+    }
+}
+
 ActivatePAP()
 {
     level.saved_pap_done = true;

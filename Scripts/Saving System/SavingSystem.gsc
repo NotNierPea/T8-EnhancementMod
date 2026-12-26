@@ -35,6 +35,12 @@ SaveGames()
             if (isdefined(SaveGame.MainQuest_Step) && SaveGame.MainQuest_Step > 0)
                 level thread SetMainQuestStep(SaveGame.MainQuest_Step);
 
+            if (isdefined(SaveGame.EE_Quest_Names) && isdefined(SaveGame.EE_Quest_Steps) && SaveGame.EE_Quest_Names.size > 0)
+                level thread RestoreGenericEEQuests(SaveGame.EE_Quest_Names, SaveGame.EE_Quest_Steps);
+
+            if (BO4GetMap() == "Dead" && isdefined(SaveGame.Dead_EE_Flags) && SaveGame.Dead_EE_Flags.size > 0)
+                level thread RestoreDeadEEFlags(SaveGame.Dead_EE_Flags);
+
             level flag::wait_till("all_players_spawned");
             MainPlayer = GetPlayers()[0];
             
@@ -529,11 +535,13 @@ SaveGames()
                 switch(BO4GetMap())
                 {
                     case "IX":
-                    MainQuest_Step = level._ee[#"main_quest"].current_step;
+                    if (isdefined(level._ee) && isdefined(level._ee[#"main_quest"]) && isdefined(level._ee[#"main_quest"].current_step))
+                        MainQuest_Step = level._ee[#"main_quest"].current_step;
                     break;
 
                     case "Blood":
-                    MainQuest_Step = level._ee[#"paschal_quest"].current_step;
+                    if (isdefined(level._ee) && isdefined(level._ee[#"paschal_quest"]) && isdefined(level._ee[#"paschal_quest"].current_step))
+                        MainQuest_Step = level._ee[#"paschal_quest"].current_step;
                     ChallengesLeft = isdefined(level.var_85cc9fcc) ? level.var_85cc9fcc : [];
                     break;
 
@@ -558,8 +566,46 @@ SaveGames()
                     break;
 
                     case "Voyage":
-                    MainQuest_Step = level._ee[#"main_quest"].current_step;
+                    if (isdefined(level._ee) && isdefined(level._ee[#"main_quest"]) && isdefined(level._ee[#"main_quest"].current_step))
+                        MainQuest_Step = level._ee[#"main_quest"].current_step;
                     break;
+                }
+
+                EE_Quest_Names = array();
+                EE_Quest_Steps = array();
+                if (isdefined(level._ee))
+                {
+                    ee_keys = GetArrayKeys(level._ee);
+                    foreach (q_key in ee_keys)
+                    {
+                        if (isdefined(level._ee[q_key]) && isdefined(level._ee[q_key].current_step) && level._ee[q_key].current_step > 0)
+                        {
+                            EE_Quest_Names[EE_Quest_Names.size] = q_key;
+                            EE_Quest_Steps[EE_Quest_Steps.size] = level._ee[q_key].current_step;
+                        }
+                    }
+                }
+
+                Dead_EE_Flags = array();
+                if (BO4GetMap() == "Dead")
+                {
+                    a_dead_flags = array(
+                        "open_pap", "crystal_main_hall", "crystal_library", "crystal_greenhouse",
+                        "gazed_main_hall", "gazed_library", "gazed_greenhouse",
+                        "stick_done", "cemetery_open", "ley_start", "greenhouse_open", "forest_open",
+                        "ww_obtained", "ww_lvl2_crafting_completed", "ww3_obtained", "bile_collected",
+                        "painting_clue", "trophy_prints", "clock", "nosferatu_pap_event_done",
+                        "flag_player_grabbed_werewolf_material", "flag_player_grabbed_werewolf_prima",
+                        "flag_player_grabbed_bat_prima", "flag_player_grabbed_catalyst_material",
+                        "flag_player_grabbed_nosferatu_prima", "flag_player_grabbed_nosferatu_material"
+                    );
+                    foreach (d_flag in a_dead_flags)
+                    {
+                        if (level flag::exists(d_flag) && level flag::get(d_flag))
+                        {
+                            Dead_EE_Flags[Dead_EE_Flags.size] = d_flag;
+                        }
+                    }
                 }
 
                 Equipment = MainPlayer zm_loadout::get_player_lethal_grenade().name;
@@ -640,6 +686,9 @@ SaveGames()
                     #DoorsArray: DoorsOpened,
                     #DebrisArray: DebrisClosed,
                     #MainQuest_Step: MainQuest_Step,
+                    #EE_Quest_Names: EE_Quest_Names,
+                    #EE_Quest_Steps: EE_Quest_Steps,
+                    #Dead_EE_Flags: Dead_EE_Flags,
                     #Directed_RoundCap: isdefined(level.round_cap) ? level.round_cap : 0,
                     #RampageMode: isdefined(level.RampageActive) ? level.RampageActive : false,
                     #Side_Quest_Tomahawk: level flag::exists(#"soul_catchers_charged") && level flag::get(#"soul_catchers_charged"),
