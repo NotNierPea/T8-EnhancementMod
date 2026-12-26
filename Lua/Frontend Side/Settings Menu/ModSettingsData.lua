@@ -71,6 +71,54 @@ local SETTINGS = {
         { name = @"shield/directed_mode",          desc = @"shield/directed_mode_desc",          dvar = "shield_enh_DirectedMode",          choices = "toggle" },
         { name = @"shield/directed_mode_roundcap", desc = @"shield/directed_mode_roundcap_desc", dvar = "shield_enh_DirectedMode_RoundCap", choices = "toggle", json_default = true },
     },
+    AAECoOp = {
+        { name = @"shield/aae_dc_restore",   desc = @"shield/aae_dc_restore_desc",   dvar = "shield_enh_aae_DisconnectRestore", choices = "toggle" },
+        { name = @"shield/aae_point_drop",   desc = @"shield/aae_point_drop_desc",   dvar = "shield_enh_aae_PointDrop",         choices = "toggle" },
+        { name = @"shield/aae_weapon_trade", desc = @"shield/aae_weapon_trade_desc", dvar = "shield_enh_aae_WeaponTrade",       choices = "toggle" },
+        { name = @"shield/aae_perk_refund",  desc = @"shield/aae_perk_refund_desc",  dvar = "shield_enh_aae_PerkRefund",        choices = "toggle" },
+        { name = @"shield/aae_last_zmb",     desc = @"shield/aae_last_zmb_desc",     dvar = "shield_enh_aae_LastZmbHighlight",  choices = "toggle" },
+        { name = @"shield/aae_auto_revive",  desc = @"shield/aae_auto_revive_desc",  dvar = "shield_enh_aae_AutoRevive",        json_type = "uint64_t", json_default = 0,
+            choices = {
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_autorev_off" ),   value = 0, default = true },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_autorev_round" ), value = 1 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_autorev_5min" ),  value = 2 },
+            }
+        },
+        { name = @"shield/aae_powerup_qol",  desc = @"shield/aae_powerup_qol_desc",  dvar = "shield_enh_aae_PowerUpQoL",        choices = "toggle" },
+    },
+    AAEModes = {
+        { name = @"shield/aae_roamer",        desc = @"shield/aae_roamer_desc",        dvar = "shield_enh_aae_Roamer",         choices = "toggle" },
+        { name = @"shield/aae_roulette",      desc = @"shield/aae_roulette_desc",      dvar = "shield_enh_aae_WeaponRoulette", choices = "toggle" },
+        { name = @"shield/aae_gungame",       desc = @"shield/aae_gungame_desc",       dvar = "shield_enh_aae_GunGame",        choices = "toggle" },
+        { name = @"shield/aae_snail",         desc = @"shield/aae_snail_desc",         dvar = "shield_enh_aae_ImmortalSnail",  choices = "toggle" },
+        { name = @"shield/aae_gambler",       desc = @"shield/aae_gambler_desc",       dvar = "shield_enh_aae_Gambler",        choices = "toggle" },
+        { name = @"shield/aae_finish_round",  desc = @"shield/aae_finish_round_desc",  dvar = "shield_enh_aae_FinishRound",    choices = "toggle" },
+        { name = @"shield/aae_end_challenge", desc = @"shield/aae_end_challenge_desc", dvar = "shield_enh_aae_EndChallenge",   json_type = "uint64_t", json_default = 0,
+            choices = {
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_end_off" ), value = 0, default = true },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_end_10" ),  value = 10 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_end_20" ),  value = 20 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_end_30" ),  value = 30 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_end_50" ),  value = 50 },
+            }
+        },
+        { name = @"shield/aae_grief_rocket",  desc = @"shield/aae_grief_rocket_desc",  dvar = "shield_enh_aae_GriefRocket",    choices = "toggle" },
+        { name = @"shield/aae_zombie_pace",   desc = @"shield/aae_zombie_pace_desc",   dvar = "shield_enh_aae_ZombiePace",     json_type = "uint64_t", json_default = 0,
+            choices = {
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_pace_off" ),    value = 0, default = true },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_pace_sprint" ), value = 1 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_pace_super" ),  value = 2 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_pace_fast" ),   value = 3 },
+                { option = Engine[@"hash_4F9F1239CFD921FE"]( @"shield/aae_pace_both" ),   value = 4 },
+            }
+        },
+    },
+    AAEUtilities = {
+        { name = @"shield/aae_weapon_locker", desc = @"shield/aae_weapon_locker_desc", dvar = "shield_enh_aae_WeaponLocker", choices = "toggle" },
+        { name = @"shield/aae_ee_rewards",    desc = @"shield/aae_ee_rewards_desc",    dvar = "shield_enh_aae_EERewards",    choices = "toggle" },
+        { name = @"shield/aae_action_feed",   desc = @"shield/aae_action_feed_desc",   dvar = "shield_enh_aae_ActionFeed",   choices = "toggle" },
+        { name = @"shield/aae_extra_cmds",    desc = @"shield/aae_extra_cmds_desc",    dvar = "shield_enh_aae_ExtraCmds",    choices = "toggle" },
+    },
     Challenges = {
         --{ name = @"shield/variators",        desc = @"shield/variators_desc",        dvar = "shield_enh_Variators",      choices = "toggle" },
         { name = @"shield/superrealistic",   desc = @"shield/superrealistic_desc",   dvar = "shield_enh_SuperRealistic", choices = "toggle" },
@@ -272,6 +320,9 @@ end
 DataSources.OnlineSettingsData    = MakeDataSource( "OnlineSettingsData",    { SETTINGS.Online } )
 DataSources.GamemodeSettingsData  = MakeDataSource( "GamemodeSettingsData",  { SETTINGS.Gamemode } )
 DataSources.DirectedSettingsData  = MakeDataSource( "DirectedSettingsData",  { SETTINGS.Directed } )
+DataSources.AAECoOpSettingsData   = MakeDataSource( "AAECoOpSettingsData",   { SETTINGS.AAECoOp } )
+DataSources.AAEModesSettingsData  = MakeDataSource( "AAEModesSettingsData",  { SETTINGS.AAEModes } )
+DataSources.AAEUtilitiesSettingsData = MakeDataSource( "AAEUtilitiesSettingsData", { SETTINGS.AAEUtilities } )
 DataSources.ChallengeSettingsData = MakeDataSource( "ChallengeSettingsData", { SETTINGS.Challenges } )
 DataSources.RoundSettingsData     = MakeDataSource( "RoundSettingsData",     { SETTINGS.Round } )
 DataSources.AnnouncerSettingsData = MakeDataSource( "AnnouncerSettingsData", { SETTINGS.Announcer } )

@@ -33,6 +33,7 @@ Init()
     thread ShieldPublicPauseScript();
     thread HardcoreBossesScript();
     thread T8WeaponsDrops();
+    thread AAE_CoreQoL_CSC_Init();
 
     // !! - later
 }
