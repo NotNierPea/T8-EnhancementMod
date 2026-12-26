@@ -193,6 +193,7 @@ Init()
     thread MorePlayersPatches();
     thread AltHUD();
     thread DirectedMode();
+    thread UnlimitedAttachmentsInit();
 }
 
 PostInit() 
