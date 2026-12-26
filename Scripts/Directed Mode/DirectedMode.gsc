@@ -86,6 +86,9 @@ DirectedMode()
     level flag::wait_till("all_players_spawned");
     level flag::wait_till("initial_blackscreen_passed");
 
+    // outline buildable parts
+    level thread Directed_HighlightCollectibles();
+
     level thread Directed_SetRoundCap(1);
     level thread Directed_SetObjective(0);
 
@@ -208,7 +211,122 @@ directed_objective_visable()
 
     while(true)
     {
-        LUINotifyEvent(#"enhancement_objective_visibility", 3, self.o_n_obj_id, 1, 1);
+        if (isdefined(self.o_n_obj_id) && isdefined(level.players))
+        {
+            foreach(player in level.players)
+            {
+                if (!isdefined(player))
+                    continue;
+
+                dist = distance(player.origin, self.origin);
+
+                if (dist >= 480)
+                {
+                    icon_f = 1.0;
+                    label_f = 1.0;
+                }
+                else if (dist > 100)
+                {
+                    t = (dist - 100.0) / 380.0;
+                    icon_f = t;
+                    label_f = 0.3 + (0.7 * t);
+                }
+                else
+                {
+                    icon_f = 0.0;
+                    label_f = 0.15 + (0.15 * (dist / 100.0));
+                }
+
+                if (dist < 1500 && player AdsButtonPressed() && player util::is_looking_at(self.origin, 0.94, false))
+                {
+                    icon_f = 0.0;
+                    label_f = 0.0;
+                }
+                else if (dist < 700 && player util::is_looking_at(self.origin, 0.985, false))
+                {
+                    icon_f = icon_f * 0.2;
+                    label_f = label_f * 0.4;
+                }
+
+                icon_alpha = int(math::clamp(icon_f * 100.0, 0, 100));
+                label_alpha = int(math::clamp(label_f * 100.0, 0, 100));
+
+                player LUINotifyEvent(#"enhancement_objective_visibility", 5, self.o_n_obj_id, 1, 1, icon_alpha, label_alpha);
+            }
+        }
         util::wait_network_frame(1);
+    }
+}
+
+Directed_HighlightCollectibles()
+{
+    level endon(#"end_game", #"game_ended");
+
+    while(true)
+    {
+        a_items = getitemarray();
+
+        foreach(item in a_items)
+        {
+            if (!isdefined(item) || !isdefined(item.item) || !isdefined(item.item.name))
+                continue;
+
+            if (isdefined(item.saved_picked))
+            {
+                if (isdefined(item.enh_outline_active))
+                {
+                    item clientfield::set("highlight_item", 0);
+                    item.enh_outline_active = undefined;
+                }
+                continue;
+            }
+
+            if (item.origin == (0, 0, 0) || item.origin[2] < -4000)
+                continue;
+
+            // ix acid trap piece before challenge
+            if (isdefined(level.var_b56b2097) && item == level.var_b56b2097 && level flag::exists("challenge_trap_piece_spawned") && !level flag::get("challenge_trap_piece_spawned"))
+                continue;
+
+            if (!isdefined(item.enh_outline_active))
+            {
+                item.enh_outline_active = true;
+                item clientfield::set("highlight_item", 2);
+            }
+        }
+
+        // custom script_model drops
+        if (BO4GetMap() == "Dead" && isdefined(level.var_4f17d729) && isarray(level.var_4f17d729))
+        {
+            foreach(s_core in level.var_4f17d729)
+            {
+                if (!isdefined(s_core) || !isdefined(s_core.mdl))
+                    continue;
+
+                e_mdl = s_core.mdl;
+                if (!isdefined(e_mdl.enh_outline_active))
+                {
+                    e_mdl.enh_outline_active = true;
+                    e_mdl clientfield::set("highlight_shit", 1);
+                }
+            }
+        }
+        else if (BO4GetMap() == "Tag")
+        {
+            a_dyn = getentarray("dynamite_item_drop", "targetname");
+            foreach(e_dyn in a_dyn)
+            {
+                if (!isdefined(e_dyn))
+                    continue;
+
+                if (!isdefined(e_dyn.enh_outline_active))
+                {
+                    e_dyn.enh_outline_active = true;
+                    e_dyn clientfield::set("highlight_shit", 1);
+                }
+            }
+        }
+
+        wait 1;
     }
 }
