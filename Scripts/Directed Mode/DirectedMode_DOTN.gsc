@@ -460,6 +460,9 @@ DOTN_Werewolves()
 // werewolf helper
 DOTN_WerewolfHelper(str_done_flag, s_spawn)
 {
+    if (!GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_DOTN", 0))
+        return;
+
     level endon(#"end_game");
 
     n_idle = 15;
@@ -495,6 +498,9 @@ DOTN_Nosferatus()
 // nosferatu helper
 DOTN_NosferatuHelper()
 {
+    if (!GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_DOTN", 0))
+        return;
+
     level endon(#"end_game");
 
     while (!DOTN_Flag("bile_collected"))

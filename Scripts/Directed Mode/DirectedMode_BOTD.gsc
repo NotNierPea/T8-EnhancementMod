@@ -1277,7 +1277,7 @@ BOTDDirectedMode()
                     brutus thread directed_add_new_objective(#"enh_objective", 1, #"death", brutus, #"death_brutus");
                 }
             }
-            else
+            else if (GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_Blood", 0))
             {
                 level [[ @zombie_brutus_util<scripts\zm_common\util\ai_brutus_util.gsc>::attempt_brutus_spawn ]](1);
             }
