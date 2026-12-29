@@ -127,6 +127,9 @@ VultureAidLogic()
 {
 	self endon(#"death", #"disconnect", #"player_downed", #"stop_updating_vulture");
 
+	while(!isDefined(level.VultureObjects))
+		wait 0.5;
+
 	while(true)
 	{
 		foreach(obj in level.VultureObjects)
@@ -177,6 +180,14 @@ GetPerkVultureID(id)
 		case #"specialty_berserker": return 31;
 		case #"specialty_awareness": return 30;
 		case #"specialty_additionalprimaryweapon": return 34;
+
+		case #"specialty_armorvest": return 10;
+		case #"specialty_fastreload": return 11;
+		case #"specialty_doubletap2":
+		case #"specialty_rof": return 12;
+		case #"specialty_vultureaid": return 13;
+		case #"specialty_whoswho": return 14;
+		case #"specialty_tombstone": return 15;
 		default: return 0;
 	}
 }

@@ -442,6 +442,11 @@ SaveGames()
                 for (i = 0; i < MainPlayer.var_67ba1237.size; i++) 
                 {
                     perk = MainPlayer.var_67ba1237[i];
+
+                    // saved with the classic ones
+                    if (GetDvarInt(#"shield_enh_ClassicMode", 0) && IsClassicPerk(perk))
+                        continue;
+
                     if (MainPlayer hasperk(perk))
                     {
                         //n_index = MainPlayer zm_perks::function_c1efcc57(perk);
@@ -496,22 +501,9 @@ SaveGames()
                 {
                     random_perks_classic = array(#"HasJugg", #"specialty_doubletap2", #"specialty_whoswho", #"HasElemental", #"specialty_vultureaid", #"specialty_fastreload");
 
-                    if (isDefined(MainPlayer.HasJugg) && MainPlayer.HasJugg)
-                    {
-                        array::add(ClassicPerksGet, #"HasJugg", true);
-                    }
-
-                    if (isDefined(MainPlayer.HasElemental) && MainPlayer.HasElemental)
-                    {
-                        array::add(ClassicPerksGet, #"HasElemental", true);
-                    }
-
                     foreach(perk in random_perks_classic)
                     {
-                        if (perk === #"HasJugg" || perk === #"HasElemental")
-                            continue;
-
-                        if (MainPlayer hasPerk(perk))
+                        if (MainPlayer OwnsPerk(perk))
                         {
                             array::add(ClassicPerksGet, perk, true);
                         }

@@ -189,14 +189,6 @@
         },
         {
             "type": "luafile",
-            "name": "ui/enh/game/ClassicPerks",
-            "path": "Lua\\Game\\ClassicPerks.luac",
-            "hooks_post": [
-                "x64:27cac000f20ef647"
-            ]
-        },
-        {
-            "type": "luafile",
             "name": "ui/enh/game/DirectedMode",
             "path": "Lua\\Game\\DirectedMode.luac",
             "hooks_post": [
@@ -2007,34 +1999,6 @@
         },
         {
             "type": "eventstring",
-            "name": "notify_jugg_image",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
-            "name": "notify_speed_image",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
-            "name": "notify_double_image",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
-            "name": "notify_whos_who_image",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
             "name": "notify_boss_health_meter",
             "mode": [
                 "zm"
@@ -2057,20 +2021,6 @@
         {
             "type": "eventstring",
             "name": "notify_whos_who_meter",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
-            "name": "notify_elem_image",
-            "mode": [
-                "zm"
-            ]
-        },
-        {
-            "type": "eventstring",
-            "name": "notify_vulture_image",
             "mode": [
                 "zm"
             ]
@@ -2246,6 +2196,27 @@
         {
             "type": "eventstring",
             "name": "boxpatch_1_enh",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "boxpatch_sync_enh",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "shield_enh_box_slots",
+            "mode": [
+                "zm"
+            ]
+        },
+        {
+            "type": "eventstring",
+            "name": "shield_enh_extra_perk",
             "mode": [
                 "zm"
             ]

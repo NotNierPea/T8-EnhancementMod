@@ -45,6 +45,7 @@ local function BuildEnhHud( self, controller )
       CoD.SetupSubModelForSave_Character(self, controller)
       CoD.SetupSubModelForSave_BoxPatch(self, controller)
       CoD.SetupSubModelForSave_Camo(self, controller)
+      CoD.SetupEnhLoadoutMenu(self, controller)
 
       CoD.SetupAchievementsModels(self, controller)
 
@@ -64,28 +65,6 @@ local function BuildEnhHud( self, controller )
       local BossHealthBar = CoD.BossHealthBar.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
       self:addElement(BossHealthBar)
       self.BossHealthBar = BossHealthBar
-
-      -- loadout
-      local EnhLoadout = CoD.EnhLoadoutOptions.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
-	EnhLoadout:registerEventHandler( "menu_loaded", function ( element, event )
-		local f5_local0 = nil
-		if element.menuLoaded then
-			f5_local0 = element:menuLoaded( event )
-		elseif element.super.menuLoaded then
-			f5_local0 = element.super:menuLoaded( event )
-		end
-		if IsLowAspectRatio( self ) and not IsPC() then
-			SizeToSafeArea( element, self )
-		end
-		if not f5_local0 then
-			f5_local0 = element:dispatchEventToChildren( event )
-		end
-		return f5_local0
-	end )
-	self:addElement( EnhLoadout )
-	self.EnhLoadout = EnhLoadout
-
-      EnhLoadout.id = "EnhLoadout"
 
       -- main quest post completion
       local EnhQuestContinue = CoD.EnhQuestContinueOptions.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
@@ -163,18 +142,6 @@ local function BuildEnhHud( self, controller )
 
       CoD.ApplySecondEquipments(self, controller, EquipmentsNon)
 
-      -- Logic Perks Extra
-      if Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 then
-            local ClassicPerks = CoD.ClassicPerks.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
-
-            if Engine[@"getdvarint"]("shield_enh_AltHud") ~= 1 then
-                  ClassicPerks:setLeftRight(0.00, 1.00, 170.00, 0.00)
-            end
-            
-            ScorePCNon:addElement(ClassicPerks)
-            ScorePCNon.ClassicPerks = ClassicPerks
-      end
-
       -- directed mode
       local DirectedMode = CoD.DirectedModeObjective.new(self, controller, 0, 1, 0, 0, 0, 1, 0, 0)
       ScorePCNon:addElement(DirectedMode)
@@ -193,7 +160,8 @@ local function BuildEnhHud( self, controller )
       -- hardcore boss ui
       CoD.ApplyHardcoreBossesUI(self, controller, ElixirsPCNon, ElixirsConsoleNon)
 
-      if Engine[@"getdvarint"]("shield_enh_Perka") == 1 then
+      -- classic perks need the room too
+      if Engine[@"getdvarint"]("shield_enh_Perka") == 1 or Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 then
             CoD.ApplyMorePerks(self, controller, ExtraPerksNon)
       end
 

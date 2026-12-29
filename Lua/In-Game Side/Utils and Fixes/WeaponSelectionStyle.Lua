@@ -1817,368 +1817,295 @@ CoD.SpecialWeaponSelection_Enh.__onClose = function ( f23_arg0 )
 	f23_arg0.Achievement:close()
 end
 
-CoD.SpecialWeaponSelectionBoxPatch_Enh = InheritFrom( LUI.UIElement )
-CoD.SpecialWeaponSelectionBoxPatch_Enh.__defaultWidth = 960
-CoD.SpecialWeaponSelectionBoxPatch_Enh.__defaultHeight = 120
-CoD.SpecialWeaponSelectionBoxPatch_Enh.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_arg4, f1_arg5, f1_arg6, f1_arg7, f1_arg8, f1_arg9 )
-	local self = LUI.UIElement.new( f1_arg2, f1_arg3, f1_arg4, f1_arg5, f1_arg6, f1_arg7, f1_arg8, f1_arg9 )
-	self:setClass( CoD.SpecialWeaponSelectionBoxPatch_Enh )
-	self.id = "SpecialWeaponSelectionBoxPatch_Enh"
+-- weapons of this map, by tab
+CoD.EnhWeaponTabs = function ( controller )
+	local titles = { "ASSAULT", "SMG", "TACTICAL", "LMG", "SNIPER", "SHOTGUN", "PISTOL", "SPECIAL", "EQUIPMENT", "WONDER" }
+	local tabs = {}
+	for index = 1, #titles do
+		tabs[index] = { title = titles[index], weapons = {} }
+	end
+	local root = Engine[@"getmodelforcontroller"]( controller )
+	local function Value( path )
+		local model = Engine[@"getmodel"]( root, "enhWeapons." .. path )
+		return model and model:get()
+	end
+	for index = 1, Value( "count" ) or 0 do
+		local path = "w" .. index .. "."
+		local tab = tabs[Value( path .. "tab" )]
+		if tab then
+			table.insert( tab.weapons, { id = Value( path .. "id" ), name = Value( path .. "name" ), image = Value( path .. "icon" ) } )
+		end
+	end
+	return tabs
+end
+
+-- parts of the box patch and loadout menus
+local UI = {}
+CoD.EnhMenuUI = UI
+
+UI.Box = function ( parent, left, right, top, bottom, red, green, blue, alpha )
+	local element = LUI.UIImage.new( 0, 1, left, right, 0, 0, top, bottom )
+	element:setRGB( red, green, blue )
+	element:setAlpha( alpha )
+	parent:addElement( element )
+	return element
+end
+
+UI.Label = function ( parent, text, left, right, top, bottom, align )
+	local element = LUI.UIText.new( 0, 1, left, right, 0, 0, top, bottom )
+	element:setRGB( ColorSet.T8__OFF__WHITE.r, ColorSet.T8__OFF__WHITE.g, ColorSet.T8__OFF__WHITE.b )
+	element:setTTF( "notosans_bold" )
+	element:setAlignment( Enum[@"luialignment"][align or @"lui_alignment_left"] )
+	element:setText( text )
+	parent:addElement( element )
+	return element
+end
+
+UI.Picture = function ( parent, left, right, top, bottom )
+	local element = LUI.UIFixedAspectRatioImage.new( 0, 1, left, right, 0, 0, top, bottom )
+	element:setAlpha( 0 )
+	parent:addElement( element )
+	return element
+end
+
+UI.SetPicture = function ( element, image )
+	local ok, registered = pcall( RegisterImage, image or @"blacktransparent" )
+	if image ~= nil and ok and registered then
+		element:setImage( registered )
+		element:setAlpha( 1 )
+	else
+		element:setAlpha( 0 )
+	end
+end
+
+UI.SetButtonText = function ( button, text )
+	button.MiddleText:setText( text )
+	button.MiddleTextFocus:setText( text )
+end
+
+-- stock glow is too big for small buttons
+local function FlatFocus( button )
+	button.FocusGlow:setLeftRight( 0, 0, 0, 0 )
+	button.FocusGlow:setTopBottom( 0, 0, 0, 0 )
+	button.FocusHighlight:setAlpha( 0 )
+	local fill = LUI.UIImage.new( 0, 1, 0, 0, 0, 1, 0, 0 )
+	fill:setRGB( 0.98, 0.72, 0.28 )
+	fill:setAlpha( 0 )
+	-- brighter than the stock one
+	local setAlpha = fill.setAlpha
+	fill.setAlpha = function ( element, alpha )
+		setAlpha( element, math.min( 1, alpha * 1.8 ) )
+	end
+	fill:addElementBefore( button.DotTiledBacking )
+	button.FocusHighlight = fill
+end
+
+-- focus moves the text back, so lock it
+UI.PlaceText = function ( button, left, right, align )
+	local texts = { button.MiddleText, button.MiddleTextFocus }
+	for index = 1, #texts do
+		texts[index]:setLeftRight( 0, 1, left, right )
+		texts[index]:setTopBottom( 0.5, 0.5, -10, 10 )
+		texts[index]:setAlignment( Enum[@"luialignment"][align] )
+		texts[index].setLeftRight = function () end
+	end
+end
+
+UI.NewButton = function ( self, controller, id, left, top, width, height, onClick )
+	local button = CoD.DirectorSelectButtonMiniInternal.new( self, controller, 0.5, 0.5, left, left + width, 0.5, 0.5, top, top + height )
+	local texts = { button.MiddleText, button.MiddleTextFocus }
+	for index = 1, #texts do
+		texts[index]:setTTF( "notosans_bold" )
+		texts[index]:setLetterSpacing( 0 )
+	end
+	if width < 230 or height < 100 then
+		FlatFocus( button )
+	end
+	button:linkToElementModel( self, nil, false, function ( model )
+		button:setModel( model, controller )
+	end )
+	button:registerEventHandler( "gain_focus", function ( element, event )
+		local result = nil
+		if element.gainFocus then
+			result = element:gainFocus( event )
+		elseif element.super and element.super.gainFocus then
+			result = element.super:gainFocus( event )
+		end
+		CoD.Menu.UpdateButtonShownState( element, self, controller, Enum[@"luibutton"][@"lui_key_xba_pscross"] )
+		if result == nil then
+			result = true
+		end
+		return result
+	end )
+	self:AddButtonCallbackFunction( button, controller, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		if button.enhHidden then
+			return false
+		end
+		PlaySoundAlias( "uin_toggle_generic" )
+		onClick()
+		return true
+	end, function ( element, menu, controller )
+		CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/select", nil, "ui_confirm" )
+		return true
+	end, false )
+	-- hidden ones can't be focused
+	local updateFocusability = button.updateFocusabilityFromState
+	button.updateFocusabilityFromState = function ( element, controller )
+		if element.enhHidden then
+			element:makeNotFocusable( controller )
+		else
+			updateFocusability( element, controller )
+		end
+	end
+	self:addElement( button )
+	button.id = id
+	self[id] = button
+	table.insert( self.EnhButtons, button )
+	return button
+end
+
+UI.ShowButton = function ( button, controller, show )
+	if button.enhHidden == not show then
+		return
+	end
+	button.enhHidden = not show
+	button:setAlpha( show and 1 or 0 )
+	if show then
+		button:makeFocusable( controller )
+	else
+		button:makeNotFocusable( controller )
+	end
+end
+
+-- wider popup
+local HALF = 700
+
+local function Widen( popup )
+	local PIECES = {
+		{ "CenterBackground", 0 }, { "CenterTiledBacking", 0 }, { "LayoutBottomBar", 1.5 }, { "LayoutTopBar", 1.5 },
+		{ "LayoutTopBarStripes", 0 }, { "TitleBackgroundBar", -11.5 }, { "TitleTiledBacking", -11.5 }
+	}
+	for index = 1, #PIECES do
+		local piece = popup[PIECES[index][1]]
+		if piece then
+			piece:setLeftRight( 0.5, 0.5, -HALF - PIECES[index][2], HALF + PIECES[index][2] )
+		end
+	end
+	popup.TitleLayoutElementL:setLeftRight( 0.5, 0.5, -HALF + 17, -HALF + 33 )
+	popup.TitleLayoutElementR:setLeftRight( 0.5, 0.5, HALF - 35, HALF - 19 )
+	popup.buttons:setLeftRight( 0.5, 0.5, -HALF + 20, -HALF + 668 )
+	popup.featureOverlayButtonMouseOnly:setLeftRight( 0.5, 0.5, -HALF + 20, -HALF + 206 )
+	popup.BTNQuit:setLeftRight( 0.5, 0.5, HALF - 46, HALF - 12 )
+end
+
+UI.NewMenu = function ( name, title, controller )
+	local self = CoD.Menu.NewForUIEditor( name, controller )
+	self:setClass( CoD[name] )
 	self.soundSet = "none"
-	self.onlyChildrenFocusable = true
+	self:setOwner( controller )
+	self:setLeftRight( 0, 1, 0, 0 )
+	self:setTopBottom( 0, 1, 0, 0 )
+	self:playSound( "menu_open", controller )
 	self.anyChildUsesUpdateState = true
-	f1_arg0:addElementToPendingUpdateStateList( self )
-	
-	local Achievement = CoD.SpecialWeaponSelection_Enh_Container.new( f1_arg0, f1_arg1, 1, 1, -750, -100, 0.5, 0.5, -43.5, 43.5 )
-	Achievement:mergeStateConditions( {
-		{
-			stateName = "Completed",
-			condition = function ( menu, element, event )
-				return AlwaysTrue()
-			end
-		}
-	} )
-	Achievement:linkToElementModel( Achievement, "refreshWidget", true, function ( model )
-		f1_arg0:updateElementState( Achievement, {
-			name = "model_validation",
-			menu = f1_arg0,
-			controller = f1_arg1,
-			modelValue = model:get(),
-			modelName = "refreshWidget"
-		} )
-	end )
-	Achievement:appendEventHandler( "<datasourceChange>PCAchievement", function ( f4_arg0, f4_arg1 )
-		f4_arg1.menu = f4_arg1.menu or f1_arg0
-		f1_arg0:updateElementState( Achievement, f4_arg1 )
-	end )
-	self:addElement( Achievement )
-	self.Achievement = Achievement
-	
-	self.Achievement:linkToElementModel( self, "progressBarRatio", true, function ( model )
-		local f5_local0 = model:get()
-		if f5_local0 ~= nil then
-			Achievement.ProgressBarFiller:setShaderVector( 0, CoD.GetVectorComponentFromString( f5_local0, 1 ), CoD.GetVectorComponentFromString( f5_local0, 2 ), CoD.GetVectorComponentFromString( f5_local0, 3 ), CoD.GetVectorComponentFromString( f5_local0, 4 ) )
-		end
-	end )
-      self.Achievement:linkToElementModel( self, "active", true, function ( model )
-		local f5_local0 = model:get()
-		if f5_local0 ~= nil and f5_local0 == true then
-			Achievement.CompletedTick:setAlpha( 1 )
-		end
-	end )
-	self.Achievement:linkToElementModel( self, "image", true, function ( model )
-		local f6_local0 = model:get()
-		if f6_local0 ~= nil then
-                  if type(f6_local0) == "userdata" then
-			      Achievement.AchievementIcon:setImage( CoD.BaseUtility.AlreadyRegistered( f6_local0 ) )
-                  else
-                        Achievement.AchievementIcon:setImage( RegisterImage( f6_local0 ) )
-                  end
+	self:addElementToPendingUpdateStateList( self )
+	self.EnhButtons = {}
 
-                  Achievement.AchievementIcon:setLeftRight(0, 0, 80, 190)
-		end
-	end )
-	self.Achievement:linkToElementModel( self, "name", true, function ( model )
-		local f7_local0 = model:get()
-		if f7_local0 ~= nil then
-			Achievement.Name:setText( LocalizeToUpperString( f7_local0 ) )
-                  Achievement.Name:setLeftRight(0, 0, 293, 923)
-		end
-	end )
-	self.Achievement:linkToElementModel( self, "score", true, function ( model )
-		local f8_local0 = model:get()
-		if f8_local0 ~= nil then
-			--Achievement.ScoreValue:setText( f8_local0 )
-		end
-	end )
-      self.Achievement:linkToElementModel( self, "is_small", true, function ( model )
-		local f8_local0 = model:get()
-		if f8_local0 ~= nil and f8_local0 == true then
-                  Achievement.AchievementIcon:setScale( 0.87, 0.87 )
-            else
-                  Achievement.AchievementIcon:setScale( 1, 1 )
-		end
-	end )
-	Achievement.id = "Achievement"
-	LUI.OverrideFunction_CallOriginalSecond( self, "close", self.__onClose )
-	
-	if PostLoadFunc then
-		PostLoadFunc( self, f1_arg1, f1_arg0 )
-	end
-	
+	local CommomCenteredPopup = CoD.CommonCenteredPopup.new( self, controller, 0, 1, 0, 0, 0, 1, 0, 0 )
+	CommomCenteredPopup.TitleText:setText( title )
+	CommomCenteredPopup.HeaderBackground:setAlpha( 0 )
+	CommomCenteredPopup.HeaderTopBar:setAlpha( 0 )
+	CommomCenteredPopup.HeaderBottomBar:setAlpha( 0 )
+	Widen( CommomCenteredPopup )
+	self:addElement( CommomCenteredPopup )
+	self.CommomCenteredPopup = CommomCenteredPopup
 	return self
 end
 
-CoD.SpecialWeaponSelectionBoxPatch_Enh.__resetProperties = function ( f9_arg0 )
-	f9_arg0.Achievement:completeAnimation()
-	f9_arg0.Achievement:setAlpha( 1 )
-	f9_arg0.Achievement:setScale( 1, 1 )
-end
-
-CoD.SpecialWeaponSelectionBoxPatch_Enh.__clipsPerState = {
-	DefaultState = {
-		DefaultClip = function ( f10_arg0, f10_arg1 )
-			f10_arg0:__resetProperties()
-			f10_arg0:setupElementClipCounter( 0 )
-		end,
-		ChildFocus = function ( f11_arg0, f11_arg1 )
-			f11_arg0:__resetProperties()
-			f11_arg0:setupElementClipCounter( 1 )
-			f11_arg0.Achievement:completeAnimation()
-			f11_arg0.Achievement:setScale( 1.02, 1.02 )
-			f11_arg0.clipFinished( f11_arg0.Achievement )
-		end,
-		GainChildFocus = function ( f12_arg0, f12_arg1 )
-			f12_arg0:__resetProperties()
-			f12_arg0:setupElementClipCounter( 1 )
-			local f12_local0 = function ( f13_arg0 )
-				f12_arg0.Achievement:beginAnimation( 200 )
-				f12_arg0.Achievement:setScale( 1.02, 1.02 )
-				f12_arg0.Achievement:registerEventHandler( "interrupted_keyframe", f12_arg0.clipInterrupted )
-				f12_arg0.Achievement:registerEventHandler( "transition_complete_keyframe", f12_arg0.clipFinished )
-			end
-			
-			f12_arg0.Achievement:completeAnimation()
-			f12_arg0.Achievement:setScale( 1, 1 )
-			f12_local0( f12_arg0.Achievement )
-		end,
-		LoseChildFocus = function ( f14_arg0, f14_arg1 )
-			f14_arg0:__resetProperties()
-			f14_arg0:setupElementClipCounter( 1 )
-			local f14_local0 = function ( f15_arg0 )
-				f14_arg0.Achievement:beginAnimation( 200 )
-				f14_arg0.Achievement:setScale( 1, 1 )
-				f14_arg0.Achievement:registerEventHandler( "interrupted_keyframe", f14_arg0.clipInterrupted )
-				f14_arg0.Achievement:registerEventHandler( "transition_complete_keyframe", f14_arg0.clipFinished )
-			end
-			
-			f14_arg0.Achievement:completeAnimation()
-			f14_arg0.Achievement:setScale( 1.02, 1.02 )
-			f14_local0( f14_arg0.Achievement )
-		end,
-		Active = function ( f16_arg0, f16_arg1 )
-			f16_arg0:__resetProperties()
-			f16_arg0:setupElementClipCounter( 1 )
-			f16_arg0.Achievement:completeAnimation()
-			f16_arg0.Achievement:setAlpha( 1 )
-			f16_arg0.clipFinished( f16_arg0.Achievement )
-		end,
-		ActiveAndChildFocus = function ( f17_arg0, f17_arg1 )
-			f17_arg0:__resetProperties()
-			f17_arg0:setupElementClipCounter( 1 )
-			f17_arg0.Achievement:completeAnimation()
-			f17_arg0.Achievement:setScale( 1.02, 1.02 )
-			f17_arg0.clipFinished( f17_arg0.Achievement )
-		end,
-		GainActiveAndChildFocus = function ( f18_arg0, f18_arg1 )
-			f18_arg0:__resetProperties()
-			f18_arg0:setupElementClipCounter( 1 )
-			local f18_local0 = function ( f19_arg0 )
-				f18_arg0.Achievement:beginAnimation( 200 )
-				f18_arg0.Achievement:setScale( 1.02, 1.02 )
-				f18_arg0.Achievement:registerEventHandler( "interrupted_keyframe", f18_arg0.clipInterrupted )
-				f18_arg0.Achievement:registerEventHandler( "transition_complete_keyframe", f18_arg0.clipFinished )
-			end
-			
-			f18_arg0.Achievement:completeAnimation()
-			f18_arg0.Achievement:setScale( 1, 1 )
-			f18_local0( f18_arg0.Achievement )
-		end,
-		LoseActiveAndChildFocus = function ( f20_arg0, f20_arg1 )
-			f20_arg0:__resetProperties()
-			f20_arg0:setupElementClipCounter( 1 )
-			local f20_local0 = function ( f21_arg0 )
-				f20_arg0.Achievement:beginAnimation( 200 )
-				f20_arg0.Achievement:setScale( 1, 1 )
-				f20_arg0.Achievement:registerEventHandler( "interrupted_keyframe", f20_arg0.clipInterrupted )
-				f20_arg0.Achievement:registerEventHandler( "transition_complete_keyframe", f20_arg0.clipFinished )
-			end
-			
-			f20_arg0.Achievement:completeAnimation()
-			f20_arg0.Achievement:setScale( 1.02, 1.02 )
-			f20_local0( f20_arg0.Achievement )
-		end,
-		ChildFocusToActiveAndChildFocus = function ( f22_arg0, f22_arg1 )
-			f22_arg0:__resetProperties()
-			f22_arg0:setupElementClipCounter( 1 )
-			f22_arg0.Achievement:completeAnimation()
-			f22_arg0.Achievement:setScale( 1.02, 1.02 )
-			f22_arg0.clipFinished( f22_arg0.Achievement )
-		end
-	}
-}
-
-CoD.SpecialWeaponSelectionBoxPatch_Enh.__onClose = function ( f23_arg0 )
-	f23_arg0.Achievement:close()
-end
-
--- for boss practice's
-CoD.Shield_WeaponsStyleMain = InheritFrom( LUI.UIElement )
-CoD.Shield_WeaponsStyleMain.__defaultWidth = 360
-CoD.Shield_WeaponsStyleMain.__defaultHeight = 126
-CoD.Shield_WeaponsStyleMain.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_arg4, f1_arg5, f1_arg6, f1_arg7, f1_arg8, f1_arg9 )
-	local self = LUI.UIElement.new( f1_arg2, f1_arg3, f1_arg4, f1_arg5, f1_arg6, f1_arg7, f1_arg8, f1_arg9 )
-	self:setClass( CoD.Shield_WeaponsStyleMain )
-	self.id = "Shield_WeaponsStyleMain"
-	self.soundSet = "FrontendMain"
-	self.onlyChildrenFocusable = true
-	self.anyChildUsesUpdateState = true
-	f1_arg0:addElementToPendingUpdateStateList( self )
-	
-	local NoiseTiledBacking = CoD.Shield_WeaponsStyle.new( f1_arg0, f1_arg1, 0.5, 0.5, -180, 180, 0.5, 0.5, -63, 63 )
-	NoiseTiledBacking:mergeStateConditions( {
-		{
-			stateName = "Locked",
-			condition = function ( menu, element, event )
-				return CoD.BaseUtility.IsSelfInState( self, "Locked" )
-			end
-		},
-		{
-			stateName = "Classified",
-			condition = function ( menu, element, event )
-				return CoD.BaseUtility.IsSelfInState( self, "Classified" )
-			end
-		},
-		{
-			stateName = "ClassifiedShowProgress",
-			condition = function ( menu, element, event )
-				return CoD.BaseUtility.IsSelfInState( self, "ClassifiedShowProgress" )
-			end
-		}
-	} )
-	NoiseTiledBacking:linkToElementModel( self, nil, false, function ( model )
-		NoiseTiledBacking:setModel( model, f1_arg1 )
-	end )
-	NoiseTiledBacking:linkToElementModel( self, "title", true, function ( model )
-		local f6_local0 = model:get()
-		if f6_local0 ~= nil then
-			NoiseTiledBacking.Label:setText( f6_local0 )
-		end
-	end )
-
-	-- get the site for click datasource
-	NoiseTiledBacking:linkToElementModel( self, "link", true, function ( model )
-		local f6_local0 = model:get()
-		if f6_local0 ~= nil then
-			self.site = f6_local0
-		end
-	end )
-
-	self:addElement( NoiseTiledBacking )
-	self.NoiseTiledBacking = NoiseTiledBacking
-	
-	self:mergeStateConditions( {
-		{
-			stateName = "Locked",
-			condition = function ( menu, element, event )
-				return CoD.ModelUtility.IsSelfModelValueTrue( element, f1_arg1, "isLocked" )
-			end
-		},
-		{
-			stateName = "Classified",
-			condition = function ( menu, element, event )
-				return AlwaysFalse()
-			end
-		},
-		{
-			stateName = "ClassifiedShowProgress",
-			condition = function ( menu, element, event )
-				return AlwaysFalse()
-			end
-		}
-	} )
-	self:linkToElementModel( self, "isLocked", true, function ( model )
-		f1_arg0:updateElementState( self, {
-			name = "model_validation",
-			menu = f1_arg0,
-			controller = f1_arg1,
-			modelValue = model:get(),
-			modelName = "isLocked"
-		} )
-	end )
-	LUI.OverrideFunction_CallOriginalFirst( self, "setState", function ( element, controller, f11_arg2, f11_arg3, f11_arg4 )
-		UpdateElementState( self, "NoiseTiledBacking", controller )
-	end )
-	NoiseTiledBacking.id = "NoiseTiledBacking"
-	self.__defaultFocus = NoiseTiledBacking
-	LUI.OverrideFunction_CallOriginalSecond( self, "close", self.__onClose )
-	
-	if PostLoadFunc then
-		PostLoadFunc( self, f1_arg1, f1_arg0 )
+-- lb and rb
+UI.TabKeys = function ( self, controller, onStep )
+	local KEYS = { { @"lui_key_lb", -1 }, { @"lui_key_rb", 1 } }
+	for index = 1, #KEYS do
+		local key, step = Enum[@"luibutton"][KEYS[index][1]], KEYS[index][2]
+		self:AddButtonCallbackFunction( self, controller, key, nil, function ( element, menu, controller, model )
+			PlaySoundAlias( "uin_toggle_generic" )
+			onStep( step )
+			return true
+		end, function ( element, menu, controller )
+			CoD.Menu.SetButtonLabel( menu, key, @"hash_0", nil, nil )
+			return false
+		end, false )
 	end
-	
-	return self
 end
 
-CoD.Shield_WeaponsStyleMain.__resetProperties = function ( f12_arg0 )
-	f12_arg0.NoiseTiledBacking:completeAnimation()
-	f12_arg0.NoiseTiledBacking:setScale( 1, 1 )
+UI.FinishMenu = function ( self, controller, focus )
+	self:appendEventHandler( "input_source_changed", function ( element, event )
+		event.menu = event.menu or self
+		self:updateElementState( self, event )
+	end )
+	self:subscribeToModel( Engine[@"getmodelforcontroller"]( controller ).LastInput, function ( model )
+		self:updateElementState( self, {
+			name = "model_validation",
+			menu = self,
+			controller = controller,
+			modelValue = model:get(),
+			modelName = "LastInput"
+		} )
+	end, false )
+	self:AddButtonCallbackFunction( self, controller, Enum[@"luibutton"][@"lui_key_xbb_pscircle"], nil, function ( element, menu, controller, model )
+		GoBack( self, controller )
+		return true
+	end, function ( element, menu, controller )
+		CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xbb_pscircle"], @"menu/back", nil, nil )
+		return true
+	end, false )
+	self.CommomCenteredPopup.buttons:setModel( self.buttonModel, controller )
+	if CoD.isPC then
+		self.CommomCenteredPopup.id = "CommomCenteredPopup"
+	end
+	self.__defaultFocus = focus
+	self:processEvent( {
+		name = "menu_loaded",
+		controller = controller
+	} )
+
+	if CoD.isPC and ( IsKeyboard( controller ) or self.ignoreCursor ) then
+		self:restoreState( controller )
+	end
+	LUI.OverrideFunction_CallOriginalSecond( self, "close", self.__onClose )
+	if PostLoadFunc then
+		PostLoadFunc( self, controller )
+	end
 end
 
-CoD.Shield_WeaponsStyleMain.__clipsPerState = {
-	DefaultState = {
-		DefaultClip = function ( f13_arg0, f13_arg1 )
-			f13_arg0:__resetProperties()
-			f13_arg0:setupElementClipCounter( 0 )
-		end,
-		ChildFocus = function ( f14_arg0, f14_arg1 )
-			f14_arg0:__resetProperties()
-			f14_arg0:setupElementClipCounter( 1 )
-			f14_arg0.NoiseTiledBacking:completeAnimation()
-			f14_arg0.NoiseTiledBacking:setScale( 1.05, 1.05 )
-			f14_arg0.clipFinished( f14_arg0.NoiseTiledBacking )
-		end,
-		GainChildFocus = function ( f15_arg0, f15_arg1 )
-			f15_arg0:__resetProperties()
-			f15_arg0:setupElementClipCounter( 1 )
-			local f15_local0 = function ( f16_arg0 )
-				f15_arg0.NoiseTiledBacking:beginAnimation( 200 )
-				f15_arg0.NoiseTiledBacking:setScale( 1.05, 1.05 )
-				f15_arg0.NoiseTiledBacking:registerEventHandler( "interrupted_keyframe", f15_arg0.clipInterrupted )
-				f15_arg0.NoiseTiledBacking:registerEventHandler( "transition_complete_keyframe", f15_arg0.clipFinished )
-			end
-			
-			f15_arg0.NoiseTiledBacking:completeAnimation()
-			f15_arg0.NoiseTiledBacking:setScale( 1, 1 )
-			f15_local0( f15_arg0.NoiseTiledBacking )
-		end,
-		LoseChildFocus = function ( f17_arg0, f17_arg1 )
-			f17_arg0:__resetProperties()
-			f17_arg0:setupElementClipCounter( 1 )
-			local f17_local0 = function ( f18_arg0 )
-				f17_arg0.NoiseTiledBacking:beginAnimation( 200 )
-				f17_arg0.NoiseTiledBacking:setScale( 1, 1 )
-				f17_arg0.NoiseTiledBacking:registerEventHandler( "interrupted_keyframe", f17_arg0.clipInterrupted )
-				f17_arg0.NoiseTiledBacking:registerEventHandler( "transition_complete_keyframe", f17_arg0.clipFinished )
-			end
-			
-			f17_arg0.NoiseTiledBacking:completeAnimation()
-			f17_arg0.NoiseTiledBacking:setScale( 1.05, 1.05 )
-			f17_local0( f17_arg0.NoiseTiledBacking )
-		end
-	},
-	Locked = {
-		DefaultClip = function ( f19_arg0, f19_arg1 )
-			f19_arg0:__resetProperties()
-			f19_arg0:setupElementClipCounter( 0 )
-		end
-	},
-	Classified = {
-		DefaultClip = function ( f20_arg0, f20_arg1 )
-			f20_arg0:__resetProperties()
-			f20_arg0:setupElementClipCounter( 0 )
-		end
-	},
-	ClassifiedShowProgress = {
-		DefaultClip = function ( f21_arg0, f21_arg1 )
-			f21_arg0:__resetProperties()
-			f21_arg0:setupElementClipCounter( 0 )
-		end
-	}
-}
+UI.CloseMenu = function ( self )
+	self.CommomCenteredPopup:close()
+	for index = 1, #self.EnhButtons do
+		self.EnhButtons[index]:close()
+	end
+	self.Hint:close()
+end
 
-CoD.Shield_WeaponsStyleMain.__onClose = function ( f22_arg0 )
-	f22_arg0.NoiseTiledBacking:close()
+------------------------
+
+-- tabs with weapons, split when too many
+CoD.EnhWeaponPages = function ( controller, size )
+	local tabs = {}
+	local all = CoD.EnhWeaponTabs( controller )
+	for index = 1, #all do
+		local weapons = all[index].weapons
+		for row = 1, #weapons do
+			local page = math.floor( ( row - 1 ) / size ) + 1
+			if ( row - 1 ) % size == 0 then
+				table.insert( tabs, { title = all[index].title .. ( page > 1 and " " .. page or "" ), weapons = {} } )
+			end
+			table.insert( tabs[#tabs].weapons, weapons[row] )
+		end
+	end
+	-- never empty
+	if #tabs == 0 then
+		tabs[1] = { title = "NO WEAPONS", weapons = {} }
+	end
+	return tabs
 end
 
 CoD.Shield_WeaponsStyle = InheritFrom( LUI.UIElement )

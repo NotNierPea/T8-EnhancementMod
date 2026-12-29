@@ -45,6 +45,7 @@
 #include scripts\core_common\struct;
 #include scripts/zm_common/zm_characters.gsc;
 #include scripts\core_common\callbacks_shared;
+#include scripts\core_common\player\player_shared;
 #include scripts\core_common\clientfield_shared;
 #include scripts\core_common\math_shared;
 #include scripts\core_common\system_shared;
@@ -183,6 +184,8 @@ Init()
 
     ShieldLog("^1Enhancement Mod Loaded!");
     
+    RegisterClassicPerks();
+
     thread SaveGames();
     thread PracticeMode();
     thread HardcoreBosses();

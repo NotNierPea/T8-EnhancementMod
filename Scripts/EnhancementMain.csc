@@ -1,5 +1,6 @@
 #include scripts\core_common\system_shared.csc;
 #include scripts\core_common\clientfield_shared.csc;
+#include scripts\core_common\callbacks_shared.csc;
 #include scripts\core_common\util_shared.csc;
 #include scripts\zm_common\zm_perks.csc;
 #include scripts\zm_common\zm_customgame.csc;
@@ -34,6 +35,8 @@ Init()
     thread HardcoreBossesScript();
     thread T8WeaponsDrops();
 
+    callback::on_localclient_connect(&EnhWeaponModels);
+
     // !! - later
 }
 
@@ -41,6 +44,8 @@ PostInit()
 { 
     if (BO4GetMap() == "Blood")
         level thread [[ @zm_weap_homunculus<scripts\zm\weapons\zm_weap_homunculus.csc>::__main__ ]]();
+
+    RegisterClassicPerks();
 
     thread Setup();
 }

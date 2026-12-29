@@ -1212,7 +1212,11 @@ local PERK_ICONS = {
 	{ @"perk_dead_shot", @"enh_bo3_perk_dead" },
 	{ @"perk_additional_primary_weapon", @"enh_bo3_perk_mule" },
 	{ @"perk_widows_wine", @"enh_bo3_perk_widow" },
-	{ @"perk_electric_cherry", @"enh_bo3_perk_cherry" }
+	{ @"perk_electric_cherry", @"enh_bo3_perk_cherry" },
+	{ @"perk_classic_jugg", @"enh_bo3_perk_jugg" },
+	{ @"perk_classic_speed", @"enh_bo3_perk_speed" },
+	{ @"perk_classic_double", @"enh_bo3_perk_double" },
+	{ @"perk_classic_double2", @"enh_bo3_perk_double" }
 }
 
 local function PerkImage( item )
@@ -1321,7 +1325,7 @@ local function NewPerks( root, controller )
 	for index = 0, CoD.ZMPerkUtility.PerkVaporCount - 1 do
 		Add( "perkVapor." .. index )
 	end
-	for index = 0, 13 do
+	for index = 0, 23 do
 		Add( "extraPerkVapor." .. index )
 	end
 	Update()
@@ -1739,20 +1743,6 @@ CoD.ApplyBO3Hud = function ( hud, controller )
 		PlayerWidget.SelfReviveCounter:setTopBottom( 0, 0, y - 22.5, y + 22.5 )
 		PlayerWidget.SelfReviveCounter:setScale( 0.6 * SIZE, 0.6 * SIZE )
 		Pin( PlayerWidget.SelfReviveCounter )
-	end
-
-	-- classic mode's own perks: BO3's icons of them, above the row
-	local ClassicPerks = ScorePC.ClassicPerks
-	if ClassicPerks then
-		if ClassicPerks.JuggImage then
-			ClassicPerks.JuggImage:setImage( RegisterImage( @"enh_bo3_perk_jugg" ) )
-		end
-		if ClassicPerks.SpeedImage then
-			ClassicPerks.SpeedImage:setImage( RegisterImage( @"enh_bo3_perk_speed" ) )
-		end
-		if ClassicPerks.DoubleImage then
-			ClassicPerks.DoubleImage:setImage( RegisterImage( @"enh_bo3_perk_double" ) )
-		end
 	end
 
 	local visible = nil

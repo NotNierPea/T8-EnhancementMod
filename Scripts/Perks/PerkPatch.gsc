@@ -10,7 +10,7 @@ detour zm_bgb_perkaholic<scripts\zm_common\bgbs\zm_bgb_perkaholic.gsc>::activati
     if (!self laststand::player_is_in_laststand() && self.sessionstate != "spectator") {
         self [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_cc24f525 ]]();
         self thread [[ @zm_bgb_perkaholic<scripts\zm_common\bgbs\zm_bgb_perkaholic.gsc>::function_cd55a662 ]]();
-        for (i = 0; i < 13; i++) {
+        for (i = 0; i < 19; i++) {
             var_16c042b8 = self GetPerk();
             if (isdefined(var_16c042b8)) {
                 self.var_1eba264f = 1;
@@ -23,10 +23,36 @@ detour zm_bgb_perkaholic<scripts\zm_common\bgbs\zm_bgb_perkaholic.gsc>::activati
 
 detour zm_perks<scripts\zm_common\zm_perks.gsc>::function_80cb4982()
 {
+	// classic perks don't fill it
 	if (!GetDvarInt("shield_enh_Perka", 0))
-	 return [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_80cb4982 ]]();
-	// -> return self.var_67ba1237.size >= 6;
+	 return self ExtraPerksCount() >= 6;
+
 	return false;
+}
+
+// classic perks don't use the limit
+detour zm_perks<scripts\zm_common\zm_perks.gsc>::function_b2cba45a(var_9bf8fb5c)
+{
+	if (!GetDvarInt(#"shield_enh_ClassicMode", 0))
+	 return [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_b2cba45a ]](var_9bf8fb5c);
+
+	if (self ExtraPerksCount() >= 6)
+	 return undefined;
+
+	return self GetPerk(var_9bf8fb5c);
+}
+
+ExtraPerksCount()
+{
+    count = 0;
+
+    foreach(perk in self.var_67ba1237)
+    {
+        if (!IsClassicPerk(perk))
+            count++;
+    }
+
+    return count;
 }
 
 detour zm_perks<scripts\zm_common\zm_perks.gsc>::perks_register_clientfield()
@@ -90,9 +116,6 @@ detour zm_perks<scripts\zm_common\zm_perks.gsc>::perks_register_clientfield()
 
 detour zm_perks<scripts\zm_common\zm_perks.gsc>::function_ad1814a1(n_index, var_b0ab4cec)
 {
-    if (!GetDvarInt("shield_enh_Perka", 0))
-	 return [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_ad1814a1 ]](n_index, var_b0ab4cec);
-
     if (isdefined(n_index) && n_index >= 0 && n_index < 13) {
         return true;
     }
@@ -102,6 +125,39 @@ detour zm_perks<scripts\zm_common\zm_perks.gsc>::function_ad1814a1(n_index, var_
     //return false;
 }
 
+// only 13 fit in clientfields, send the rest
+SendExtraPerk(index, item, state)
+{
+    if (index >= 24)
+        return;
+
+    self LUINotifyEvent(#"shield_enh_extra_perk", 3, index, item, state);
+}
+
+SetExtraPerkState(alias, state)
+{
+    if (!isDefined(self.enh_perk_states))
+        self.enh_perk_states = [];
+
+    self.enh_perk_states[alias] = state;
+
+    index = self.var_eabca645[alias];
+
+    if (!isDefined(index) || index < 13)
+        return false;
+
+    self SendExtraPerk(index, getitemindexfromref(alias), state);
+    return true;
+}
+
+detour zm_perks<scripts\zm_common\zm_perks.gsc>::function_2ac7579(n_slot, state = 0, alias)
+{
+    if (isDefined(n_slot) && n_slot == -1 && isDefined(alias) && self SetExtraPerkState(alias, state))
+        return;
+
+    self [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_2ac7579 ]](n_slot, state, alias);
+}
+
 GetPerk(var_9bf8fb5c)
 {
     if (self.var_67ba1237.size >= 6) {
@@ -109,7 +165,10 @@ GetPerk(var_9bf8fb5c)
     }
     var_16c042b8 = self [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_5ea0c6cf ]](var_9bf8fb5c);
     if (isdefined(var_16c042b8)) {
-        self [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_a7ae070c ]](var_16c042b8);
+        if (IsClassicPerk(var_16c042b8))
+            self GiveExtraPerkClassic(var_16c042b8);
+        else
+            self [[ @zm_perks<scripts\zm_common\zm_perks.gsc>::function_a7ae070c ]](var_16c042b8);
         return var_16c042b8;
     }
     self playsoundtoplayer(level.zmb_laugh_alias, self);

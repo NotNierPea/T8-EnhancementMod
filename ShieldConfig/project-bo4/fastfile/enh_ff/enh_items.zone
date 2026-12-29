@@ -1,0 +1,20 @@
+// the classic perks as create a class items (config.json "items" adds them to the game's table)
+>game=bo4
+>name=enh_items
+>compression=zlib
+>compression.high=true
+
+image,enh_item_double_classic.png
+image,enh_item_double_classic_one.png
+image,enh_item_elem_classic.png
+image,enh_item_jugg_classic.png
+image,enh_item_speed_classic.png
+image,enh_item_vult_classic.png
+image,enh_item_who_classic.png
+unlockableitem,items/perk_classic_double.json
+unlockableitem,items/perk_classic_double2.json
+unlockableitem,items/perk_classic_elemental.json
+unlockableitem,items/perk_classic_jugg.json
+unlockableitem,items/perk_classic_speed.json
+unlockableitem,items/perk_classic_vulture.json
+unlockableitem,items/perk_classic_whos_who.json

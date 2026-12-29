@@ -774,13 +774,13 @@ IX_Intro()
 
     wait 7;
 
+    // stop queued round music
+    zm_audio::sndmusicsystem_stopandflush();
     ShieldPlay(true, true, 60);
 
     wait 8;
 
     LUINotifyEvent(#"notify_boss_ui", 1, 8);
-
-    music::setmusicstate("none");
 
     wait 3.5;
 
@@ -791,8 +791,6 @@ IX_Intro()
         player bgb::suspend_weapon_cycling();
         player.bgb_disabled = 1;
     }
-
-    music::setmusicstate("none");
 
     LUINotifyEvent(#"notify_boss_ui", 1, 9);
 

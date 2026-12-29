@@ -332,6 +332,15 @@ ClassicPerkMachineAnim(str_anim)
     self animation::play(str_anim, self.origin, self.angles, 1, 0.2, 0, 0, 0, 0, 0);
 }
 
+// same as the altars
+AltarBuySound()
+{
+    playsoundatposition(#"hash_489cdfeed1ac55bd", self.origin);
+
+    if (!BO4ChaosMap())
+        playsoundatposition(#"hash_1e20f59360c2377e", self.origin);
+}
+
 ClassicPerkJingle(perk_type, sting)
 {
     self endon(#"death");
@@ -391,12 +400,26 @@ ClassicPerkType(hash_name)
 {
     switch(hash_name)
     {
-        case #"HasJugg": return "jugg";
-        case #"specialty_fastreload": return "speed";
-        case #"specialty_doubletap2": return "double";
-        case #"specialty_vultureaid": return "vulture";
-        case #"specialty_whoswho": return "whos_who";
-        case #"HasElemental": return "elemental";
+        case #"HasJugg":
+        case #"specialty_armorvest":
+        return "jugg";
+
+        case #"specialty_fastreload":
+        return "speed";
+
+        case #"specialty_doubletap2":
+        case #"specialty_rof":
+        return "double";
+
+        case #"specialty_vultureaid":
+        return "vulture";
+
+        case #"specialty_whoswho":
+        return "whos_who";
+
+        case #"HasElemental":
+        case #"specialty_tombstone":
+        return "elemental";
     }
 
     return undefined;
@@ -526,8 +549,8 @@ RefundLogic(price, perk_str, s_slot = 0)
 
 			player zm_score::add_to_player_score(price);
 
-            if (player_is_classic_perk)
-                player RemoveClassicPerk(perk_str);
+            if (player_is_classic_perk || IsClassicPerk(hash(perk_str)))
+                player RemoveClassicPerk(hash(perk_str));
             else
             {
                 // other logic for main perks..
@@ -697,7 +720,7 @@ CheckStringWonderfizz(e_player)
         }
     }
 
-    if (calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player.var_67ba1237.size == 6) || e_player.var_67ba1237.size >= 12) && e_player.perk_limit_classic_only == 6)
+    if (calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player ExtraPerksCount() >= 6) || e_player ExtraPerksCount() >= 12) && e_player.perk_limit_classic_only == 6)
     {
 		self sethintstringforplayer(e_player, #"shield/perk_limit");
 		return true;
@@ -736,11 +759,13 @@ zm_perk_translate(hash_name) {
 
     case #"specialty_fastreload": return #"shield/fastreload_string";
     case #"specialty_vultureaid": return #"shield/vulture_string";
-    case #"HasElemental": return #"shield/elemental_string";
+    case #"HasElemental":
+    case #"specialty_tombstone": return #"shield/elemental_string";
     case #"specialty_whoswho": return #"shield/whoswho_string";
     case #"specialty_doubletap2": return #"shield/doubletab_string";
     case #"specialty_rof": return #"shield/doubletab_string";
-    case #"HasJugg": return #"shield/jugg_string";
+    case #"HasJugg":
+    case #"specialty_armorvest": return #"shield/jugg_string";
 
     default: return #"hash_16662fc5fb0dce2";
     }
@@ -808,169 +833,31 @@ zm_perk_get_viewmodel(hash_name) {
 
 GiveClassicPerk(name, e_player, no_anim = undefined)
 {
-    // #"HasJugg", #"specialty_doubletap2", #"specialty_whoswho", #"HasElemental", #"specialty_vultureaid", #"specialty_fastreload"
+    // only in classic mode
+    if (!GetDvarInt(#"shield_enh_ClassicMode", 0))
+        return;
 
-    switch(name)
+    if (e_player OwnsPerk(name))
+        return;
+
+    e_player GivePerkClassic(ClassicPerkKey(name));
+
+    // play anim
+    if (!isDefined(no_anim))
     {
-        case #"HasJugg":
-        n_target = 300;
+        e_player PlayClassicPerkAnim(ClassicPerkType(name));
 
-        e_player.var_66cb03ad = n_target;
-		e_player setmaxhealth(e_player.var_66cb03ad);
-		e_player zm_utility::set_max_health();
+        // some sound
+        self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
 
-		e_player.HasJugg = true;
-
-		e_player thread CheckPerkDownJugg();
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("jugg");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
+        if (isDefined(e_player))
             e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player LUINotifyEvent(#"notify_jugg_image", 1, e_player.HasJugg);
-        break;
-
-        case #"specialty_doubletap2":
-        use_double_2_0 = GetDvarInt("shield_enh_ClassicMode_DoubleTab2", 0);
-
-        if (use_double_2_0)
-        {
-            e_player perks::perk_setperk(#"specialty_doubletap2");
-        }
-        else
-        {
-            e_player perks::perk_setperk(#"specialty_rof");
-        }
-
-		e_player thread CheckPerkDownDouble();
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("double");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-            e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player LUINotifyEvent(#"notify_double_image", 1, 1);
-
-        if (use_double_2_0)
-        {
-            e_player LUINotifyEvent(#"notify_double_image", 1, 2);
-        }
-        break;
-
-        case #"specialty_whoswho":
-        e_player perks::perk_setperk(#"specialty_whoswho");
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("whos_who");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-            e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player LUINotifyEvent(#"notify_whos_who_image", 1, 1);
-        break;
-
-        case #"HasElemental":
-        e_player thread CheckPerkDownElemental();
-        e_player.HasElemental = true;
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("elemental");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-            e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player LUINotifyEvent(#"notify_elem_image", 1, 1);
-        break;
-
-        case #"specialty_vultureaid":
-        e_player perks::perk_setperk(#"specialty_vultureaid");
-
-		e_player thread CheckPerkDownVulture();
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("vulture");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-            e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player thread VultureAidLogic();
-
-		e_player LUINotifyEvent(#"notify_vulture_image", 1, 1);
-        break;
-
-        case #"specialty_fastreload":
-        e_player perks::perk_setperk(#"specialty_fastreload");
-
-		e_player thread CheckPerkDownSpeed();
-
-		// play anim
-        if (!isDefined(no_anim))
-        {
-            e_player PlayClassicPerkAnim("speed");
-
-            // some sound
-            self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-            e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-        }
-
-		e_player LUINotifyEvent(#"notify_speed_image", 1, 1);
-        break;
     }
 }
 
 RemoveClassicPerk(name, e_player)
 {
-    switch(name)
-    {
-        case #"HasJugg":
-        self notify(#"remove_jugg");
-        break;
-
-        case #"specialty_doubletap2":
-        case #"specialty_rof":
-        self notify(#"remove_double");
-        break;
-
-        case #"specialty_whoswho":
-        self perks::perk_unsetperk(#"specialty_whoswho");
-	    self LUINotifyEvent(#"notify_whos_who_image", 1, 0);
-        break;
-
-        case #"HasElemental":
-        self notify(#"remove_elemental");
-        break;
-
-        case #"specialty_vultureaid":
-        self notify(#"remove_vulture");
-        break;
-
-        case #"specialty_fastreload":
-        self notify(#"remove_speedcola");
-        break;
-    }
+    self notify(ClassicPerkKey(name) + "_stop", {#var_613b7621:1});
 }
 
 TimeoutWonderfizz()
@@ -984,6 +871,52 @@ TimeoutWonderfizz()
     self notify(#"timeout_wonder");
     wait 0.1;
     self notify(#"timeout_wonder");
+}
+
+OwnsPerk(perk)
+{
+    switch(perk)
+    {
+        case #"specialty_doubletap2":
+        case #"specialty_rof":
+        return self hasperk(#"specialty_doubletap2") || self hasperk(#"specialty_rof");
+
+        case #"specialty_whoswho":
+        return self hasperk(#"specialty_whoswho") || (isDefined(self.InWhosWhoLogic) && self.InWhosWhoLogic);
+    }
+
+    return self hasperk(ClassicPerkKey(perk));
+}
+
+// perks he doesn't own
+GetMissingPerks(perks)
+{
+    missing = [];
+
+    foreach(perk in perks)
+    {
+        if (!self OwnsPerk(perk))
+            missing[missing.size] = perk;
+    }
+
+    return missing;
+}
+
+PickWonderfizzPerk(main_perks, classic_perks)
+{
+    main_perks = self GetMissingPerks(main_perks);
+    classic_perks = self GetMissingPerks(classic_perks);
+
+    if (main_perks.size && classic_perks.size)
+        return array::random(randomIntRange(0, 2) == 1 ? classic_perks : main_perks);
+
+    if (classic_perks.size)
+        return array::random(classic_perks);
+
+    if (main_perks.size)
+        return array::random(main_perks);
+
+    return undefined;
 }
 
 WaitTriggerWonderfizz()
@@ -1017,7 +950,7 @@ WaitTriggerWonderfizz()
             }
         }
 
-        if (calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player.var_67ba1237.size == 6) || e_player.var_67ba1237.size >= 12) && e_player.perk_limit_classic_only == 6)
+        if (calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player ExtraPerksCount() >= 6) || e_player ExtraPerksCount() >= 12) && e_player.perk_limit_classic_only == 6)
         {
             continue;
         }
@@ -1027,7 +960,7 @@ WaitTriggerWonderfizz()
 
         //e_player iPrintLnBold("test: " + calc_perks_player + " - " + e_player.var_67ba1237.size);
 
-        if (!(calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player.var_67ba1237.size == 6) || e_player.var_67ba1237.size >= 12)))
+        if (!(calc_perks_player >= 4 && ((!GetDvarInt("shield_enh_Perka", 0) && e_player ExtraPerksCount() >= 6) || e_player ExtraPerksCount() >= 12)))
         {
             //e_player iPrintLnBold("using main perk");
 
@@ -1104,84 +1037,20 @@ WaitTriggerWonderfizz()
         }
 
         // choose a random perk logic
-        if (use_main_perk && use_classic_perk)
+        main_perks = use_main_perk ? random_perks : array();
+        classic_perks = use_classic_perk ? random_perks_classic : array();
+
+        random_perks_get = e_player PickWonderfizzPerk(main_perks, classic_perks);
+
+        // owns all, refund
+        if (!isDefined(random_perks_get))
         {
-            if (randomIntRange(0, 2) == 1)
-            {
-                random_perks_get = array::random(random_perks_classic);
-                use_main_perk = false;
-            }
-            else
-            {
-                random_perks_get = array::random(random_perks);
-                use_classic_perk = false;
-            }
-        }
-        else if (use_classic_perk)
-        {
-            random_perks_get = array::random(random_perks_classic);
-        }
-        else if (use_main_perk)
-        {
-            random_perks_get = array::random(random_perks);
-        }
-        else
-        {
-            //e_player iPrintLnBold("what the fuck?");
-            
-            e_player_get.wonder_hint_string = undefined;
-            e_player_get.wonder_hint_string_param = undefined;
-            
+            e_player zm_score::add_to_player_score(GetDvarInt("shield_enh_Perka", 0) ? 3500 : 1500);
+
             level.Wonderfizz_IsBeingUsed = undefined;
-            
+
             mdl_reward delete();
             continue;
-        }
-        
-        // re-roll if used
-        while(true)
-        {
-            if (use_main_perk && use_classic_perk)
-            {
-                if (randomIntRange(0, 2) == 1)
-                {
-                    array_to_use = random_perks_classic;
-                }
-                else
-                {
-                    array_to_use = random_perks;
-                }
-            }
-            else if (use_main_perk)
-            {
-                array_to_use = random_perks;
-            }
-            else if (use_classic_perk)
-            {
-                array_to_use = random_perks_classic;
-            }
-            else
-                break; // wtf?
-
-            if (random_perks_get != #"HasJugg" && random_perks_get != #"HasElemental" && e_player hasPerk(random_perks_get))
-            {
-                random_perks_get = array::random(array_to_use);
-                continue;
-            }
-            else if (random_perks_get === #"HasJugg" && isDefined(e_player.HasJugg) && e_player.HasJugg)
-            {
-                random_perks_get = array::random(array_to_use);
-                continue;
-            }
-            else if (random_perks_get === #"HasElemental" && isDefined(e_player.HasElemental) && e_player.HasElemental)
-            {
-                random_perks_get = array::random(array_to_use);
-                continue;
-            }
-
-            wait 0.1;
-
-            break;
         }
 
         e_player.wonder_hint_string = #"shield/wonderfizz_get";
@@ -1221,7 +1090,25 @@ WaitTriggerWonderfizz()
 
         self notify(#"stop_timeout_wonder");
 
-        if (use_main_perk)
+        // bought it while waiting
+        if (e_player OwnsPerk(random_perks_get))
+        {
+            random_perks_get = e_player PickWonderfizzPerk(main_perks, classic_perks);
+
+            if (!isDefined(random_perks_get))
+            {
+                e_player zm_score::add_to_player_score(GetDvarInt("shield_enh_Perka", 0) ? 3500 : 1500);
+                e_player.wonder_hint_string = undefined;
+                e_player.wonder_hint_string_param = undefined;
+
+                level.Wonderfizz_IsBeingUsed = undefined;
+
+                mdl_reward delete();
+                continue;
+            }
+        }
+
+        if (!isinarray(random_perks_classic, random_perks_get))
         {
             is_slot_perk = false;
 
@@ -1246,7 +1133,7 @@ WaitTriggerWonderfizz()
                 e_player thread zm_perks::function_a7ae070c(random_perks_get);
             }
         }
-        else if (use_classic_perk)
+        else
         {
             mdl_reward delete();
             e_player GiveClassicPerk(random_perks_get, e_player);
@@ -1323,23 +1210,15 @@ WaitTriggerElemental()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("elemental", 1);
         self thread ClassicPerkBo7Purchase("elemental");
 
 		e_player zm_score::minus_to_player_score(2500);
 		e_player zm_utility::play_sound_on_ent("purchase");
-        e_player thread CheckPerkDownElemental();
-        e_player.HasElemental = true;
 
-		// play anim
-		e_player PlayClassicPerkAnim("elemental");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player LUINotifyEvent(#"notify_elem_image", 1, 1);
+        self GiveClassicPerk(#"HasElemental", e_player);
     }
 }
 
@@ -1405,33 +1284,15 @@ WaitTriggerWhosWho()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("whos_who", 1);
 
 		e_player zm_score::minus_to_player_score(2000);
 		e_player zm_utility::play_sound_on_ent("purchase");
-        e_player perks::perk_setperk(#"specialty_whoswho");
 
-		// play anim
-		e_player PlayClassicPerkAnim("whos_who");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player LUINotifyEvent(#"notify_whos_who_image", 1, 1);
+        self GiveClassicPerk(#"specialty_whoswho", e_player);
     }
-}
-
-CheckPerkDownElemental()
-{
-	self endon(#"death", #"disconnect");
-
-	self waittill(#"player_downed", #"remove_elemental");
-
-	self.HasElemental = false;
-
-	self LUINotifyEvent(#"notify_elem_image", 1, 0);
 }
 
 GetWhosWhoSpawnLocation()
@@ -1479,7 +1340,47 @@ GetWhosWhoSpawnLocation()
         break;
     }
 
+	// custom maps, stay here
+	if (!isDefined(Cords))
+		Cords = self.origin;
+
 	return Cords;
+}
+
+InBossFight()
+{
+    // no teleporting right now
+    if (isDefined(level.var_40f4bfe0) && level.var_40f4bfe0)
+        return true;
+
+    if (level flag::exists(#"boss_fight_started") && level flag::get(#"boss_fight_started") 
+    && !(level flag::exists(#"boss_fight_complete") && level flag::get(#"boss_fight_complete")))
+        return true;
+
+    switch(BO4GetMap())
+    {
+        case "IX":
+        return level flag::exists(#"hash_4f293396150d2c00") && level flag::get(#"hash_4f293396150d2c00");
+
+        case "Tag":
+        return level flag::exists(#"hell_on_earth") && level flag::get(#"hell_on_earth");
+
+        case "AE":
+        return isDefined(level.s_boss_battle) && isDefined(level.s_boss_battle.n_stage) && level.s_boss_battle.n_stage > 0 
+        && !(level flag::exists(#"boss_battle_complete") && level flag::get(#"boss_battle_complete"));
+    }
+
+    return false;
+}
+
+WhosWhoBossWatcher()
+{
+    self endon(#"death");
+
+    while(!InBossFight())
+        wait 0.25;
+
+    self notify(#"boss_started");
 }
 
 WhosWhoDownLogic()
@@ -1489,8 +1390,7 @@ WhosWhoDownLogic()
     // avoid dying in it
     self.health = self.maxhealth;
 	
-	self perks::perk_unsetperk(#"specialty_whoswho");
-	self LUINotifyEvent(#"notify_whos_who_image", 1, 0);
+	self RemoveClassicPerk(#"specialty_whoswho");
 
 	self.InWhosWhoLogic = true;
 
@@ -1595,7 +1495,9 @@ WhosWhoDownLogic()
     self val::reset(#"initial_black", "ignoreme");
     self val::reset(#"initial_black", "takedamage");
 
-	s_result = m_player_fake waittilltimeout(35, #"clone_revived", #"player_downed");
+	m_player_fake thread WhosWhoBossWatcher();
+
+	s_result = m_player_fake waittilltimeout(35, #"clone_revived", #"player_downed", #"boss_started");
 
     self val::set(#"initial_black", "ignoreme");
     self val::set(#"initial_black", "takedamage", 0);
@@ -1793,50 +1695,15 @@ WaitTriggerDoubleTab()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("double", 1);
 
 		e_player zm_score::minus_to_player_score(2000);
 		e_player zm_utility::play_sound_on_ent("purchase");
 
-        use_double_2_0 = GetDvarInt("shield_enh_ClassicMode_DoubleTab2", 0);
-        
-        if (use_double_2_0)
-            e_player perks::perk_setperk(#"specialty_doubletap2");
-        else
-            e_player perks::perk_setperk(#"specialty_rof");
-
-		e_player thread CheckPerkDownDouble();
-
-		// play anim
-		e_player PlayClassicPerkAnim("double");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player LUINotifyEvent(#"notify_double_image", 1, 1);
-
-        if (use_double_2_0)
-        {
-            // set to 2.0
-            e_player LUINotifyEvent(#"notify_double_image", 1, 2);
-        }
+        self GiveClassicPerk(#"specialty_doubletap2", e_player);
     }
-}
-
-CheckPerkDownDouble()
-{
-	self endon(#"death", #"disconnect");
-
-	self waittill(#"player_downed", #"remove_double");
-
-    if (GetDvarInt("shield_enh_ClassicMode_DoubleTab2", 0))
-	    self perks::perk_unsetperk(#"specialty_doubletap2");
-    else
-        self perks::perk_unsetperk(#"specialty_rof");
-
-	self LUINotifyEvent(#"notify_double_image", 1, 0);
 }
 
 CheckStringVulture(e_player) 
@@ -1901,48 +1768,16 @@ WaitTriggerVulture()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("vulture", 1);
         self thread ClassicPerkBo7Purchase("vulture");
 
 		e_player zm_score::minus_to_player_score(3000);
 		e_player zm_utility::play_sound_on_ent("purchase");
-        e_player perks::perk_setperk(#"specialty_vultureaid");
 
-		e_player thread CheckPerkDownVulture();
-
-		// play anim
-		e_player PlayClassicPerkAnim("vulture");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player thread VultureAidLogic();
-
-		e_player LUINotifyEvent(#"notify_vulture_image", 1, 1);
+        self GiveClassicPerk(#"specialty_vultureaid", e_player);
     }
-}
-
-CheckPerkDownVulture()
-{
-	self endon(#"death", #"disconnect");
-
-	self waittill(#"player_downed", #"remove_vulture");
-
-	// wait for other func
-	wait 0.1;
-
-	self perks::perk_unsetperk(#"specialty_vultureaid");
-    self notify(#"stop_updating_vulture");
-
-	// remove objectives..
-	foreach(obj in level.VultureObjects)
-	{
-		self LUINotifyEvent(#"enhancement_vulture_visibility", 2, 3, obj.n_obj_id);
-	}
-
-	self LUINotifyEvent(#"notify_vulture_image", 1, 0);
 }
 
 CheckStringSpeedCola(e_player) 
@@ -2007,35 +1842,15 @@ WaitTriggerSpeedCola()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("speed", 1);
 
 		e_player zm_score::minus_to_player_score(3000);
 		e_player zm_utility::play_sound_on_ent("purchase");
-        e_player perks::perk_setperk(#"specialty_fastreload");
 
-		e_player thread CheckPerkDownSpeed();
-
-		// play anim
-		e_player PlayClassicPerkAnim("speed");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player LUINotifyEvent(#"notify_speed_image", 1, 1);
+        self GiveClassicPerk(#"specialty_fastreload", e_player);
     }
-}
-
-CheckPerkDownSpeed()
-{
-	self endon(#"death", #"disconnect");
-
-	self waittill(#"player_downed", #"remove_speedcola");
-
-	self perks::perk_unsetperk(#"specialty_fastreload");
-
-	self LUINotifyEvent(#"notify_speed_image", 1, 0);
 }
 
 CheckStringJugg(e_player) 
@@ -2099,52 +1914,15 @@ WaitTriggerJugg()
 
         sound = "evt_bottle_dispense";
         playsoundatposition(sound, self.origin);
+        self AltarBuySound();
 
         self thread ClassicPerkJingle("jugg", 1);
 
-		//e_player iPrintLnBold("before jug : " + e_player.maxhealth);
-
-		n_target = 300;
-
 		e_player zm_score::minus_to_player_score(2500);
 		e_player zm_utility::play_sound_on_ent("purchase");
-		e_player.var_66cb03ad = n_target;
-		e_player setmaxhealth(e_player.var_66cb03ad);
-		e_player zm_utility::set_max_health();
 
-		e_player.HasJugg = true;
-
-		e_player thread CheckPerkDownJugg();
-
-		// play anim
-		e_player PlayClassicPerkAnim("jugg");
-
-		// some sound
-		self waittilltimeout(2.5, #"burp", #"player_downed", #"disconnect", #"end_game", #"perk_abort_drinking");
-		e_player zm_audio::create_and_play_dialog(#"perk", #"generic");
-
-		e_player LUINotifyEvent(#"notify_jugg_image", 1, e_player.HasJugg);
-		//e_player iPrintLnBold("after jug : " + e_player.maxhealth + " : " + e_player.var_66cb03ad);
+        self GiveClassicPerk(#"HasJugg", e_player);
     }
-}
-
-CheckPerkDownJugg()
-{
-	self endon(#"death", #"disconnect");
-
-	self waittill(#"player_downed", #"remove_jugg");
-
-	n_target = 150;
-
-	self.var_66cb03ad = n_target;
-	self setmaxhealth(self.var_66cb03ad);
-	self zm_utility::set_max_health();
-
-	self.HasJugg = false;
-
-	self LUINotifyEvent(#"notify_jugg_image", 1, self.HasJugg);
-
-	//self iPrintLnBold("remove jug : " + self.maxhealth + " : " + self.var_66cb03ad);
 }
 
 CheckMoneyShit()
@@ -2206,26 +1984,8 @@ WatcherPerk()
                 }
             }
 
-            // extra ones
+            // extra ones, classic too
             calc_perks_player += (self.var_67ba1237.size);
-
-            if (self hasperk(#"specialty_fastreload"))
-                calc_perks_player += 1;
-
-            if (self hasperk(#"specialty_vultureaid"))
-                calc_perks_player += 1;
-
-            if (self.HasElemental)
-                calc_perks_player += 1;
-
-            if (self hasperk(#"specialty_whoswho"))
-                calc_perks_player += 1;
-
-            if (self hasperk(#"specialty_doubletap2") || self hasperk(#"specialty_rof"))
-                calc_perks_player += 1;
-
-            if (self.HasJugg)
-                calc_perks_player += 1;
 
             self.perk_limit_classic = calc_perks_player;
 
@@ -2233,24 +1993,13 @@ WatcherPerk()
         }
 
         calc_perks_player_only = 0;
+        perks_classic = array(#"HasJugg", #"specialty_doubletap2", #"specialty_whoswho", #"HasElemental", #"specialty_vultureaid", #"specialty_fastreload");
 
-        if (self hasperk(#"specialty_fastreload"))
-            calc_perks_player_only += 1;
-
-        if (self hasperk(#"specialty_vultureaid"))
-            calc_perks_player_only += 1;
-
-        if (self.HasElemental)
-            calc_perks_player_only += 1;
-
-        if (self hasperk(#"specialty_whoswho"))
-            calc_perks_player_only += 1;
-
-        if (self hasperk(#"specialty_doubletap2") || self hasperk(#"specialty_rof"))
-            calc_perks_player_only += 1;
-
-        if (self.HasJugg)
-            calc_perks_player_only += 1;
+        foreach(perk in perks_classic)
+        {
+            if (self OwnsPerk(perk))
+                calc_perks_player_only += 1;
+        }
 
         self.perk_limit_classic_only = calc_perks_player_only;
 

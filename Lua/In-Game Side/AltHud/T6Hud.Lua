@@ -852,7 +852,11 @@ local PERK_ICONS = {
 	{ @"perk_dead_shot", @"enh_t6_perk_dead" },
 	{ @"perk_additional_primary_weapon", @"enh_t6_perk_mule" },
 	{ @"perk_widows_wine", @"enh_t6_perk_widow" },
-	{ @"perk_electric_cherry", @"enh_t6_perk_cherry" }
+	{ @"perk_electric_cherry", @"enh_t6_perk_cherry" },
+	{ @"perk_classic_jugg", @"enh_t6_perk_jugg" },
+	{ @"perk_classic_speed", @"enh_t6_perk_speed" },
+	{ @"perk_classic_double", @"enh_t6_perk_double" },
+	{ @"perk_classic_double2", @"enh_t6_perk_double" }
 }
 
 local function PerkImage( item )
@@ -926,7 +930,7 @@ local function NewPerks( root, controller )
 	for index = 0, CoD.ZMPerkUtility.PerkVaporCount - 1 do
 		Add( "perkVapor." .. index )
 	end
-	for index = 0, 13 do
+	for index = 0, 23 do
 		Add( "extraPerkVapor." .. index )
 	end
 	Update()
@@ -1019,17 +1023,6 @@ CoD.ApplyT6Hud = function ( hud, controller )
 
 	-- the self revives: on the dpad's right (AddDpad), BO4's badge hidden
 	Hide( PlayerWidget.SelfReviveCounter )
-
-	-- classic mode's own perks: BO2's icons of them
-	local ClassicPerks = ScorePC.ClassicPerks
-	if ClassicPerks then
-		local CLASSIC = { JuggImage = @"enh_t6_perk_jugg", SpeedImage = @"enh_t6_perk_speed", DoubleImage = @"enh_t6_perk_double" }
-		for key, image in pairs( CLASSIC ) do
-			if ClassicPerks[key] then
-				ClassicPerks[key]:setImage( RegisterImage( image ) )
-			end
-		end
-	end
 
 	-- shown with the HUD (the port's 300 ms fade)
 	local PARTS = { root.Ammo, root.Perks, root.Rounds, root.Scores }

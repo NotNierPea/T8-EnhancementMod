@@ -593,24 +593,29 @@ TryBoxPatchResponse(params) {
 
     response = params.response;
     intpayload = params.intpayload;
-	weapon = getweapon(GetWeaponFromID(intpayload));
 
-	level notify(#"stop_forcing_boxes");
-	
+	// 0 clears it
+	name = EnhWeaponName(intpayload);
+	if (!isdefined(name))
+		intpayload = 0;
+
 	if (response == #"boxpatch_1_enh")
 	{
-		level.first_box_to_patch = weapon.name;
+		level.first_box_to_patch = name;
+		level.first_box_id = intpayload;
 	}
 
 	if (response == #"boxpatch_2_enh")
 	{
-		level.second_box_to_patch = weapon.name;
+		level.second_box_to_patch = name;
+		level.second_box_id = intpayload;
 	}
 
 	if (response == #"boxpatch_3_enh")
 	{
-		level.third_box_to_patch = weapon.name;
+		level.third_box_to_patch = name;
+		level.third_box_id = intpayload;
 	}
 
-	level thread ForceBoxes();
+	SendBoxSlots();
 }

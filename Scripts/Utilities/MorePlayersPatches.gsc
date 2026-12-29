@@ -36,6 +36,20 @@ detour flag<scripts\core_common\flag_shared.gsc>::set(str_flag)
 }
 #/
 
+// never waits with no players
+detour zm_powerups<scripts\zm_common\zm_powerups.gsc>::powerup_hud_monitor()
+{
+    callback::on_disconnect(&StopPowerupHud);
+    level endon(#"enh_no_players");
+    [[ @zm_powerups<scripts\zm_common\zm_powerups.gsc>::powerup_hud_monitor ]]();
+}
+
+StopPowerupHud()
+{
+    if (level.players.size < 1)
+        level notify(#"enh_no_players");
+}
+
 /#
 detour zm_vo<scripts\zm_common\zm_vo.gsc>::function_fb728280()
 {
@@ -43,11 +57,6 @@ detour zm_vo<scripts\zm_common\zm_vo.gsc>::function_fb728280()
 }
 
 detour zm_round_logic<scripts\zm_common\zm_round_logic.gsc>::function_d20309f1()
-{
-    return;
-}
-
-detour zm_powerups<scripts\zm_common\zm_powerups.gsc>::powerup_hud_monitor()
 {
     return;
 }

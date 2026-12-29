@@ -46,13 +46,6 @@ init_player_zombie_vars()
     self.perk_limit_classic_only = 0;
 	//self.HasSpeedCola = false;
 
-	self LUINotifyEvent(#"notify_speed_image", 1, 0);
-	self LUINotifyEvent(#"notify_jugg_image", 1, 0);
-    self LUINotifyEvent(#"notify_vulture_image", 1, 0);
-	self LUINotifyEvent(#"notify_elem_image", 1, 0);
-    self LUINotifyEvent(#"notify_whos_who_image", 1, 0);
-	self LUINotifyEvent(#"notify_double_image", 1, 0);
-
     self LUINotifyEvent(#"enhancement_weapon_name_color", 1, 0);
 }
 

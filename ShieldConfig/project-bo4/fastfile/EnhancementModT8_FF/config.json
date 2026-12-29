@@ -1,6 +1,19 @@
 {
     "modid": "enh_ff_main",
     "fastfiles": {
+        "enh_items": {
+            "hook": "core_common",
+            "type": "common",
+            "items": [
+                "perk_classic_double",
+                "perk_classic_double2",
+                "perk_classic_elemental",
+                "perk_classic_jugg",
+                "perk_classic_speed",
+                "perk_classic_vulture",
+                "perk_classic_whos_who"
+            ]
+        },
         "enh": {
             "hook": "core_common",
             "type": "common"

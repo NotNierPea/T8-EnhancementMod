@@ -847,21 +847,21 @@ TryGiveOptionLoadout(params) {
 
     request_id = intpayload;
 
-    // 10-100 weapon ids ig
-    // 0, unpack weapon, 1, pack weapon
-    // 2-5, how many packs
-    // 6-9, perk stuff?
-    // 10+ are just weapons i guess
+    // 0-117 are options
+    // 200+ are weapons
 
     ShieldLog("^2Proccessing request from lui -> " + request_id);
 
     // weapons
-    if (request_id >= 10 && request_id <= 99)
+    if (request_id > 200)
     {
-        weapon = getweapon(GetWeaponFromID(request_id));
+        name = EnhWeaponName(request_id - 200);
+
+        if (!isdefined(name))
+            return;
 
         // custom logics
-        if (GetWeaponFromID(request_id) == "stake_knife")
+        if (name == #"stake_knife")
         {
             stakefunction = @mansion_a_skeet_fink<scripts\zm\zm_mansion_a_skeet_fink.gsc>::function_db526700;
             self [[ stakefunction ]]();
@@ -869,11 +869,10 @@ TryGiveOptionLoadout(params) {
             return;
         }
 
-        if (isDefined(weapon))
-            self zm_weapons::weapon_give(weapon);
+        self zm_weapons::weapon_give(getweapon(name));
 
         // upgrade logic
-        if (GetWeaponFromID(request_id) == "zhield_frost_dw")
+        if (name == #"zhield_frost_dw")
         {
             self aat::acquire(getweapon(#"zhield_frost_dw"), "zm_aat_frostbite");
             self zm_pap_util::repack_weapon(getweapon(#"zhield_frost_dw"), 4);
@@ -972,35 +971,11 @@ TryGiveOptionLoadout(params) {
             }
         }
 
-        foreach (n_slot, perk in self.var_67ba1237) {
-            perk_str = perk + "_stop";
+        // extra ones
+        extra_perks = arraycopy(self.var_67ba1237);
 
-            self perks::perk_unsetperk(perk);
-            if (isdefined(level._custom_perks[perk].var_658e2856)) {
-                if (isarray(level._custom_perks[perk].var_658e2856)) {
-                    foreach (specialty in level._custom_perks[perk].var_658e2856) {
-                        perks::perk_unsetperk(specialty);
-                    }
-                } else {
-                    perks::perk_unsetperk(level._custom_perks[perk].var_658e2856);
-                }
-            }
-            self.num_perks--;
-            if (isdefined(level._custom_perks[perk]) && isdefined(level._custom_perks[perk].player_thread_take)) {
-                self thread [[ level._custom_perks[perk].player_thread_take ]](0, perk_str, "player_downed", -1);
-            }
-            self zm_perks::set_perk_clientfield(perk, 0);
-            self.perk_purchased = undefined;
-            if (isdefined(level.var_a903ab55)) {
-                self [[ level.var_a903ab55 ]](perk);
-            }
-            self zm_perks::function_2ac7579(-1, 0, level._custom_perks[hash(perk)].alias);
-            if (isinarray(self.var_67ba1237, perk)) {
-                arrayremovevalue(self.var_67ba1237, perk, 1);
-                arrayremoveindex(self.var_eabca645, level._custom_perks[hash(perk)].alias, 1);
-                self.var_ab375b18--;
-            }
-            self notify(#"hash_648c7603829277a1");
+        foreach (perk in extra_perks) {
+            self notify(perk + "_stop");
         }
         break;
 
@@ -1120,6 +1095,7 @@ TryGiveOptionLoadout(params) {
 
         case 116:
         GiveClassicPerk(#"specialty_fastreload", self, true);
+        break;
 
         case 117:
         perks_classic = array(#"HasJugg", #"specialty_doubletap2", #"specialty_whoswho", #"HasElemental", #"specialty_vultureaid", #"specialty_fastreload");

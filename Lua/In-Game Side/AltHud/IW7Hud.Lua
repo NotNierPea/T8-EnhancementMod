@@ -843,7 +843,11 @@ local PERK_ICONS = {
 	{ @"perk_additional_primary_weapon", @"enh_iw_perk_more" },
 	{ @"perk_widows_wine", @"enh_iw_perk_widow" },
 	{ @"perk_electric_cherry", @"enh_iw_perk_zap" },
-	{ @"perk_slider", @"enh_iw_perk_boom" }
+	{ @"perk_slider", @"enh_iw_perk_boom" },
+	{ @"perk_classic_jugg", @"enh_iw_perk_tough" },
+	{ @"perk_classic_speed", @"enh_iw_perk_flash" },
+	{ @"perk_classic_double", @"enh_iw_perk_ratatat" },
+	{ @"perk_classic_double2", @"enh_iw_perk_ratatat" }
 }
 
 -- (and whether it's IW's: those are slanted and overlap their neighbours)
@@ -958,7 +962,7 @@ local function NewPerks( root, controller )
 	for index = 0, CoD.ZMPerkUtility.PerkVaporCount - 1 do
 		Add( "perkVapor." .. index )
 	end
-	for index = 0, 13 do
+	for index = 0, 23 do
 		Add( "extraPerkVapor." .. index )
 	end
 	Update()
@@ -1164,17 +1168,6 @@ CoD.ApplyIW7Hud = function ( hud, controller )
 		PlayerWidget.SelfReviveCounter:setTopBottom( 0, 0, y - 22.5, y + 22.5 )
 		PlayerWidget.SelfReviveCounter:setScale( 0.6 * SIZE, 0.6 * SIZE )
 		Pin( PlayerWidget.SelfReviveCounter )
-	end
-
-	-- classic mode's own perks: IW's icons of them
-	local ClassicPerks = ScorePC.ClassicPerks
-	if ClassicPerks then
-		local CLASSIC = { JuggImage = @"enh_iw_perk_tough", SpeedImage = @"enh_iw_perk_flash", DoubleImage = @"enh_iw_perk_ratatat" }
-		for key, image in pairs( CLASSIC ) do
-			if ClassicPerks[key] then
-				ClassicPerks[key]:setImage( RegisterImage( image ) )
-			end
-		end
 	end
 
 	-- shown with the HUD (the port's 300 ms fade)

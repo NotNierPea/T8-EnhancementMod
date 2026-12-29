@@ -201,6 +201,8 @@ RegisterDebugCmds()
 
 LoopDvars()
 {
+	speed_old = 1;
+
 	while(true)
 	{
 		godmode_all = undefined;
@@ -285,7 +287,13 @@ LoopDvars()
 			}
 
 			speed_game = getDvarInt(#"enh_timescale_speed", 1);
-			setslowmotion(1, speed_game, 0);
+
+			// only when it changes
+			if (speed_game != speed_old)
+			{
+				speed_old = speed_game;
+				setslowmotion(1, speed_game, 0);
+			}
 
 			skip_round = getDvarInt(#"enh_skip_round", 0);
 

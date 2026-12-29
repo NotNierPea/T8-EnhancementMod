@@ -624,8 +624,12 @@ detour zm_player<scripts\zm_common\zm_player.gsc>::player_damage_override(einfli
         }
     }
 
+    // not in bosses
+    if (self hasperk(#"specialty_whoswho") && InBossFight()) {
+        self RemoveClassicPerk(#"specialty_whoswho");
+    }
 	// remove extra check for coop...
-    if (self hasperk(#"specialty_whoswho")) {
+    else if (self hasperk(#"specialty_whoswho")) {
         self zm_laststand::function_409dc98e();
         self zm_laststand::function_3a00302e(-1);
         if (isdefined(level.whoswho_laststand_func)) {
@@ -679,7 +683,7 @@ detour zm_laststand<scripts\zm_common\zm_laststand.gsc>::function_409dc98e(n_cou
 		return [[ @zm_laststand<scripts\zm_common\zm_laststand.gsc>::function_409dc98e ]](n_count, b_revived);
 
 	// whos who?
-	if (self hasperk(#"specialty_whoswho")) {
+	if (self hasperk(#"specialty_whoswho") && !InBossFight()) {
 		return;
 	}
 
