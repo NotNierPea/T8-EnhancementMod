@@ -104,6 +104,7 @@
 #include scripts/zm_common/zm_game_module.gsc; // !!
 #include scripts\zm_common\zm_utility;
 #include scripts\zm_common\zm_weapons;
+#include scripts\zm_common\zm_camos;
 #include scripts\zm_common\zm_loadout;
 #include scripts\zm_common\zm;
 #include script_3f9e0dc8454d98e1;

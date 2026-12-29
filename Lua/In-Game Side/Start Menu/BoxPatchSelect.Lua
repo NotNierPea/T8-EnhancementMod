@@ -31,10 +31,7 @@ end
 CoD.SetupSubModelForSave_BoxPatch = function(hud, controller)
 	CoD.EnhBoxSlots = { 0, 0, 0 }
 	hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
-		if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_saved_weapons" ) then
-			local scriptData = CoD.GetScriptNotifyData(model)
-			Engine[@"setdvar"]("shield_enh_saved_weapon" .. scriptData[1], scriptData[2])
-		elseif CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_box_slots" ) then
+		if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_box_slots" ) then
 			local scriptData = CoD.GetScriptNotifyData(model)
 			CoD.EnhBoxSlots = { scriptData[1] or 0, scriptData[2] or 0, scriptData[3] or 0 }
 			if CoD.EnhBoxMenuRefresh then

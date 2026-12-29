@@ -12,10 +12,16 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
-local function SaveGameCommand()
+-- /save 1 to 5
+local function SaveGameCommand(f34_arg0, slot)
       PlaySoundAlias( "uin_paint_image_flip_toggle" )
       CoD.EnhModPrintInfo("Save Save!")
       
+      slot = tonumber(slot or "")
+      if slot ~= nil and slot >= 1 and slot <= 5 then
+            Engine[@"exec"](Engine[@"getprimarycontroller"](), 'set shield_enh_SaveSlot ' .. math.floor(slot))
+      end
+
       -- save
       Engine[@"exec"](Engine[@"getprimarycontroller"](), 'set shield_enh_SaveGame 1')
 

@@ -1881,6 +1881,7 @@ DOTNDirectedMode()
     level thread DOTN_FrameWatcher();
 
     wait 1;
+    Directed_WaitForSave();
 
     level thread Directed_SetRoundCap(4);
     DOTN_StagePower();

@@ -34,159 +34,8 @@ MenuResponseSystem()
 				player LUINotifyEvent(#"shield_enh_saved_character", 1, player.pers[#"characterindex"]);
 			util::wait_network_frame(1);
 
-			player thread MonitorWeaponsSaving();
+			player thread CamoMenuPlayer();
 		}
-	}
-}
-
-MonitorWeaponsSaving()
-{
-	self endon(#"death", #"disconnect");
-
-	for (weapon_index = 0; weapon_index < 3; weapon_index++)
-	{
-		self LUINotifyEvent(#"shield_enh_saved_weapons", 2, weapon_index, 0);
-		self LUINotifyEvent(#"shield_enh_saved_weapons_camos", 2, weapon_index, 0);
-	}
-
-	while(true)
-	{
-		for (weapon_index = 0; weapon_index < 3; weapon_index++)
-		{
-			weapon_get = self getweaponslistprimaries()[weapon_index];
-			if (!isdefined(weapon_get))
-				continue;
-			
-			weapon = weapons::getbaseweapon(weapon_get);
-			weapon_id = getbaseweaponitemindex(weapons::getbaseweapon(weapon_get));
-			camo_id = getcamoindex(self getweaponoptions(weapon_get));
-
-			// specials (500+), they do not have id set to them!!
-			if (weapon_id == 0 || weapon.name == #"ray_gun")
-			{
-				// unpgraded..
-				weapon_name_to_use = zm_weapons::get_base_weapon(weapon_get).name;
-				switch(weapon_name_to_use)
-				{
-					case #"ww_crossbow_t8":
-					weapon_id = 500;
-					break;
-					case #"ww_crossbow_charged_t8":
-					weapon_id = 501;
-					break;
-
-					case #"ww_tricannon_t8":
-					weapon_id = 502;
-					break;
-					case #"ww_tricannon_fire_t8":
-					weapon_id = 503;
-					break;
-					case #"ww_tricannon_earth_t8":
-					weapon_id = 504;
-					break;
-					case #"ww_tricannon_water_t8":
-					weapon_id = 505;
-					break;
-					case #"ww_tricannon_air_t8":
-					weapon_id = 506;
-					break;
-
-					case #"ww_blundergat_t8":
-					weapon_id = 507;
-					break;
-					case #"ww_blundergat_acid_t8":
-					weapon_id = 508;
-					break;
-					case #"ww_blundergat_fire_t8":
-					weapon_id = 509;
-					break;
-
-					case #"ww_random_ray_gun1":
-					weapon_id = 510;
-					break;
-					case #"ww_random_ray_gun2":
-					weapon_id = 511;
-					break;
-					case #"ww_random_ray_gun3":
-					weapon_id = 512;
-					break;
-
-					case #"ww_hand_c":
-					weapon_id = 513;
-					break;
-					case #"ww_hand_g":
-					weapon_id = 514;
-					break;
-					case #"ww_hand_h":
-					weapon_id = 515;
-					break;
-					case #"ww_hand_o":
-					weapon_id = 516;
-					break;
-					case #"ww_hand_c_uncharged":
-					weapon_id = 517;
-					break;
-					case #"ww_hand_g_uncharged":
-					weapon_id = 518;
-					break;
-					case #"ww_hand_h_uncharged":
-					weapon_id = 519;
-					break;
-					case #"ww_hand_o_uncharged":
-					weapon_id = 520;
-					break;
-
-					case #"ray_gun":
-					weapon_id = 530;
-					break;
-					case #"ray_gun_mk2":
-					weapon_id = 531;
-					break;
-
-					case #"ray_gun_mk2v":
-					weapon_id = 521;
-					break;
-					case #"ray_gun_mk2x":
-					weapon_id = 522;
-					break;
-					case #"ray_gun_mk2y":
-					weapon_id = 523;
-					break;
-					case #"ray_gun_mk2z":
-					weapon_id = 524;
-					break;
-
-					case #"thundergun":
-					weapon_id = 525;
-					break;
-					case #"tundragun":
-					weapon_id = 530;
-					break;
-					case #"ww_tesla_gun_t8":
-					weapon_id = 526;
-					break;
-					case #"ww_tesla_sniper_t8":
-					weapon_id = 527;
-					break;
-
-					case #"ww_freezegun_t8":
-					weapon_id = 528;
-					break;
-					case #"ww_freezegun_t8_upgraded":
-					weapon_id = 529;
-					break;
-
-					default:
-					weapon_id = 0;
-					break;
-				}
-			}
-
-			self LUINotifyEvent(#"shield_enh_saved_weapons", 2, weapon_index, weapon_id);
-			self LUINotifyEvent(#"shield_enh_saved_weapons_camos", 2, weapon_index, camo_id);
-		}
-
-		self waittill(#"weapon_change_complete", #"camo_changed");
 	}
 }
 
@@ -354,26 +203,24 @@ TryClassChange(params) {
 			return;
 		}
 
+		if (response === #"camo_sync_enh")
+		{
+			self SendCamoSlots(1);
+			return;
+		}
+
 		// camos
 		if (response === #"weapon_1_enh" || response === #"weapon_2_enh" || response === #"weapon_3_enh")
 		{
-			weapon_index = 0;
+			slot = 0;
 
 			if (response === #"weapon_2_enh")
-				weapon_index = 1;
+				slot = 1;
 
 			if (response === #"weapon_3_enh")
-				weapon_index = 2;
+				slot = 2;
 
-			currentweapon = self getweaponslistprimaries()[weapon_index];
-			if (isdefined(currentweapon) && intpayload >= 0) {
-				self setcamo(currentweapon, intpayload);
-				self notify(#"camo_changed");
-
-				camo_index_gsc = getcamoindex(self getweaponoptions(currentweapon));
-				ShieldLog("^1recived in gsc -> " + intpayload + " with camo index (gsc) " + camo_index_gsc);
-			}
-
+			self CamoMenuResponse(slot, intpayload);
 			return;
 		}
 
@@ -413,8 +260,8 @@ TryMenuResponse(params) {
 	if (response === #"shield_enh_camo")
 	{
 		currentweapon = self getcurrentweapon();
-		if (isdefined(currentweapon) && intpayload >= 0) {
-			self setcamo(currentweapon, intpayload);
+		if (isdefined(currentweapon) && currentweapon != level.weaponnone && intpayload >= 0) {
+			self SetCamoPick(currentweapon, intpayload, 0);
 		}
 
 		return;

@@ -219,14 +219,7 @@ CoD.StartMenuReload = function()
 
             f1_arg0:AddButtonCallbackFunction( SaveGameButton, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
                   PlaySoundAlias( "uin_paint_image_flip_toggle" )
-                  CoD.EnhModPrintInfo("Save Save!")
-                  
-                  -- save
-                  Engine[@"exec"](Engine[@"getprimarycontroller"](), 'set shield_enh_SaveGame 1')
-                  CoD.BaseUtility.SwitchModeOnMenu( controller )
-			RefreshLobbyRoom( menu, controller )
-			StartMenuGoBack( menu, controller )
-                  
+                  OpenOverlay( self, "ShieldEnhSaveOptions", controller )
             end, function ( element, menu, controller ) -- idk if the keyboard checks important or not
                   if IsGamepad( controller ) then
                         CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/select", nil, "ui_confirm" )

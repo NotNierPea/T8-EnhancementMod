@@ -461,3 +461,19 @@ image,bo7_directed/enh_bo7dm_quest_shade.png,rgba
 ttf,fonts/enh_bo7_hyperspace_bold.otf
 ttf,fonts/enh_bo7_hyperspace_heavy.otf
 // bo7 directed hud: end
+
+// altar icons: begin
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_jugg.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_jugg.json
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_speed.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_speed.json
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_double.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_double.json
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_vulture.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_vulture.json
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_whos_who.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_whos_who.json
+material,altar_icons/materials/mtl_enh_vapor_altar_icon_elemental.json
+xmodel,altar_icons/xmodels/enh_vapor_altar_icon_elemental.json
+bgcache,altar_icons/bgcache.csv
+// altar icons: end

@@ -1012,6 +1012,7 @@ AODirectedMode()
     level thread AO_ServerWatch();
 
     wait 1;
+    Directed_WaitForSave();
 
     level thread Directed_SetRoundCap(4);
     AO_StagePower();

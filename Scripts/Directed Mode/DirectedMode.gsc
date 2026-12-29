@@ -60,6 +60,12 @@ DirectedNotifyRoundCapReached()
     LUINotifyEvent(#"enhancement_directed_round_cap", 1, level.round_cap);
 }
 
+Directed_WaitForSave()
+{
+    while(isdefined(level.enh_loading))
+        wait 0.5;
+}
+
 DirectedMode()
 {
     if(!GetDvarInt(#"shield_enh_DirectedMode", 0)) 

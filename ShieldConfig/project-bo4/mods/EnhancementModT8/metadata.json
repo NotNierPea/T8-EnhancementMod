@@ -12,6 +12,22 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/front/MenuUI",
+            "path": "Lua\\Frontend\\MenuUI.luac",
+            "hooks_post": [
+                "x64:4ed0bcba9d999e0f"
+            ]
+        },
+        {
+            "type": "luafile",
+            "name": "ui/enh/front/SavesMenu",
+            "path": "Lua\\Frontend\\SavesMenu.luac",
+            "hooks_post": [
+                "x64:4ed0bcba9d999e0f"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/front/SavedGameMenu",
             "path": "Lua\\Frontend\\SavedGameMenu.luac",
             "hooks_post": [
@@ -311,6 +327,22 @@
             "type": "luafile",
             "name": "ui/enh/game/BoxPatchSelect",
             "path": "Lua\\Game\\BoxPatchSelect.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
+            "name": "ui/enh/game/MenuUI",
+            "path": "Lua\\Game\\MenuUI.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
+            "name": "ui/enh/game/SavesMenu",
+            "path": "Lua\\Game\\SavesMenu.luac",
             "hooks_post": [
                 "x64:27cac000f20ef647"
             ]
@@ -2146,14 +2178,14 @@
         },
         {
             "type": "eventstring",
-            "name": "shield_enh_saved_weapons",
+            "name": "shield_enh_camo_slots",
             "mode": [
                 "zm"
             ]
         },
         {
             "type": "eventstring",
-            "name": "shield_enh_saved_weapons_camos",
+            "name": "camo_sync_enh",
             "mode": [
                 "zm"
             ]

@@ -1370,6 +1370,7 @@ AEDirectedMode()
     level thread DOTN_BlueprintWatcher();
 
     wait 1;
+    Directed_WaitForSave();
 
     level thread Directed_SetRoundCap(4);
     AE_StagePower();

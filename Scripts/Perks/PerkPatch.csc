@@ -44,7 +44,7 @@ detour zm_perks<scripts\zm_common\zm_perks.csc>::perks_register_clientfield()
         clientfield::register("clientuimodel", "hudItems.extraPerkVapor." + i + ".specialEffectActive", n_version, 1, "int", undefined, 0, 0);
     }
 
-    clientfield::register("scriptmover", "" + #"hash_cf74c35ecc5a49", 1, 1, "int", &zm_perks::function_bb184fed, 0, 0);
+    clientfield::register("scriptmover", "" + #"hash_cf74c35ecc5a49", 1, 1, "int", &ClassicPerkIcon, 0, 0);
     clientfield::register("toplayer", "" + #"hash_35fe26fc5cb223b3", 1, 3, "int", &zm_perks::_train_sd_bombexplode, 0, 1);
     clientfield::register("toplayer", "" + #"hash_6fb426c48a4877e0", 1, 3, "int", &zm_perks::function_d5f2f6ac, 0, 1);
     clientfield::register("toplayer", "" + #"hash_345845080e40675d", 1, 3, "int", &zm_perks::function_136826b0, 0, 1);

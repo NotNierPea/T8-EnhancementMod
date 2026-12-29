@@ -235,8 +235,15 @@ ClassicPerkPower(perk_type)
 
     self ClassicPerkBo7Power(perk_type);
 
-    if (perk_type != "wonderfizz")
-        self thread ClassicPerkJingleTimer(perk_type);
+    if (perk_type == "wonderfizz")
+        return;
+
+    self thread ClassicPerkJingleTimer(perk_type);
+
+    // altar icon
+    wait 0.5;
+    machine = isdefined(self.bo7_on) ? self.bo7_on : self;
+    machine clientfield::set("" + #"hash_cf74c35ecc5a49", 1);
 }
 
 ClassicPerkBo7Power(perk_type)
@@ -332,11 +339,9 @@ ClassicPerkMachineAnim(str_anim)
     self animation::play(str_anim, self.origin, self.angles, 1, 0.2, 0, 0, 0, 0, 0);
 }
 
-// same as the altars
+// altar sting, the icon's fx has the buy sound
 AltarBuySound()
 {
-    playsoundatposition(#"hash_489cdfeed1ac55bd", self.origin);
-
     if (!BO4ChaosMap())
         playsoundatposition(#"hash_1e20f59360c2377e", self.origin);
 }

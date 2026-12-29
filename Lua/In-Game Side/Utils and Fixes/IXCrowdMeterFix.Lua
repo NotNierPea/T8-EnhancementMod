@@ -87,7 +87,8 @@ CoD.IXCrowdMeterFixReload = function()
 
             --CoD.ScorePCNonGlobal:addElement(smokewidget2)
 
-            local Image00 = LUI.UIImage.new( 0.50, 0.50, 177.00, 307.00, 1.00, 1.00, -135.00 - 150 , -6.00 - 150  )
+            -- sparks on the thumb
+            local Image00 = LUI.UIImage.new( 0, 0, 281, 411, 1, 1, -285, -156 )
             Image00:setRGB( 0, 1, 0.17 )
             Image00:setAlpha( 0 )
             Image00:setImage( RegisterImage( @"uie_t7_zm_hud_rnd_spkseq1" ) )

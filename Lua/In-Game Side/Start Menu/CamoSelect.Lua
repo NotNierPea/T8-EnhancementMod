@@ -12,504 +12,473 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
-local function SendClassOptionCamo(Index_Weapon, ID_Choice)
-      CoD.BaseUtility.SendCustomMenuResponse(Engine[@"getprimarycontroller"](), "shield_enh_class_changes", Index_Weapon, ID_Choice)
+local SLOTS, CARDS, STAGES = 3, 24, 9
+local REACTS, DEFAULT = 1000, 2000
+
+local OPTIONS_TABLE = "gamedata/weapons/common/camoOptions.csv"
+local CUSTOM_TABLE = "gamedata/shield/custom_camos.csv"
+
+-- weapon id, camo id, picked in the menu, reacts, in hand
+CoD.EnhCamoSlots = CoD.EnhCamoSlots or {}
+
+local function SendCamoOption( response, id )
+	CoD.BaseUtility.SendCustomMenuResponse( Engine[@"getprimarycontroller"](), "shield_enh_class_changes", response, id )
 end
 
 ------------------------
 
--- TODO: the camo indexes here seems to be wrong? most of them are not correct, gotta be checked, and also remove the duplicated ones.. (maybe they are reactives)
-DataSources.ShieldCamosList = DataSourceHelpers.ListSetup( "ShieldCamosList", function ( f3_arg0, f3_arg1 )
-      local filters = {}
+-- mastercrafts that need their own gun model
+local NEEDS_MODEL = {}
+for _, id in ipairs( { 96, 97, 99, 102, 105, 202, 203, 204, 205, 206, 207, 319, 320, 322, 325, 326, 327, 329, 337, 341, 367, 372, 374, 376, 378 } ) do
+	NEEDS_MODEL[id] = true
+end
 
-      local bad_camo_images = {
-            [0] = @"hash_4933ddd5fd3fae95",
-            [1] = @"hash_0ab79626479f8daa",
-            [2] = @"hash_231110df868a14bf",
-            [3] = @"hash_23110fdf868a130c",
-      }
+-- pack a punch ones, not in the tables
+local PAP_CAMOS = {
+	{ "Voyage", @"t8_menu_zm_loadscreen_zodt8", 146, { "Purple", "Red", "Green", "Yellow", "Pink" } },
+	{ "IX", @"t8_menu_zm_loadscreen_dlc0", 151, { "Blue", "Red", "Green", "Purple", "Orange" } },
+	{ "Blood", @"t8_menu_zm_loadscreen_escape", 156, { "Yellow", "Red", "Yellow 2", "Green", "Purple" } },
+	{ "Classified", @"t8_menu_zm_loadscreen_office", 161, { "1", "2", "3", "4", "5" } },
+	{ "Dead", @"t8_menu_zm_loadscreen_mansion", 280, { "Green", "Purple", "Red", "Blue", "Orange" } },
+	{ "Ancient Evil", @"t8_menu_zm_loadscreen_red", 74, { "Purple", "Blue", "Orange", "Yellow", "Green" } },
+	{ "Alpha Omega", @"hash_c13a3bf6f2906c8e", 345, { "" } },
+	{ "Tag", @"t8_menu_zm_loadscreen_orange", 394, { "" } }
+}
 
-      local camo_table = Engine[@"tablefindrows"]( CoD.attachmentTable, 1, "camo")
-	if camo_table then
-		for _, camo in ipairs( camo_table ) do
-			local camo_name = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_name"] )
-                  local camo_index = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_index"] )
-                  local camo_image = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_image"] )
+local function CamoIndex( ref )
+	return tonumber( Engine[@"tablelookup"]( OPTIONS_TABLE, 0, 1, "camo", 2, ref ) )
+end
 
-                  local active_status = false
+-- looks of a reactive camo, no doubles
+local function CamoStages( id )
+	local stages, seen = {}, {}
+	local ref = Engine[@"tablelookup"]( OPTIONS_TABLE, 4, 1, "camo", 0, id )
+	local bundle = ref and ref ~= @"hash_0" and ref ~= "" and Engine[@"hash_2E00B2F29271C60B"]( ref )
+	if bundle and bundle.stages then
+		for index = 1, #bundle.stages do
+			local stage = bundle.stages[index]
+			local camo = stage[@"disabled"] ~= 1 and stage[@"camooption"] and CamoIndex( stage[@"camooption"] )
+			if camo and not seen[camo] and not NEEDS_MODEL[camo] then
+				seen[camo] = true
+				table.insert( stages, camo )
+			end
+		end
+	end
+	if #stages == 0 and not NEEDS_MODEL[id] then
+		stages[1] = id
+	end
+	return stages
+end
 
-                  if camo_index ~= nil then
-                        for i = 0, 3 do
-                              local try_see_active = Engine[@"getdvarint"]("shield_enh_saved_weapon_camo" .. i)
-                              if try_see_active == camo_index then
-                                    active_status = true
-                                    break
-                              end
-                        end
+local function BuildCamoTabs()
+	local titles = { "BASIC", "MASTERY", "BLACK MARKET", "REACTIVE", "MASTERCRAFT", "PACK-A-PUNCH", "CUSTOM" }
+	local categories = { perf = 1, tech = 1, mstr = 2, lootbase = 3, active = 4, theme = 5 }
+	local tabs = {}
+	for index = 1, #titles do
+		tabs[index] = { title = titles[index], camos = {} }
+	end
+	table.insert( tabs[1].camos, { id = 0, name = "No Camo", stages = { 0 } } )
 
-                        if camo_name == nil then
-                              camo_name = @"shield/unnamed_camo"
-                        end
-
-                        if camo_image == nil then
-                              camo_image = @"blacktransparent"
-                        end
-
-                        -- debug
-                        --local test_image = RegisterImage( camo_image )
-                        --CoD.EnhModPrintInfo("camo image registered: " .. tostring(test_image) .. " for " .. tostring(camo_image))
-
-                        -- check bad camo
-                        for _, bad_camo_image in pairs(bad_camo_images) do
-                              --CoD.EnhModPrintInfo("camo check: " .. tostring(camo_image) .. " vs " .. tostring(bad_camo_image))
-                              if camo_image == bad_camo_image then
-                                    --CoD.EnhModPrintInfo("bad camo found, replacing with default")
-                                    camo_image = @"blacktransparent"
-                                    break
-                              end
-                        end
-
-                        table.insert(filters, {
-                              models = {
-                                    name = Engine[@"hash_4F9F1239CFD921FE"](camo_name),
-                                    image = camo_image,
-                                    request_id = camo_index,
-                                    item_index = camo_index,
-                                    active = active_status,
-                                    is_small = true
-                              },
-                              properties = {}
-                        })
-                  end
+	local columns = Enum[@"attachmenttablecolumn_e"]
+	local function Cell( row, column )
+		return Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, row, columns[column] )
+	end
+	for _, row in ipairs( Engine[@"tablefindrows"]( CoD.attachmentTable, 1, "camo" ) or {} ) do
+		local id = CamoIndex( Cell( row, @"hash_2419575E672F6FA2" ) )
+		local tab = categories[Cell( row, @"attachmenttable_column_weaponoption_category" )]
+		if id and tab then
+			local stages = tab == 1 and { id } or CamoStages( id )
+			if #stages > 0 then
+				table.insert( tabs[tab].camos, {
+					id = NEEDS_MODEL[id] and stages[1] or id,
+					fixed = tab == 5,
+					name = Engine[@"hash_4F9F1239CFD921FE"]( Cell( row, @"attachmenttable_column_name" ) ),
+					image = Cell( row, @"attachmenttable_column_image" ),
+					stages = stages
+				} )
+			end
 		end
 	end
 
-      local camo_table2 = Engine[@"tablefindrows"]( CoD.CACUtility.CamoOptionsTable, 1, "camo")
-      if camo_table2 then
-            for _, camo in ipairs( camo_table2 ) do
-			local camo_name = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_name"] )
-                  local camo_index = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_index"] )
-                  local camo_image = Engine[@"hash_4C6F8EC444864600"]( CoD.attachmentTable, camo, Enum[@"attachmenttablecolumn_e"][@"attachmenttable_column_image"] )
-
-                  local active_status = false
-
-                  if camo_index ~= nil then
-                        for i = 0, 3 do
-                              local try_see_active = Engine[@"getdvarint"]("shield_enh_saved_weapon_camo" .. i)
-                              if try_see_active == camo_index then
-                                    active_status = true
-                                    break
-                              end
-                        end
-
-                        if camo_name == nil then
-                              camo_name = @"shield/unnamed_camo"
-                        end
-
-                        if camo_image == nil then
-                              camo_image = @"blacktransparent"
-                        end
-
-                        -- debug
-                        --local test_image = RegisterImage( camo_image )
-                        --CoD.EnhModPrintInfo("camo image registered: " .. tostring(test_image) .. " for " .. tostring(camo_image))
-
-                        -- check bad camo
-                        for _, bad_camo_image in pairs(bad_camo_images) do
-                              --CoD.EnhModPrintInfo("camo check: " .. tostring(camo_image) .. " vs " .. tostring(bad_camo_image))
-                              if camo_image == bad_camo_image then
-                                    --CoD.EnhModPrintInfo("bad camo found, replacing with default")
-                                    camo_image = @"blacktransparent"
-                                    break
-                              end
-                        end
-
-                        table.insert(filters, {
-                              models = {
-                                    name = Engine[@"hash_4F9F1239CFD921FE"](camo_name),
-                                    image = camo_image,
-                                    request_id = camo_index,
-                                    item_index = camo_index,
-                                    active = active_status,
-                                    is_small = true
-                              },
-                              properties = {}
-                        })
-                  end
+	for _, map in ipairs( PAP_CAMOS ) do
+		for index = 1, #map[4] do
+			local id = map[3] + index - 1
+			local name = map[4][index] == "" and map[1] or map[1] .. " " .. map[4][index]
+			table.insert( tabs[6].camos, { id = id, name = name, image = map[2], stages = { id } } )
 		end
 	end
 
-      -- order them
-      table.sort( filters, function ( a, b )
-            return a.models.request_id < b.models.request_id
-      end )
+	-- from the support mod
+	for row = 0, ( tonumber( Engine[@"gettablerowcount"]( CUSTOM_TABLE ) ) or 0 ) - 1 do
+		local id = tonumber( Engine[@"tablelookupgetcolumnvalueforrow"]( CUSTOM_TABLE, row, 0 ) )
+		local event = Engine[@"tablelookupgetcolumnvalueforrow"]( CUSTOM_TABLE, row, 4 ) or ""
+		if id and id > 0 and event == "" then
+			table.insert( tabs[7].camos, {
+				id = id,
+				name = Engine[@"tablelookupgetcolumnvalueforrow"]( CUSTOM_TABLE, row, 1 ) or "",
+				image = Engine[@"tablelookupgetcolumnvalueforrow"]( CUSTOM_TABLE, row, 2 ),
+				stages = { id }
+			} )
+		end
+	end
 
-      -- remove duplicates
-      --[[
-      local seen = {}
-      local unique_filters = {}
-      for _, item in ipairs( filters ) do
-            if not seen[item.models.request_id] then
-                  seen[item.models.request_id] = true
-                  table.insert( unique_filters, item )
-            end
-      end
-      ]]
-      
-      return filters
-end, true )
-
-DataSources.ShieldWeaponMainIndexes = DataSourceHelpers.ListSetup( "ShieldWeaponMainIndexes", function ( f3_arg0, f3_arg1 )
-      local InfoWeapons = {}
-
-      local WeaponSpecialsImages = {
-            [500] = @"hash_38208b311390cffb",
-            [501] = @"hash_38208b311390cffb",
-
-            [502] = @"hash_5d6013ed244ad82e",
-            [503] = @"hash_6f96f7b76789aac2",
-            [504] = @"hash_24074854d000a742",
-            [505] = @"hash_2289301d453f2d17",
-            [506] = @"hash_25740919ad0c89d7",
-
-            [507] = @"ui_icon_weapons_zm_blundergat",
-            [508] = @"ui_icon_weapons_zm_blundergat",
-            [509] = @"ui_icon_weapons_zm_blundergat",
-
-            [510] = @"hash_6c021551a1cc7457",
-            [511] = @"hash_45BC5C96B44A5900",
-            [512] = @"hash_45BC5D96B44A5AB3",
-
-            [513] = @"ui_icon_weapons_zm_charon",
-            [514] = @"ui_icon_weapons_zm_gaia",
-            [515] = @"hash_7eeafad2e284cab9",
-            [516] = @"ui_icon_weapons_zm_ouranos",
-            [517] = @"ui_icon_weapons_zm_charon",
-            [518] = @"ui_icon_weapons_zm_gaia",
-            [519] = @"hash_7eeafad2e284cab9",
-            [520] = @"ui_icon_weapons_zm_ouranos",
-
-            [521] = @"ui_icon_weapon_ray_gun_mk2_xl",
-            [522] = @"ui_icon_weapon_ray_gun_mk2x_xl",
-            [523] = @"ui_icon_weapon_ray_gun_mk2y_xl",
-            [524] = @"ui_icon_weapon_ray_gun_mk2z_xl",
-
-            [525] = @"ui_icon_weapons_zm_thundergun",
-            [530] = @"hash_25E0F029D4B69CE0",
-            [526] = @"hash_490135AAF2E50681",
-            [527] = @"hash_490135AAF2E50681",
-
-            [528] = @"hash_648aefaf2d1c9156",
-            [529] = @"hash_648aefaf2d1c9156",
-
-            [530] = @"ui_icon_weapon_ray_gun_render",
-            [531] = @"ui_icon_weapons_zm_raygun_mk2",
-      }
-      local WeaponSpecialsTexts = {
-            [500] = @"zmweapon/ww_crossbow_t8",
-            [501] = @"zmweapon/ww_crossbow_t8_upgraded",
-
-            [502] = @"zmweapon/ww_tricannon_t8",
-            [503] = @"zmweapon/ww_tricannon_fire_t8",
-            [504] = @"zmweapon/ww_tricannon_earth_t8",
-            [505] = @"zmweapon/ww_tricannon_water_t8",
-            [506] = @"zmweapon/ww_tricannon_air_t8",
-
-            [507] = @"zmweapon/blundergat",
-            [508] = @"zmweapon/acidgat",
-            [509] = @"zmweapon/magmagat",
-
-            [510] = @"hash_4e413fbdde10b051",
-            [511] = @"hash_25ddfdd724070696",
-            [512] = @"hash_7b8a03d0c40ea097",
-
-            [513] = @"hash_eb276333b85f293",
-            [514] = @"hash_5e7b4f837b6c6744",
-            [515] = @"hash_523af889850e67e6",
-            [516] = @"hash_7022c47b56e0ed9f",
-            [517] = @"hash_3aeda1b4f0b1547e",
-            [518] = @"hash_2e94430f1fc60691",
-            [519] = @"hash_367b6a2d351eb73f",
-            [520] = @"hash_38bc1e3aad78424a",
-
-            [521] = @"zmweapon/ray_gun_mk2v",
-            [522] = @"zmweapon/ray_gun_mk2x",
-            [523] = @"zmweapon/ray_gun_mk2y",
-            [524] = @"zmweapon/ray_gun_mk2z",
-
-            [525] = @"zmweapon/thundergun",
-            [530] = @"zmweapon/tundragun",
-            [526] = @"zombie/tesla_gun",
-            [527] = @"hash_2283e591fbfea663",
-
-            [528] = @"hash_1bdc86ecbb20fd14",
-            [529] = @"zmweapon/ww_freezegun_t8_upgraded",
-
-            [530] = @"weapon/ray_gun",
-            [531] = @"zmweapon/ray_gun_mk2",
-      }
-
-      if (Engine[@"getdvarint"]("shield_enh_saved_weapon0") < 500) then
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](GetItemNameFromIndex( Enum[@"statindexoffset"][@"hash_13057ABF96AF8289"], Engine[@"getdvarint"]("shield_enh_saved_weapon0") ) ),
-                        icon = GetWeaponItemImageFromIndex( Engine[@"getdvarint"]("shield_enh_saved_weapon0") ),
-                        index_id = 0
-                  },
-                  properties = {}
-            })
-      else
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](WeaponSpecialsTexts[ Engine[@"getdvarint"]("shield_enh_saved_weapon0") ] ),
-                        icon = WeaponSpecialsImages[ Engine[@"getdvarint"]("shield_enh_saved_weapon0") ],
-                        index_id = 0
-                  },
-                  properties = {}
-            })
-      end
-
-      if (Engine[@"getdvarint"]("shield_enh_saved_weapon1") < 500) then
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](GetItemNameFromIndex( Enum[@"statindexoffset"][@"hash_13057ABF96AF8289"], Engine[@"getdvarint"]("shield_enh_saved_weapon1") ) ),
-                        icon = GetWeaponItemImageFromIndex( Engine[@"getdvarint"]("shield_enh_saved_weapon1") ),
-                        index_id = 1
-                  },
-                  properties = {}
-            })
-      else
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](WeaponSpecialsTexts[ Engine[@"getdvarint"]("shield_enh_saved_weapon1") ] ),
-                        icon = WeaponSpecialsImages[ Engine[@"getdvarint"]("shield_enh_saved_weapon1") ],
-                        index_id = 1
-                  },
-                  properties = {}
-            })
-      end
-
-      if (Engine[@"getdvarint"]("shield_enh_saved_weapon2") < 500) then
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](GetItemNameFromIndex( Enum[@"statindexoffset"][@"hash_13057ABF96AF8289"], Engine[@"getdvarint"]("shield_enh_saved_weapon2") ) ),
-                        icon = GetWeaponItemImageFromIndex( Engine[@"getdvarint"]("shield_enh_saved_weapon2") ),
-                        index_id = 2
-                  },
-                  properties = {}
-            })
-      else
-            table.insert(InfoWeapons, {
-                  models = {
-                        title = Engine[@"hash_4F9F1239CFD921FE"](WeaponSpecialsTexts[ Engine[@"getdvarint"]("shield_enh_saved_weapon2") ] ),
-                        icon = WeaponSpecialsImages[ Engine[@"getdvarint"]("shield_enh_saved_weapon2") ],
-                        index_id = 2
-                  },
-                  properties = {}
-            })
-      end
-
-      return InfoWeapons
-end, true )
+	for index = #tabs, 1, -1 do
+		if #tabs[index].camos == 0 then
+			table.remove( tabs, index )
+		end
+	end
+	return tabs
+end
 
 ------------------------
 
 CoD.SetupSubModelForSave_Camo = function(hud, controller)
-      hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
-            if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_saved_weapons_camos" ) then
-                  local scriptData = CoD.GetScriptNotifyData(model)
-                  Engine[@"setdvar"]("shield_enh_saved_weapon_camo" .. scriptData[1], scriptData[2])
-            end
-      end)
+	CoD.EnhCamoSlots = {}
+	hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
+		if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_camo_slots" ) then
+			local scriptData = CoD.GetScriptNotifyData(model)
+			local flags = scriptData[4] or 0
+			CoD.EnhCamoSlots[scriptData[1]] = {
+				weapon = scriptData[2],
+				camo = scriptData[3],
+				picked = flags % 2 == 1,
+				reacts = math.floor( flags / 2 ) % 2 == 1,
+				held = math.floor( flags / 4 ) % 2 == 1
+			}
+			if CoD.EnhCamoMenuRefresh then
+				CoD.EnhCamoMenuRefresh()
+			end
+		end
+	end)
 end
 
 ------------------------
 
+-- 1080p, from the middle
+local LEFT, WIDTH = -680, 1360
+local SLOT_TOP, SLOT_WIDTH, SLOT_HEIGHT, SLOT_STEP, RESET_WIDTH = -390, 340, 142, 460, 94
+local TAB_TOP, TAB_HEIGHT, TAB_GAP = -236, 42, 8
+local BAR_TOP, BAR_HEIGHT, STAGE_LEFT, STAGE_WIDTH, STAGE_GAP = -186, 38, 90, 88, 6
+local CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_GAP, CARD_COLUMNS = -138, 216, 131, 12, 6
+
 CoD.ShieldEnhCamoOptions = InheritFrom( CoD.Menu )
-LUI.createMenu.ShieldEnhCamoOptions = function ( f1_arg0, f1_arg1 )
-	local self = CoD.Menu.NewForUIEditor( "ShieldEnhCamoOptions", f1_arg0 )
-	local f1_local1 = self
-	self:setClass( CoD.ShieldEnhCamoOptions )
-	self.soundSet = "none"
-	self:setOwner( f1_arg0 )
-	self:setLeftRight( 0, 1, 0, 0 )
-	self:setTopBottom( 0, 1, 0, 0 )
-	self:playSound( "menu_open", f1_arg0 )
-	self.anyChildUsesUpdateState = true
-	f1_local1:addElementToPendingUpdateStateList( self )
+LUI.createMenu.ShieldEnhCamoOptions = function ( controller )
+	local UI = CoD.EnhMenuUI
+	local self = UI.NewMenu( "ShieldEnhCamoOptions", "CAMOS", controller )
 
-	local CommomCenteredPopup = CoD.CommonCenteredPopup.new( f1_local1, f1_arg0, 0, 1, 0, 0, 0, 1, 0, 0 )
-	CommomCenteredPopup.TitleText:setText("Select Camos")
-	CommomCenteredPopup.HeaderBackground:setAlpha( 0 )
-	CommomCenteredPopup.HeaderTopBar:setAlpha( 0 )
-	CommomCenteredPopup.HeaderBottomBar:setAlpha( 0 )
-	self:addElement( CommomCenteredPopup )
-	self.CommomCenteredPopup = CommomCenteredPopup
+	local Hint = LUI.UIText.new( 0.5, 0.5, LEFT, LEFT + WIDTH, 0.5, 0.5, SLOT_TOP - 38, SLOT_TOP - 16 )
+	Hint:setRGB( 0.65, 0.63, 0.6 )
+	Hint:setTTF( "notosans_bold" )
+	Hint:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
+	Hint:setText( "Pick a weapon, then a camo. It stays on after Pack-a-Punch." )
+	self:addElement( Hint )
+	self.Hint = Hint
 
-      local WeaponMainIndexes = LUI.UIList.new( f1_local1, f1_arg0, 10, 0, nil, false, false, false, false )
-	WeaponMainIndexes:setLeftRight( 0.5, 0.5, -1300, 1300 )
-	WeaponMainIndexes:setTopBottom( 0, 0, 115, 300 )
-	WeaponMainIndexes:setVerticalCount(1)
-	WeaponMainIndexes:setHorizontalCount(4)
-      WeaponMainIndexes:setAutoScaleContent( true )
-	WeaponMainIndexes:setSpacing( -15 )
-	WeaponMainIndexes:setWidgetType( CoD.Shield_WeaponIndexStyleMain )
-	WeaponMainIndexes:setVerticalCounter( CoD.verticalCounter )
-	WeaponMainIndexes:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
-	WeaponMainIndexes:setDataSource( "ShieldWeaponMainIndexes" )
+	CoD.EnhCamoTabs = CoD.EnhCamoTabs or BuildCamoTabs()
+	local tabs = CoD.EnhCamoTabs
 
-      Engine[@"setdvar"]("shield_enh_selected_weapon_index", -1)
-
-      local last_element = nil
-	f1_local1:AddButtonCallbackFunction( WeaponMainIndexes, f1_arg0, Enum[@"hash_3DD78803F918E9D"][@"hash_3755DA1E2E7C263F"], "ui_confirm", function ( element, menu, controller, model )
-            PlaySoundAlias( "uin_toggle_generic" )
-
-            if last_element == element then
-                  return
-            end
-            
-            -- get request id
-            local index_id_get = element:getModel(model, "index_id")
-            local index_id = index_id_get:get()
-
-            CoD.EnhModPrintInfo("index_id", index_id)
-            Engine[@"setdvar"]("shield_enh_selected_weapon_index", (index_id + 1))
-
-            element:beginAnimation("keyframe", 100, false, false, CoD.TweenType.Linear)
-            element:setRGB(1, 1, 0.75)
-
-            if last_element ~= nil then
-                  last_element:beginAnimation("keyframe", 100, false, false, CoD.TweenType.Linear)
-                  last_element:setRGB(1, 1, 1)
-            end
-            last_element = element
-            return true
-	end, function ( element, menu, controller )
-		if true then
-			CoD.Menu.SetButtonLabel( menu, Enum[@"hash_3DD78803F918E9D"][@"hash_3755DA1E2E7C263F"], @"hash_6D0BB36CD318F55F", nil, "ui_confirm" )
-			return true
-		else
-			return false
+	local weapons, byCamo = {}, {}
+	for _, tab in ipairs( CoD.EnhWeaponTabs( controller ) ) do
+		for _, weapon in ipairs( tab.weapons ) do
+			weapons[weapon.id] = weapon
 		end
-	end, false )
-
-	self:addElement( WeaponMainIndexes )
-	self.WeaponMainIndexes = WeaponMainIndexes
-
-      WeaponMainIndexes.id = "WeaponMainIndexes"
-
-      -- Camos List
-      local CamosList = LUI.UIList.new( f1_local1, f1_arg0, 10, 0, nil, false, false, false, false )
-	CamosList:setLeftRight( 0.50, 0.50, 0.00, 426.00 )
-	CamosList:setTopBottom( 0.00, 0.00, 335.25, 1000.25 )
-	CamosList:setVerticalCount(6)
-	CamosList:setHorizontalCount(1)
-      CamosList:setAutoScaleContent( true )
-      CamosList:setSpacing(-20)
-	CamosList:setWidgetType( CoD.SpecialWeaponSelection_Enh )
-	CamosList:setVerticalCounter( CoD.verticalCounter )
-	CamosList:setAlignment( Enum[@"luialignment"][@"lui_alignment_left"] )
-	CamosList:setDataSource( "ShieldCamosList" )
-
-	f1_local1:AddButtonCallbackFunction( CamosList, f1_arg0, Enum[@"hash_3DD78803F918E9D"][@"hash_3755DA1E2E7C263F"], "ui_confirm", function ( element, menu, controller, model )
-            PlaySoundAlias( "uin_toggle_generic" )
-            
-            -- get item index
-            local item_index_get = element:getModel(model, "item_index")
-            local item_index = item_index_get:get()
-
-            -- get gloabl item index
-            local request_id_get = element:getModel(model, "request_id")
-            local request_id = request_id_get:get()
-
-            if Engine[@"getdvarint"]("shield_enh_selected_weapon_index") ~= -1 then
-                  SendClassOptionCamo("weapon_" .. Engine[@"getdvarint"]("shield_enh_selected_weapon_index") .. "_enh", request_id)
-                  Engine[@"setdvar"]("shield_enh_saved_weapon_camo" .. Engine[@"getdvarint"]("shield_enh_selected_weapon_index") - (1), item_index)
-
-                  CoD.EnhModPrintInfo("sending " .. item_index)
-            end
-
-            GoBack( self, controller )
-            return true
-	end, function ( element, menu, controller )
-		if true then
-			CoD.Menu.SetButtonLabel( menu, Enum[@"hash_3DD78803F918E9D"][@"hash_3755DA1E2E7C263F"], @"hash_6D0BB36CD318F55F", nil, "ui_confirm" )
-			return true
-		else
-			return false
+	end
+	for _, tab in ipairs( tabs ) do
+		for _, camo in ipairs( tab.camos ) do
+			byCamo[camo.id] = byCamo[camo.id] or camo
+			for _, stage in ipairs( camo.stages ) do
+				byCamo[stage] = byCamo[stage] or camo
+			end
 		end
-	end, false )
+	end
 
-	self:addElement( CamosList )
-	self.CamosList = CamosList
+	local slots, tabButtons, cards, stages, last = {}, {}, {}, {}, {}
+	local selected, currentTab, currentPage = 1, 1, 1
+	local StageLabel, PageLabel, Previous, Next = nil, nil, nil, nil
 
-      CamosList.id = "CamosList"
+	local function Info( index )
+		return CoD.EnhCamoSlots[index - 1] or { weapon = 0, camo = 0 }
+	end
 
-	self:appendEventHandler( "input_source_changed", function ( f9_arg0, f9_arg1 )
-		f9_arg1.menu = f9_arg1.menu or f1_local1
-		f1_local1:updateElementState( self, f9_arg1 )
+	local function Has( camo, id )
+		if camo.id == id then
+			return true
+		end
+		for _, stage in ipairs( camo.stages ) do
+			if stage == id then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- some looks are in two camos
+	local function SlotCamo( index )
+		local id = Info( index ).camo
+		if last[index] and Has( last[index], id ) then
+			return last[index]
+		end
+		return byCamo[id]
+	end
+
+	local function HasStages( camo )
+		return camo ~= nil and #camo.stages > 1
+	end
+
+	local function CanReact( camo )
+		return HasStages( camo ) and not camo.fixed
+	end
+
+	local function CamoText( index )
+		local info, camo = Info( index ), SlotCamo( index )
+		if camo == nil then
+			return "Camo " .. info.camo
+		end
+		if HasStages( camo ) then
+			if info.reacts then
+				return camo.name .. " (Reactive)"
+			end
+			for stage = 1, #camo.stages do
+				if camo.stages[stage] == info.camo then
+					return camo.name .. " " .. stage
+				end
+			end
+		end
+		return camo.name
+	end
+
+	local function WeaponInfo( id )
+		if weapons[id] then
+			return Engine[@"hash_4F9F1239CFD921FE"]( weapons[id].name ), weapons[id].image
+		end
+		-- not in the weapon tables
+		if id > 1000 then
+			return Engine[@"hash_4F9F1239CFD921FE"]( GetItemNameFromIndex( Enum[@"statindexoffset"][@"hash_13057ABF96AF8289"], id - 1000 ) ), GetWeaponItemImageFromIndex( id - 1000 )
+		end
+		return "Weapon", nil
+	end
+
+	local function Refresh()
+		if Info( selected ).weapon == 0 then
+			for index = SLOTS, 1, -1 do
+				if Info( index ).weapon ~= 0 then
+					selected = index
+				end
+			end
+		end
+		for index = 1, SLOTS do
+			local slot, info = slots[index], Info( index )
+			local used = info.weapon ~= 0
+			UI.ShowButton( slot, controller, used )
+			UI.ShowButton( slot.Reset, controller, used and info.picked == true )
+			if used then
+				local name, image = WeaponInfo( info.weapon )
+				UI.SetPicture( slot.Picture, image )
+				UI.SetButtonText( slot, name )
+				slot.Camo:setText( CamoText( index ) )
+				slot.Caption:setText( info.held and "IN HAND" or "WEAPON " .. index )
+				slot.Mark:setAlpha( index == selected and 1 or 0 )
+			end
+		end
+
+		for index = 1, #cards do
+			local text = ""
+			for slot = 1, SLOTS do
+				if cards[index].camo ~= nil and Info( slot ).weapon ~= 0 and SlotCamo( slot ) == cards[index].camo then
+					text = text .. ( text == "" and "" or ", " ) .. slot
+				end
+			end
+			cards[index].Used:setText( text )
+			cards[index].Mark:setAlpha( text == "" and 0 or 1 )
+		end
+
+		local info, camo = Info( selected ), SlotCamo( selected )
+		local show = info.weapon ~= 0 and HasStages( camo )
+		StageLabel:setAlpha( show and 1 or 0 )
+		for index = 1, #stages do
+			local stage = nil
+			if show and index > 1 then
+				stage = camo.stages[index - 1]
+			elseif show and CanReact( camo ) then
+				stage = camo.id
+			end
+			stages[index].camo = stage
+			UI.ShowButton( stages[index], controller, stage ~= nil )
+			local on = index == 1 and info.reacts or index > 1 and not info.reacts and stage == info.camo
+			stages[index].Mark:setAlpha( stage ~= nil and on and 1 or 0 )
+		end
+	end
+
+	local function PageCount( tab )
+		return math.ceil( #tabs[tab].camos / CARDS )
+	end
+
+	local function ShowPage( tab, page )
+		currentTab, currentPage = tab, page
+		for index = 1, #tabButtons do
+			tabButtons[index].Mark:setAlpha( index == tab and 1 or 0 )
+		end
+		for index = 1, #cards do
+			local camo = tabs[tab].camos[( page - 1 ) * CARDS + index]
+			cards[index].camo = camo
+			UI.ShowButton( cards[index], controller, camo ~= nil )
+			if camo ~= nil then
+				UI.SetPicture( cards[index].Picture, camo.image )
+				UI.SetButtonText( cards[index], camo.name )
+			end
+		end
+		local pages = PageCount( tab )
+		UI.ShowButton( Previous, controller, pages > 1 )
+		UI.ShowButton( Next, controller, pages > 1 )
+		PageLabel:setText( pages > 1 and page .. " / " .. pages or "" )
+		Refresh()
+	end
+
+	local function StepPage( step )
+		ShowPage( currentTab, ( currentPage - 1 + step ) % PageCount( currentTab ) + 1 )
+	end
+
+	local function SetCamo( camo, id, reacts )
+		local info = Info( selected )
+		if info.weapon == 0 then
+			return
+		end
+		last[selected] = camo
+		info.camo, info.picked, info.reacts = id, true, reacts
+		SendCamoOption( "weapon_" .. selected .. "_enh", id + ( reacts and REACTS or 0 ) )
+		Refresh()
+	end
+
+	for index = 1, SLOTS do
+		local left = LEFT + ( index - 1 ) * SLOT_STEP
+		local slot = UI.NewButton( self, controller, "Slot" .. index, left, SLOT_TOP, SLOT_WIDTH, SLOT_HEIGHT, function ()
+			selected = index
+			Refresh()
+		end )
+		slot.MiddleText:setTopBottom( 1, 1, -52, -32 )
+		slot.MiddleTextFocus:setTopBottom( 1, 1, -52, -32 )
+		slot.Picture = UI.Picture( slot, 40, -40, 30, 88 )
+		slot.Caption = UI.Label( slot, "", 14, -14, 10, 28 )
+		slot.Caption:setRGB( 0.65, 0.63, 0.6 )
+		slot.Camo = UI.Label( slot, "", 14, -14, 114, 132, @"lui_alignment_center" )
+		slot.Camo:setRGB( 1, 0.8, 0.3 )
+		slot.Mark = UI.Box( slot, 0, 0, 0, 4, 1, 0.8, 0.3, 0 )
+		slot.Reset = UI.NewButton( self, controller, "Reset" .. index, left + SLOT_WIDTH + 6, SLOT_TOP, RESET_WIDTH, SLOT_HEIGHT, function ()
+			selected = index
+			last[index] = nil
+			SendCamoOption( "weapon_" .. index .. "_enh", DEFAULT )
+			Refresh()
+		end )
+		UI.PlaceText( slot.Reset, 4, -4, @"lui_alignment_center" )
+		UI.SetButtonText( slot.Reset, "Default" )
+		slots[index] = slot
+	end
+
+	local tabWidth = ( WIDTH - ( #tabs - 1 ) * TAB_GAP ) / #tabs
+	for index = 1, #tabs do
+		local tab = UI.NewButton( self, controller, "Tab" .. index, LEFT + ( index - 1 ) * ( tabWidth + TAB_GAP ), TAB_TOP, tabWidth, TAB_HEIGHT, function ()
+			ShowPage( index, 1 )
+		end )
+		UI.PlaceText( tab, 6, -6, @"lui_alignment_center" )
+		UI.SetButtonText( tab, tabs[index].title )
+		tab.Mark = UI.Box( tab, 0, 0, TAB_HEIGHT - 4, TAB_HEIGHT, 1, 0.8, 0.3, 0 )
+		tabButtons[index] = tab
+	end
+
+	-- stages on the left, pages on the right
+	local function BarLabel( left, width, align )
+		local label = LUI.UIText.new( 0.5, 0.5, left, left + width, 0.5, 0.5, BAR_TOP + 9, BAR_TOP + 29 )
+		label:setTTF( "notosans_bold" )
+		label:setRGB( 0.65, 0.63, 0.6 )
+		label:setAlignment( Enum[@"luialignment"][align] )
+		self:addElement( label )
+		table.insert( self.EnhButtons, label )
+		return label
+	end
+
+	StageLabel = BarLabel( LEFT, STAGE_LEFT, @"lui_alignment_left" )
+	StageLabel:setText( "STAGE" )
+	for index = 1, STAGES do
+		local stage = nil
+		stage = UI.NewButton( self, controller, "Stage" .. index, LEFT + STAGE_LEFT + ( index - 1 ) * ( STAGE_WIDTH + STAGE_GAP ), BAR_TOP, STAGE_WIDTH, BAR_HEIGHT, function ()
+			SetCamo( SlotCamo( selected ), stage.camo, index == 1 )
+		end )
+		UI.PlaceText( stage, 4, -4, @"lui_alignment_center" )
+		UI.SetButtonText( stage, index == 1 and "Reactive" or tostring( index - 1 ) )
+		stage.Mark = UI.Box( stage, 0, 0, BAR_HEIGHT - 4, BAR_HEIGHT, 1, 0.8, 0.3, 0 )
+		stages[index] = stage
+	end
+
+	Previous = UI.NewButton( self, controller, "Previous", LEFT + WIDTH - 280, BAR_TOP, 100, BAR_HEIGHT, function ()
+		StepPage( -1 )
 	end )
-	local f1_local6 = self
-	local f1_local7 = self.subscribeToModel
-	local f1_local8 = Engine[@"getmodelforcontroller"]( f1_arg0 )
-	f1_local7( f1_local6, f1_local8.LastInput, function ( f10_arg0 )
-		f1_local1:updateElementState( self, {
-			name = "model_validation",
-			menu = f1_local1,
-			controller = f1_arg0,
-			modelValue = f10_arg0:get(),
-			modelName = "LastInput"
-		} )
-	end, false )
-	f1_local1:AddButtonCallbackFunction( self, f1_arg0, Enum[@"luibutton"][@"lui_key_xbb_pscircle"], nil, function ( element, menu, controller, model )
-		GoBack( self, controller )
-		return true
-	end, function ( element, menu, controller )
-		CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xbb_pscircle"], @"menu/back", nil, nil )
-		return true
-	end, false )
-	CommomCenteredPopup.buttons:setModel( self.buttonModel, f1_arg0 )
-	if CoD.isPC then
-		CommomCenteredPopup.id = "CommomCenteredPopup"
+	UI.PlaceText( Previous, 4, -4, @"lui_alignment_center" )
+	UI.SetButtonText( Previous, "Previous" )
+	PageLabel = BarLabel( LEFT + WIDTH - 176, 72, @"lui_alignment_center" )
+	Next = UI.NewButton( self, controller, "Next", LEFT + WIDTH - 100, BAR_TOP, 100, BAR_HEIGHT, function ()
+		StepPage( 1 )
+	end )
+	UI.PlaceText( Next, 4, -4, @"lui_alignment_center" )
+	UI.SetButtonText( Next, "Next" )
+
+	for index = 1, CARDS do
+		local column = ( index - 1 ) % CARD_COLUMNS
+		local row = math.floor( ( index - 1 ) / CARD_COLUMNS )
+		local card = nil
+		card = UI.NewButton( self, controller, "Camo" .. index, LEFT + column * ( CARD_WIDTH + CARD_GAP ), CARD_TOP + row * ( CARD_HEIGHT + CARD_GAP ), CARD_WIDTH, CARD_HEIGHT, function ()
+			SetCamo( card.camo, card.camo.id, CanReact( card.camo ) )
+		end )
+		card.MiddleText:setTopBottom( 1, 1, -28, -8 )
+		card.MiddleTextFocus:setTopBottom( 1, 1, -28, -8 )
+		card.Picture = UI.Picture( card, 14, -14, 14, 96 )
+		card.Used = UI.Label( card, "", 10, -10, 8, 26 )
+		card.Used:setRGB( 1, 0.8, 0.3 )
+		card.Mark = UI.Box( card, 0, 0, 0, 4, 1, 0.8, 0.3, 0 )
+		cards[index] = card
 	end
-	self:processEvent( {
-		name = "menu_loaded",
-		controller = f1_arg0
-	} )
 
-	self.__defaultFocus = CamosList
-
-	if CoD.isPC and (IsKeyboard( f1_arg0 ) or self.ignoreCursor) then
-		self:restoreState( f1_arg0 )
+	for index = 1, SLOTS do
+		if Info( index ).held then
+			selected = index
+		end
 	end
-	LUI.OverrideFunction_CallOriginalSecond( self, "close", self.__onClose )
-	if PostLoadFunc then
-		PostLoadFunc( self, f1_arg0 )
+	ShowPage( 1, 1 )
+	CoD.EnhCamoMenuRefresh = Refresh
+	SendCamoOption( "camo_sync_enh", 0 )
+
+	UI.TabKeys( self, controller, function ( step )
+		local page = currentPage + step
+		if page >= 1 and page <= PageCount( currentTab ) then
+			ShowPage( currentTab, page )
+			return
+		end
+		local tab = ( currentTab - 1 + step ) % #tabs + 1
+		ShowPage( tab, step < 0 and PageCount( tab ) or 1 )
+	end )
+	UI.FinishMenu( self, controller, cards[1] )
+
+	local total = 0
+	for _, tab in ipairs( tabs ) do
+		total = total + #tab.camos
 	end
-	
-	f1_local7 = self
-	--MenuHidesFreeCursor( f1_local1, f1_arg0 )
-
-	CoD.EnhModPrintInfo("Called", "Shield Camos Menu")
-
+	CoD.EnhModPrintInfo( total .. " camos", "Shield Camos Menu" )
 	return self
 end
 
-CoD.ShieldEnhCamoOptions.__resetProperties = function ( f13_arg0 )
+CoD.ShieldEnhCamoOptions.__resetProperties = function ( self )
 
 end
 
 CoD.ShieldEnhCamoOptions.__clipsPerState = {
 	DefaultState = {
-		DefaultClip = function ( f14_arg0, f14_arg1 )
-			f14_arg0:__resetProperties()
-			f14_arg0:setupElementClipCounter( 0 )
+		DefaultClip = function ( self, controller )
+			self:__resetProperties()
+			self:setupElementClipCounter( 0 )
 		end
-	},
+	}
 }
 
-CoD.ShieldEnhCamoOptions.__onClose = function ( f16_arg0 )
-	f16_arg0.CommomCenteredPopup:close()
-      f16_arg0.WeaponMainIndexes:close()
-      f16_arg0.CamosList:close()
+CoD.ShieldEnhCamoOptions.__onClose = function ( self )
+	CoD.EnhCamoMenuRefresh = nil
+	CoD.EnhMenuUI.CloseMenu( self )
 end

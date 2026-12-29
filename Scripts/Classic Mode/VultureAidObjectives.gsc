@@ -130,28 +130,28 @@ VultureAidLogic()
 	while(!isDefined(level.VultureObjects))
 		wait 0.5;
 
+	self.vulture_shown = [];
+
 	while(true)
 	{
 		foreach(obj in level.VultureObjects)
 		{
+			// 2 show, 3 hide
+			state = 3;
+
 			if (util::is_looking_at(obj.origin, 0.50, false, isDefined(obj.is_weapon) ? undefined : (0, 0, 50)))
 			{
 				// distance checking for weapons, too many.
-				if ((isDefined(obj.is_weapon) || isDefined(obj.is_perk)) && distancesquared(obj.origin, self.origin) < 1800000)
-				{
-					self LUINotifyEvent(#"enhancement_vulture_visibility", 2, 2, obj.n_obj_id);
-
-					continue;
-				}
-				
-				if (!isDefined(obj.is_weapon) && !isDefined(obj.is_perk))
-					// normal
-					self LUINotifyEvent(#"enhancement_vulture_visibility", 2, 2, obj.n_obj_id);
-				else
-					self LUINotifyEvent(#"enhancement_vulture_visibility", 2, 3, obj.n_obj_id);
+				if ((!isDefined(obj.is_weapon) && !isDefined(obj.is_perk)) || distancesquared(obj.origin, self.origin) < 1800000)
+					state = 2;
 			}
-			else
-				self LUINotifyEvent(#"enhancement_vulture_visibility", 2, 3, obj.n_obj_id);
+
+			// only when it changes
+			if (self.vulture_shown[obj.n_obj_id] === state)
+				continue;
+
+			self.vulture_shown[obj.n_obj_id] = state;
+			self LUINotifyEvent(#"enhancement_vulture_visibility", 2, state, obj.n_obj_id);
 		}
 
 		wait 0.05;

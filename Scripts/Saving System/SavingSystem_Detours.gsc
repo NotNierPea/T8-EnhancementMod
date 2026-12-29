@@ -133,25 +133,13 @@ detour zm_hero_weapon<scripts\zm_common\zm_hero_weapon.gsc>::hero_weapon_player_
 {
     ShieldLog("^6Hero Weapon Init...");
     
-    if(GetDvarInt("shield_enh_SaveGame_Load", 0) && !GetDvarInt(#"shield_enh_ClassicMode", 0))
-    {
-        SaveGame = ShieldFromJson("EnhGameSave");
+    SaveGame = GetDvarInt(#"shield_enh_ClassicMode", 0) ? undefined : SaveToLoad();
 
-        if(isDefined(SaveGame) && isDefined(SaveGame.Map))
-        {
-            SameMap = GetMapID();
+    // nothing saved
+    if (isDefined(SaveGame) && !isDefined(SaveGame.Specialist))
+        SaveGame = undefined;
 
-            if (SameMap != SaveGame.Map)
-            {
-                //ShieldLog("^1Map is Diff, not loading blah blah");
-                return [[ @zm_hero_weapon<scripts\zm_common\zm_hero_weapon.gsc>::hero_weapon_player_init ]]();
-            }
-        }
-        else
-            return [[ @zm_hero_weapon<scripts\zm_common\zm_hero_weapon.gsc>::hero_weapon_player_init ]]();
-    }
-
-    if(GetDvarInt("shield_enh_SaveGame_Load", 0) && !GetDvarInt(#"shield_enh_ClassicMode", 0))
+    if (isDefined(SaveGame))
     {
         ShieldLog("^6Setting Hero Weapon...");
         
@@ -249,7 +237,8 @@ detour zm_hero_weapon<scripts\zm_common\zm_hero_weapon.gsc>::hero_weapon_player_
             }
         }
 
-        self gadgetPowerSet(self gadgetGetSlot(GetWeapon(SaveGame.Specialist)), SaveGame.Specialist_Recharge);
+        if (isDefined(SaveGame) && isDefined(SaveGame.Specialist_Recharge))
+            self gadgetPowerSet(self gadgetGetSlot(self.var_fd05e363), SaveGame.Specialist_Recharge);
     }
 }
 
