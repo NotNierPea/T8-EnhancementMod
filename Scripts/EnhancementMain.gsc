@@ -223,7 +223,6 @@ Setup()
     thread GameOverFunctions();
     thread BoxPatches();
     thread AllWeaponsinBox();
-    thread FastRestartFixes();
     thread PauseAlwaysJoinable();
     thread RampageMode();
     thread SuperPerksMode();
