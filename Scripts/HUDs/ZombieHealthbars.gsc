@@ -3,11 +3,41 @@
 // 1 add (health in thousandths, kind), 2 health, 3 the white bar, 4 shown (1 or 0), 0 remove
 AddZombieHealthBars()
 {
-	if (!GetDvarInt(#"shield_enh_HealthBars", 0))
-		return;
-
 	callback::on_spawned(&objective_visibility_init);
 	callback::on_ai_spawned(&HealthBarSpawn);
+}
+
+EnhSendHealthBar3(req, ent_num, serial)
+{
+	if (!isdefined(level.players))
+		return;
+	foreach (player in level.players)
+	{
+		if (isdefined(player) && !isbot(player) && player EnhPlayerWantsHealthBars())
+			player LUINotifyEvent(#"enhancement_healthbar", 3, req, ent_num, serial);
+	}
+}
+
+EnhSendHealthBar4(req, ent_num, serial, val)
+{
+	if (!isdefined(level.players))
+		return;
+	foreach (player in level.players)
+	{
+		if (isdefined(player) && !isbot(player) && player EnhPlayerWantsHealthBars())
+			player LUINotifyEvent(#"enhancement_healthbar", 4, req, ent_num, serial, val);
+	}
+}
+
+EnhSendHealthBar5(req, ent_num, serial, val1, val2)
+{
+	if (!isdefined(level.players))
+		return;
+	foreach (player in level.players)
+	{
+		if (isdefined(player) && !isbot(player) && player EnhPlayerWantsHealthBars())
+			player LUINotifyEvent(#"enhancement_healthbar", 5, req, ent_num, serial, val1, val2);
+	}
 }
 
 // health in thousandths
@@ -41,41 +71,49 @@ objective_visibility_init()
 
 	n_player = self getentitynumber();
 
-	// the bars of the zombies there before: a player joining late misses their adds
-	foreach (zomb in getaiteamarray(level.zombie_team))
-	{
-		if (!isdefined(zomb.enh_bar_serial))
-			continue;
-
-		zomb.enh_bar_seen[n_player] = undefined;
-		self LUINotifyEvent(#"enhancement_healthbar", 5, 1, zomb.enh_bar_num, zomb.enh_bar_serial, zomb HealthBarPart(), zomb.enh_bar_kind);
-	}
-
 	while (true)
 	{
-		if (MorePlayersOn())
-			wait 0.15;
-		else
-			wait 0.05;
+		while (!self EnhPlayerWantsHealthBars())
+		{
+			self waittill(#"enh_settings_updated");
+		}
 
-		// get ALL, even ignored ones
+		// the bars of the zombies there before: a player joining late or enabling bars gets their adds
 		foreach (zomb in getaiteamarray(level.zombie_team))
 		{
 			if (!isdefined(zomb.enh_bar_serial))
 				continue;
 
-			b_looking = self is_looking_at(zomb);
-			b_shown = isdefined(zomb.enh_bar_seen[n_player]);
+			zomb.enh_bar_seen[n_player] = undefined;
+			self LUINotifyEvent(#"enhancement_healthbar", 5, 1, zomb.enh_bar_num, zomb.enh_bar_serial, zomb HealthBarPart(), zomb.enh_bar_kind);
+		}
 
-			if (b_looking == b_shown)
-				continue;
-
-			if (b_looking)
-				zomb.enh_bar_seen[n_player] = 1;
+		while (self EnhPlayerWantsHealthBars())
+		{
+			if (MorePlayersOn())
+				wait 0.15;
 			else
-				zomb.enh_bar_seen[n_player] = undefined;
+				wait 0.05;
 
-			self LUINotifyEvent(#"enhancement_healthbar", 4, 4, zomb.enh_bar_num, zomb.enh_bar_serial, b_looking ? 1 : 0);
+			// get ALL, even ignored ones
+			foreach (zomb in getaiteamarray(level.zombie_team))
+			{
+				if (!isdefined(zomb.enh_bar_serial))
+					continue;
+
+				b_looking = self is_looking_at(zomb);
+				b_shown = isdefined(zomb.enh_bar_seen[n_player]);
+
+				if (b_looking == b_shown)
+					continue;
+
+				if (b_looking)
+					zomb.enh_bar_seen[n_player] = 1;
+				else
+					zomb.enh_bar_seen[n_player] = undefined;
+
+				self LUINotifyEvent(#"enhancement_healthbar", 4, 4, zomb.enh_bar_num, zomb.enh_bar_serial, b_looking ? 1 : 0);
+			}
 		}
 	}
 }
@@ -237,7 +275,7 @@ HealthBarSpawn()
 	self.enh_bar_white = self HealthBarPart();
 	self.enh_bar_serial = level.enh_healthbar_serial;
 
-	LUINotifyEvent(#"enhancement_healthbar", 5, 1, self.enh_bar_num, self.enh_bar_serial, self.enh_bar_white, self.enh_bar_kind);
+	EnhSendHealthBar5(1, self.enh_bar_num, self.enh_bar_serial, self.enh_bar_white, self.enh_bar_kind);
 
 	self thread HealthBarDeath();
 
@@ -250,7 +288,7 @@ HealthBarSpawn()
 	while (isdefined(self)) // monitor health
 	{
 		self waittill("damage");
-		LUINotifyEvent(#"enhancement_healthbar", 4, 2, self.enh_bar_num, self.enh_bar_serial, self HealthBarPart());
+		EnhSendHealthBar4(2, self.enh_bar_num, self.enh_bar_serial, self HealthBarPart());
 
 		// Update last damage time, the white bar waits again
 		self.last_damage_time = GetTime();
@@ -266,12 +304,12 @@ HealthBarDeath()
 
 	self util::waittill_any_ents(self, "death", level, "release_objs");
 
-	LUINotifyEvent(#"enhancement_healthbar", 4, 2, n_num, n_serial, 0);
-	LUINotifyEvent(#"enhancement_healthbar", 4, 3, n_num, n_serial, 0);
+	EnhSendHealthBar4(2, n_num, n_serial, 0);
+	EnhSendHealthBar4(3, n_num, n_serial, 0);
 
 	wait 0.45;
 
-	LUINotifyEvent(#"enhancement_healthbar", 3, 0, n_num, n_serial);
+	EnhSendHealthBar3(0, n_num, n_serial);
 }
 
 MonitorWhiteBarUpdateZMB()
@@ -293,6 +331,6 @@ MonitorWhiteBarUpdateZMB()
 			continue;
 
 		self.enh_bar_white = n_part;
-		LUINotifyEvent(#"enhancement_healthbar", 4, 3, self.enh_bar_num, self.enh_bar_serial, n_part);
+		EnhSendHealthBar4(3, self.enh_bar_num, self.enh_bar_serial, n_part);
 	}
 }

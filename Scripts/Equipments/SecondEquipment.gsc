@@ -1,8 +1,5 @@
 SecondaryEquipment()
 {
-    if(!GetDvarInt(#"shield_enh_second_grenade", 0)) 
-        return;
-
     callback::on_spawned(&SecondaryEquipment_Spawned);
 }
 
@@ -82,9 +79,14 @@ SecondaryEquipment_Spawned()
 
     // ? logic ?
     level flag::wait_till("initial_blackscreen_passed"); // waits for players
-    self LUINotifyEvent(#"shield_enh_equipment", 1, 1000);
     wait 2;
-    self iPrintLn("^0To switch between your equipments, Press [{+switchseat}] + [{+melee}]");
+
+    if (!self EnhPlayerWantsSecondGrenade())
+        return;
+
+    self LUINotifyEvent(#"shield_enh_equipment", 1, 1000);
+    if (self EnhPlayerWantsTipsChat())
+        self iPrintLn("^0To switch between your equipments, Press [{+switchseat}] + [{+melee}]");
     ShieldLog("Player on spawned equipment");
 
     self thread SecondaryEquipment_MaxAmmoWatcher();

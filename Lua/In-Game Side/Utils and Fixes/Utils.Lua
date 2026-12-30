@@ -148,3 +148,118 @@ CoD.ArrayRemove = function(array, item)
       end
       return false
 end
+
+------------------------
+-- Per-Player Co-Op Client Settings Sync
+------------------------
+
+CoD.EnhHostDirectedMode = CoD.EnhHostDirectedMode or false
+CoD.EnhHostBoxPatch     = CoD.EnhHostBoxPatch or false
+CoD.EnhHostSuperPerks   = CoD.EnhHostSuperPerks or false
+
+CoD.SetupEnhClientSync = function( hud, controller, ExtraPerks, PerksLogic )
+      if hud == nil or hud.EnhClientSyncSetup then
+            return
+      end
+      hud.EnhClientSyncSetup = true
+
+      local syncQueue = {}
+      local syncPos = 1
+      local syncActive = false
+      local tickToggle = false
+
+      local syncRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      syncRunner:setAlpha(0.001)
+      hud:addElement(syncRunner)
+      hud.EnhClientSyncRunner = syncRunner
+
+      local function PumpSyncQueue()
+            if not syncActive then
+                  return
+            end
+            local ctrl = Engine[@"getprimarycontroller"]()
+            local sent = 0
+            while syncPos <= #syncQueue and sent < 4 do
+                  local payload = syncQueue[syncPos]
+                  syncPos = syncPos + 1
+                  CoD.BaseUtility.SendCustomMenuResponse(ctrl, "shield_enh_menu", "blah", payload)
+                  sent = sent + 1
+            end
+
+            if syncPos <= #syncQueue then
+                  tickToggle = not tickToggle
+                  syncRunner:beginAnimation("enh_sync_tick", 60)
+                  syncRunner:setAlpha(tickToggle and 0.002 or 0.001)
+            else
+                  syncActive = false
+                  syncQueue = {}
+                  syncPos = 1
+            end
+      end
+
+      syncRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            PumpSyncQueue()
+      end)
+
+      local function QueueClientSettingsSync()
+            syncQueue = {}
+            syncPos = 1
+
+            local prefs = 0
+            if Engine[@"getdvarint"]("shield_enh_DamageNumbers") == 1 then prefs = prefs + 8 end
+            if Engine[@"getdvarint"]("shield_enh_HealthBars") == 1 then prefs = prefs + 16 end
+            local tipsVal = Engine[@"getdvarint"]("shield_enh_TipsChat")
+            if tipsVal == nil or tipsVal ~= 0 then
+                  prefs = prefs + 32
+            end
+            syncQueue[#syncQueue + 1] = 1000 + prefs
+
+            local prefs2 = 0
+            if Engine[@"getdvarint"]("shield_enh_DropWeapons") == 1 then prefs2 = prefs2 + 1 end
+            if Engine[@"getdvarint"]("shield_enh_second_grenade") == 1 then prefs2 = prefs2 + 2 end
+            syncQueue[#syncQueue + 1] = 1800 + prefs2
+
+            syncActive = true
+            PumpSyncQueue()
+      end
+
+      hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function( model )
+            if CoD.ModelUtility.IsParamModelEqualToHashString(model, @"notify_boss_ui") then
+                  local scriptData = CoD.GetScriptNotifyData(model)
+                  if scriptData == nil then
+                        return
+                  end
+                  local op = tonumber(scriptData[1])
+                  if op == 101 then
+                        QueueClientSettingsSync()
+                  elseif op == 102 then
+                        local flags = tonumber(scriptData[2]) or 0
+                        CoD.EnhHostDirectedMode    = (math.floor(flags / 1) % 2 == 1)
+                        CoD.EnhHostBoxPatch        = (math.floor(flags / 2) % 2 == 1)
+                        CoD.EnhHostSuperPerks      = (math.floor(flags / 4) % 2 == 1)
+                        CoD.EnhHostClassicMode     = (math.floor(flags / 8) % 2 == 1)
+                        CoD.EnhHostClassicLoadouts = (math.floor(flags / 16) % 2 == 1)
+                        if CoD.EnhHostSuperPerks and not hud.EnhSuperPerksApplied and CoD.ApplySuperPerks and ExtraPerks and PerksLogic then
+                              hud.EnhSuperPerksApplied = true
+                              CoD.ApplySuperPerks(hud, controller, ExtraPerks, PerksLogic)
+                        end
+                  end
+            end
+      end)
+
+      local initRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      initRunner:setAlpha(0.002)
+      hud:addElement(initRunner)
+      initRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            QueueClientSettingsSync()
+            initRunner:close()
+      end)
+      initRunner:beginAnimation("enh_init_sync", 500)
+      initRunner:setAlpha(0.001)
+end

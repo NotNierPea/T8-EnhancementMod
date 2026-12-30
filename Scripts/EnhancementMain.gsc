@@ -197,6 +197,7 @@ Init()
     thread MorePlayersPatches();
     thread AltHUD();
     thread DirectedMode();
+    thread ClientSettingsSyncInit();
 }
 
 PostInit() 
@@ -262,8 +263,7 @@ Setup()
     foreach(player in level.players) {
         player iPrintLn("^1Zombies Enhancement Mod Loaded!, Made by Pea");
 
-        // if host has tips on
-        if (GetDvarInt(#"shield_enh_TipsChat", 1)) {
+        if (player EnhPlayerWantsTipsChat()) {
             player iPrintLn("^2Commands: /save (Saves a match), /thr (Third Person), /rmp (Rampage Mode), /cm <camo_id> (Changes Camo)");
             player iPrintLn("^3Binds: To ping an location, Hold [{+speed_throw}] and press [{+switchseat}]");
         }
