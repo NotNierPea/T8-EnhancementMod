@@ -92,6 +92,14 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/front/PerkaMenu",
+            "path": "Lua\\Frontend\\PerkaMenu.luac",
+            "hooks_post": [
+                "x64:4ed0bcba9d999e0f"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/front/Slider",
             "path": "Lua\\Frontend\\Slider.luac",
             "hooks_post": [

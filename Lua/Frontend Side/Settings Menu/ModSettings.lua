@@ -791,6 +791,39 @@ CoD.ShieldEnhModMenu_SafeAreaFront.new = function ( f1_arg0, f1_arg1, f1_arg2, f
 	end, false )
 
 	Search_Settings.id = "Search_Settings"
+
+	local Perka_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760 + 800, 300 - 760 + 800, 0.5, 0.5, 200, 250 )
+
+	Perka_Settings.MiddleText:setTTF( "notosans_bold" )
+	Perka_Settings.MiddleText:setText("Perkaholic Perks")
+
+	Perka_Settings.MiddleTextFocus:setText("Perkaholic Perks")
+	Perka_Settings.MiddleTextFocus:setTTF( "notosans_bold" )
+
+	Perka_Settings:linkToElementModel( self, nil, false, function ( model )
+		Perka_Settings:setModel( model, f1_arg1 )
+	end )
+	self:addElement( Perka_Settings )
+	self.Perka_Settings = Perka_Settings
+
+	f1_arg0:AddButtonCallbackFunction( Perka_Settings, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		PlaySoundAlias( "uin_paint_image_flip_toggle" )
+		CoD.EnhModPrintInfo("Perka_Settings")
+
+		OpenOverlay( self, "Shield_Enh_PerkaMenu", controller )
+	end, function ( element, menu, controller )
+		if IsGamepad( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/join", nil, "ui_confirm" )
+			return true
+		elseif IsMouseOrKeyboard( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"hash_0", nil, "ui_confirm" )
+			return false
+		else
+			return false
+		end
+	end, false )
+
+	Perka_Settings.id = "Perka_Settings"
 	
 	LoadSaveFileButton.id = "LoadSaveFileButton"
 	ShieldSettingsTabs.id = "ShieldSettingsTabs"
@@ -821,6 +854,9 @@ CoD.ShieldEnhModMenu_SafeAreaFront.__onClose = function ( f8_arg0 )
 	f8_arg0.Game_Settings:close()
 	f8_arg0.Challs_Settings:close()
 	f8_arg0.Online_Settings:close()
+	if f8_arg0.Perka_Settings then
+		f8_arg0.Perka_Settings:close()
+	end
 
 	f8_arg0.HeaderPixelGridTiledBackingL:close()
 	f8_arg0.HeaderPixelGridTiledBackingR:close()
