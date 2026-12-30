@@ -624,6 +624,56 @@
         },
         {
             "type": "localizeentry",
+            "name": "shield/directed_forcespawn_ix",
+            "value": "IX: Force Gladiator Spawn"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_ix_desc",
+            "value": "Force-spawns a Gladiator Destroyer during the Wood step in IX Directed Mode if none are alive."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_voyage",
+            "value": "Voyage: Force Stoker Spawn"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_voyage_desc",
+            "value": "Force-spawns a Stoker during the Kraken Key step in Voyage of Despair Directed Mode."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_blood",
+            "value": "Blood: Force Brutus Spawn"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_blood_desc",
+            "value": "Force-spawns Brutus during the Warden's House hidden wall step in Blood of the Dead Directed Mode."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_dotn",
+            "value": "DOTN: Force Werewolf & Nosferatu Spawns"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_dotn_desc",
+            "value": "Force-spawns Werewolves (for Chaos Theory & Forest trial) and Nosferatus (for Bile) in Dead of the Night Directed Mode."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_ao",
+            "value": "Alpha Omega: Force Nova Crawler Spawns"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/directed_forcespawn_ao_desc",
+            "value": "Force-spawns a Ranged Nova Crawler during the Server step and speeds up the Nova 6 escort crawler spawn timer in Alpha Omega Directed Mode."
+        },
+        {
+            "type": "localizeentry",
             "name": "shield/ee_alwaysenabled",
             "value": "Main Quest Always Enabled"
         },

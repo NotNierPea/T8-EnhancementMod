@@ -554,86 +554,128 @@ VoyageDirectedMode()
     if (!b_any_has_kraken)
     {
         level thread Directed_SetObjective(4);
-            
-        while(true)
-        {
-            ai_stoker = [[ @zm_ai_stoker<scripts\zm\ai\zm_ai_stoker.gsc>::spawn_single ]](true);
-            wait 1;
-            if (isdefined(ai_stoker))
-            {
-                ai_stoker thread directed_add_new_objective(#"enh_objective", 1, #"death", ai_stoker, #"death");
-                ai_stoker waittill(#"death");
 
-                key_spawned = true;
-                counter = 0;
-                while(!isdefined(level.var_86d6efbf))
+        b_got_kraken = false;
+        if (GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_Voyage", 0))
+        {
+            while(true)
+            {
+                ai_stoker = [[ @zm_ai_stoker<scripts\zm\ai\zm_ai_stoker.gsc>::spawn_single ]](true);
+                wait 1;
+                if (isdefined(ai_stoker))
+                {
+                    ai_stoker thread directed_add_new_objective(#"enh_objective", 1, #"death", ai_stoker, #"death");
+                    ai_stoker waittill(#"death");
+
+                    key_spawned = true;
+                    counter = 0;
+                    while(!isdefined(level.var_86d6efbf))
+                    {
+                        wait 1;
+                        counter++;
+
+                        if (counter > 2)
+                        {
+                            key_spawned = false;
+                            break;
+                        }
+                    }
+
+                    if (!key_spawned)
+                        continue;
+
+                    level.var_86d6efbf thread directed_add_new_objective(#"enh_objective", 1, #"death", level.var_86d6efbf, #"death");
+                    level.var_86d6efbf waittill(#"death");
+                    break;
+                }
+                else
                 {
                     wait 1;
-                    counter++;
-
-                    if (counter > 2)
+                }
+            }
+        }
+        else
+        {
+            while(!isdefined(level.var_86d6efbf))
+            {
+                foreach(player in level.players)
+                {
+                    if (player hasWeapon(getweapon(#"ww_tricannon_t8")) || player hasWeapon(getweapon(#"ww_tricannon_earth_t8")) || player hasWeapon(getweapon(#"ww_tricannon_fire_t8")) || player hasWeapon(getweapon(#"ww_tricannon_water_t8")) || player hasWeapon(getweapon(#"ww_tricannon_air_t8")) ||
+                        player hasWeapon(getweapon(#"ww_tricannon_t8_upgraded")) || player hasWeapon(getweapon(#"ww_tricannon_earth_t8_upgraded")) || player hasWeapon(getweapon(#"ww_tricannon_fire_t8_upgraded")) || player hasWeapon(getweapon(#"ww_tricannon_water_t8_upgraded")) || player hasWeapon(getweapon(#"ww_tricannon_air_t8_upgraded")))
                     {
-                        key_spawned = false;
+                        b_got_kraken = true;
                         break;
                     }
                 }
-
-                if (!key_spawned)
-                    continue;
-
-                level.var_86d6efbf thread directed_add_new_objective(#"enh_objective", 1, #"death", level.var_86d6efbf, #"death");
-                level.var_86d6efbf waittill(#"death");
-                break;
-            }
-            else
-            {
-                wait 1;
-            }
-        }
-
-        wait 0.5;
-
-        // all chests
-        level thread Directed_SetObjective(5);
-        level.var_f9f50915.mdl_chest thread directed_add_new_objective(#"enh_objective", 1, #"death", level.var_f9f50915, #"trigger_activated");
-        level.var_f9f50915 waittill(#"trigger_activated");
-
-        wait 0.5;
-
-        while(true)
-        {
-            level.stop_box_counter = false;
-            level.var_f9f50915.mdl_chest thread directed_add_new_objective(#"enh_objective", 1, #"death", level, #"stop_box_counter");
-            level thread Directed_SetObjective(6 + level.var_e2ce1fe1);
-            level thread Directed_ChestObjectiveCounter();
-
-            while(true)
-            {
-                if (level.stop_box_counter)
-                {
-                    level thread Directed_UpdateObjective(10 * (level.var_e2ce1fe1 + 1));
-                    level notify(#"stop_box_counter");
-                    level.stop_box_counter = false;
+                if (b_got_kraken)
                     break;
+
+                a_stokers = getaiarchetypearray(#"stoker");
+                foreach(stoker in a_stokers)
+                {
+                    if (isdefined(stoker) && isalive(stoker) && !isdefined(stoker.directed_marked))
+                    {
+                        stoker.directed_marked = true;
+                        stoker thread directed_add_new_objective(#"enh_objective", 1, #"death", stoker, #"death");
+                    }
                 }
 
-                level thread Directed_UpdateObjective(level.n_kill_count);
                 wait 0.5;
             }
 
-            wait 6;
-
-            if (level.var_e2ce1fe1 == 3)
-                break;
+            if (!b_got_kraken && isdefined(level.var_86d6efbf))
+            {
+                level.var_86d6efbf thread directed_add_new_objective(#"enh_objective", 1, #"death", level.var_86d6efbf, #"death");
+                level.var_86d6efbf waittill(#"death");
+            }
         }
-        
-        wait 5;
-        
-        level thread Directed_SetObjective(9);
-        wonder_loc = getent(level.var_f3abf34a.target, "targetname");
-        fake_model = util::spawn_model(#"tag_origin", wonder_loc.origin, wonder_loc.angles);
-        fake_model thread directed_add_new_objective(#"enh_objective", 1, #"death", wonder_loc, #"death");
-        level waittill(#"hash_2889330d50a4cc38");
+
+        if (!b_got_kraken)
+        {
+            wait 0.5;
+
+            // all chests
+            level thread Directed_SetObjective(5);
+            level.var_f9f50915.mdl_chest thread directed_add_new_objective(#"enh_objective", 1, #"death", level.var_f9f50915, #"trigger_activated");
+            level.var_f9f50915 waittill(#"trigger_activated");
+
+            wait 0.5;
+
+            while(true)
+            {
+                level.stop_box_counter = false;
+                level.var_f9f50915.mdl_chest thread directed_add_new_objective(#"enh_objective", 1, #"death", level, #"stop_box_counter");
+                level thread Directed_SetObjective(6 + level.var_e2ce1fe1);
+                level thread Directed_ChestObjectiveCounter();
+
+                while(true)
+                {
+                    if (level.stop_box_counter)
+                    {
+                        level thread Directed_UpdateObjective(10 * (level.var_e2ce1fe1 + 1));
+                        level notify(#"stop_box_counter");
+                        level.stop_box_counter = false;
+                        break;
+                    }
+
+                    level thread Directed_UpdateObjective(level.n_kill_count);
+                    wait 0.5;
+                }
+
+                wait 6;
+
+                if (level.var_e2ce1fe1 == 3)
+                    break;
+            }
+            
+            wait 5;
+            
+            level thread Directed_SetObjective(9);
+            wonder_loc = getent(level.var_f3abf34a.target, "targetname");
+            fake_model = util::spawn_model(#"tag_origin", wonder_loc.origin, wonder_loc.angles);
+            fake_model thread directed_add_new_objective(#"enh_objective", 1, #"death", wonder_loc, #"death");
+            level waittill(#"hash_2889330d50a4cc38");
+        }
     }
 
     // Kit

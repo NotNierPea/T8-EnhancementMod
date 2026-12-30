@@ -131,7 +131,7 @@ SpawnGlads()
                 destroyes++;
         }
 
-        if (destroyes == 0)
+        if (destroyes == 0 && GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_IX", 0))
         {
             glad = [[ @zombie_gladiator_util<scripts\zm_common\util\ai_gladiator_util.gsc>::function_69f309b ]](1, "ranged", undefined, 1);
             wait 1;

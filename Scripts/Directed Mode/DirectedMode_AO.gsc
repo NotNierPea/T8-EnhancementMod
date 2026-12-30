@@ -11,7 +11,7 @@ detour zm_white_toast<scripts\zm\zm_white_toast.gsc>::function_3b0da1a8(str_hint
 // nova 6 crawler spawns sooner
 detour zm_white_main_quest<scripts\zm\zm_white_main_quest.gsc>::function_777fb794()
 {
-    if (!GetDvarInt(#"shield_enh_DirectedMode", 0) || BO4GetMap() != "AO")
+    if (!GetDvarInt(#"shield_enh_DirectedMode", 0) || !GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_AO", 0) || BO4GetMap() != "AO")
     {
         level [[ @zm_white_main_quest<scripts\zm\zm_white_main_quest.gsc>::function_777fb794 ]]();
         return;
@@ -501,6 +501,9 @@ AO_RangedCrawlers()
 // spawn a spitter
 AO_RangedHelper()
 {
+    if (!GetDvarInt(#"shield_enh_DirectedMode_ForceSpawn_AO", 0))
+        return;
+
     level endon(#"end_game", #"hash_67b3ecdd6e33f06b");
     level.ao_ranged_helper = 1;
     e_server = getent("moss_drive", "targetname");

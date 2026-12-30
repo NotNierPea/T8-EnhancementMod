@@ -68,8 +68,13 @@ local SETTINGS = {
         { name = @"shield/mainquest_continue",   desc = @"shield/mainquest_continue_desc",   dvar = "shield_enh_MainQuestContinue",    choices = "toggle" },
     },
     Directed = {
-        { name = @"shield/directed_mode",          desc = @"shield/directed_mode_desc",          dvar = "shield_enh_DirectedMode",          choices = "toggle" },
-        { name = @"shield/directed_mode_roundcap", desc = @"shield/directed_mode_roundcap_desc", dvar = "shield_enh_DirectedMode_RoundCap", choices = "toggle", json_default = true },
+        { name = @"shield/directed_mode",              desc = @"shield/directed_mode_desc",              dvar = "shield_enh_DirectedMode",                  choices = "toggle" },
+        { name = @"shield/directed_mode_roundcap",     desc = @"shield/directed_mode_roundcap_desc",     dvar = "shield_enh_DirectedMode_RoundCap",         choices = "toggle", json_default = true },
+        { name = @"shield/directed_forcespawn_ix",     desc = @"shield/directed_forcespawn_ix_desc",     dvar = "shield_enh_DirectedMode_ForceSpawn_IX",     choices = "toggle" },
+        { name = @"shield/directed_forcespawn_voyage", desc = @"shield/directed_forcespawn_voyage_desc", dvar = "shield_enh_DirectedMode_ForceSpawn_Voyage", choices = "toggle" },
+        { name = @"shield/directed_forcespawn_blood",  desc = @"shield/directed_forcespawn_blood_desc",  dvar = "shield_enh_DirectedMode_ForceSpawn_Blood",  choices = "toggle" },
+        { name = @"shield/directed_forcespawn_dotn",   desc = @"shield/directed_forcespawn_dotn_desc",   dvar = "shield_enh_DirectedMode_ForceSpawn_DOTN",   choices = "toggle" },
+        { name = @"shield/directed_forcespawn_ao",     desc = @"shield/directed_forcespawn_ao_desc",     dvar = "shield_enh_DirectedMode_ForceSpawn_AO",     choices = "toggle" },
     },
     Challenges = {
         --{ name = @"shield/variators",        desc = @"shield/variators_desc",        dvar = "shield_enh_Variators",      choices = "toggle" },
