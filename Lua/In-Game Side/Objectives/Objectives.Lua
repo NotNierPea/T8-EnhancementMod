@@ -141,7 +141,7 @@ CoD.ObjectivesReload = function()
                   if ping_step == 1 then
                         bo7_ping:beginAnimation(1)
                         bo7_ping:setScale(0.9, 0.9)
-                        bo7_ping:setAlpha(0.8 * (self.bo7_icon_alpha or 1))
+                        bo7_ping:setAlpha(0.8)
                   elseif ping_step == 2 then
                         bo7_ping:beginAnimation(1100)
                         bo7_ping:setScale(1.7, 1.7)
@@ -336,28 +336,6 @@ CoD.ObjectivesReload = function()
                                     else
                                           self:setAlpha(1)
                                     end
-                              elseif scriptData[4] ~= nil then
-                                    local iconAlpha = math.max(0, math.min(1, scriptData[4] / 100))
-                                    local labelAlpha = iconAlpha
-                                    if scriptData[5] ~= nil then
-                                          labelAlpha = math.max(0, math.min(1, scriptData[5] / 100))
-                                    end
-
-                                    local IsOff = CoD.ModelUtility.IsSelfModelValueTrue( self, f1_arg1, "isOffscreen" )
-                                    if IsOff then
-                                          iconAlpha = math.max(iconAlpha, 0.35)
-                                          labelAlpha = math.max(labelAlpha, 0.35)
-                                    end
-
-                                    self.bo7_icon_alpha = iconAlpha
-                                    self:setAlpha(1)
-                                    self.ping_image:setAlpha(iconAlpha)
-                                    self.bo7_dist:setAlpha(labelAlpha)
-                                    self.bo7_dist_shadow:setAlpha(labelAlpha * 0.6)
-                                    self.hint_objective:setAlpha(labelAlpha)
-                                    if iconAlpha <= 0.05 then
-                                          self.bo7_ping:setAlpha(0)
-                                    end
                               else
                                     self:setAlpha(1)
                               end
@@ -431,12 +409,10 @@ CoD.ObjectivesReload = function()
 
                               -- bo7 marker
                               self.WaypointText:setAlpha(0)
-                              self.bo7_icon_alpha = 1
                               self.bo7_dist:setAlpha(1)
                               self.bo7_dist_shadow:setAlpha(0.6)
                               self.ping_image:setRGB( 1, 1, 1 )
                               self.ping_image:setAlpha(1)
-                              self.hint_objective:setAlpha(1)
                               self.ping_image:setImage(RegisterImage(DirectedImages[ImageID] or DirectedImages[1]))
                               if not self.bo7_pinging then
                                     self.bo7_pinging = true
@@ -459,13 +435,10 @@ CoD.ObjectivesReload = function()
                         else 
                               self:setAlpha(0)
                               self.DamageText:setText("")
-                              self.bo7_icon_alpha = 0
                               self.bo7_pinging = false
                               self.bo7_ping:setAlpha(0)
                               self.bo7_dist:setAlpha(0)
                               self.bo7_dist_shadow:setAlpha(0)
-                              self.ping_image:setAlpha(0)
-                              self.hint_objective:setAlpha(0)
                         end
                         end
                   end

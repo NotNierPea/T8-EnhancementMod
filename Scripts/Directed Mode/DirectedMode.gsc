@@ -211,49 +211,7 @@ directed_objective_visable()
 
     while(true)
     {
-        if (isdefined(self.o_n_obj_id) && isdefined(level.players))
-        {
-            foreach(player in level.players)
-            {
-                if (!isdefined(player))
-                    continue;
-
-                dist = distance(player.origin, self.origin);
-
-                if (dist >= 480)
-                {
-                    icon_f = 1.0;
-                    label_f = 1.0;
-                }
-                else if (dist > 100)
-                {
-                    t = (dist - 100.0) / 380.0;
-                    icon_f = t;
-                    label_f = 0.3 + (0.7 * t);
-                }
-                else
-                {
-                    icon_f = 0.0;
-                    label_f = 0.15 + (0.15 * (dist / 100.0));
-                }
-
-                if (dist < 1500 && player AdsButtonPressed() && player util::is_looking_at(self.origin, 0.94, false))
-                {
-                    icon_f = 0.0;
-                    label_f = 0.0;
-                }
-                else if (dist < 700 && player util::is_looking_at(self.origin, 0.985, false))
-                {
-                    icon_f = icon_f * 0.2;
-                    label_f = label_f * 0.4;
-                }
-
-                icon_alpha = int(math::clamp(icon_f * 100.0, 0, 100));
-                label_alpha = int(math::clamp(label_f * 100.0, 0, 100));
-
-                player LUINotifyEvent(#"enhancement_objective_visibility", 5, self.o_n_obj_id, 1, 1, icon_alpha, label_alpha);
-            }
-        }
+        LUINotifyEvent(#"enhancement_objective_visibility", 3, self.o_n_obj_id, 1, 1);
         util::wait_network_frame(1);
     }
 }
