@@ -1721,9 +1721,11 @@ CoD.ApplyBO3Hud = function ( hud, controller )
 	Rounds:setLeftRight( 0, 0, -32 * K, 192 * K )
 	Rounds:setTopBottom( 1, 1, -174 * K, 18 * K )
 	Rounds:setScale( 0.8 * SIZE, 0.8 * SIZE )
+	-- the directed mode's round cap: in the gap between the portrait and the rounds, which moves with the size
 	if Rounds.DirectedText then
-		Rounds.DirectedText:setTopBottom( 0, 0, 30, 70 )
-		Rounds.DirectedBackground:setTopBottom( 0, 0, 20, 70 )
+		local top = 216 * SIZE - 160
+		Rounds.DirectedText:setTopBottom( 0, 0, top + 10, top + 50 )
+		Rounds.DirectedBackground:setTopBottom( 0, 0, top, top + 50 )
 	end
 
 	-- the points that fly off the scores
