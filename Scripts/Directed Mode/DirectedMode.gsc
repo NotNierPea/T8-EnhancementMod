@@ -265,7 +265,7 @@ Directed_HighlightCollectibles()
                 if (!isdefined(e_mdl.enh_outline_active))
                 {
                     e_mdl.enh_outline_active = true;
-                    e_mdl clientfield::set("highlight_shit", 1);
+                    e_mdl clientfield::set("highlight_shit", 2);
                 }
             }
         }
@@ -280,7 +280,7 @@ Directed_HighlightCollectibles()
                 if (!isdefined(e_dyn.enh_outline_active))
                 {
                     e_dyn.enh_outline_active = true;
-                    e_dyn clientfield::set("highlight_shit", 1);
+                    e_dyn clientfield::set("highlight_shit", 2);
                 }
             }
         }
