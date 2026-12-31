@@ -6,7 +6,7 @@
     "waypointShowDistance": true,
     "waypointHideArrow": true,
     "waypointClamp": true,
-    "waypointFadeWhenTargeted": false,
+    "waypointFadeWhenTargeted": true,
     "waypointFadeWhenInCombat": false,
     "waypointShowDistanceWhenFar": false,
     "waypointShowDistanceWhenFarDist": 0,

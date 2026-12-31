@@ -1,6 +1,6 @@
 T8WeaponsDrops()
 {
-    clientfield::register("scriptmover", "highlight_shit", 1, 1, "int");
+    clientfield::register("scriptmover", "highlight_shit", 1, 2, "int");
 
     if(!GetDvarInt(#"shield_enh_DropWeapons", 0))
         return;

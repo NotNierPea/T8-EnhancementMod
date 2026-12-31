@@ -86,6 +86,9 @@ DirectedMode()
     level flag::wait_till("all_players_spawned");
     level flag::wait_till("initial_blackscreen_passed");
 
+    // outline buildable parts
+    level thread Directed_HighlightCollectibles();
+
     level thread Directed_SetRoundCap(1);
     level thread Directed_SetObjective(0);
 
@@ -210,5 +213,78 @@ directed_objective_visable()
     {
         LUINotifyEvent(#"enhancement_objective_visibility", 3, self.o_n_obj_id, 1, 1);
         util::wait_network_frame(1);
+    }
+}
+
+Directed_HighlightCollectibles()
+{
+    level endon(#"end_game", #"game_ended");
+
+    while(true)
+    {
+        a_items = getitemarray();
+
+        foreach(item in a_items)
+        {
+            if (!isdefined(item) || !isdefined(item.item) || !isdefined(item.item.name))
+                continue;
+
+            if (isdefined(item.saved_picked))
+            {
+                if (isdefined(item.enh_outline_active))
+                {
+                    item clientfield::set("highlight_item", 0);
+                    item.enh_outline_active = undefined;
+                }
+                continue;
+            }
+
+            if (item.origin == (0, 0, 0) || item.origin[2] < -4000)
+                continue;
+
+            // ix acid trap piece before challenge
+            if (isdefined(level.var_b56b2097) && item == level.var_b56b2097 && level flag::exists("challenge_trap_piece_spawned") && !level flag::get("challenge_trap_piece_spawned"))
+                continue;
+
+            if (!isdefined(item.enh_outline_active))
+            {
+                item.enh_outline_active = true;
+                item clientfield::set("highlight_item", 2);
+            }
+        }
+
+        // custom script_model drops
+        if (BO4GetMap() == "Dead" && isdefined(level.var_4f17d729) && isarray(level.var_4f17d729))
+        {
+            foreach(s_core in level.var_4f17d729)
+            {
+                if (!isdefined(s_core) || !isdefined(s_core.mdl))
+                    continue;
+
+                e_mdl = s_core.mdl;
+                if (!isdefined(e_mdl.enh_outline_active))
+                {
+                    e_mdl.enh_outline_active = true;
+                    e_mdl clientfield::set("highlight_shit", 2);
+                }
+            }
+        }
+        else if (BO4GetMap() == "Tag")
+        {
+            a_dyn = getentarray("dynamite_item_drop", "targetname");
+            foreach(e_dyn in a_dyn)
+            {
+                if (!isdefined(e_dyn))
+                    continue;
+
+                if (!isdefined(e_dyn.enh_outline_active))
+                {
+                    e_dyn.enh_outline_active = true;
+                    e_dyn clientfield::set("highlight_shit", 2);
+                }
+            }
+        }
+
+        wait 1;
     }
 }
