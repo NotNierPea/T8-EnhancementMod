@@ -148,3 +148,104 @@ CoD.ArrayRemove = function(array, item)
       end
       return false
 end
+
+------------------------
+-- Per-Player AAE Co-Op Settings Sync
+------------------------
+
+CoD.SetupEnhAAESync = function( hud, controller )
+      if hud == nil or hud.EnhAAESyncSetup then
+            return
+      end
+      hud.EnhAAESyncSetup = true
+
+      local syncQueue = {}
+      local syncPos = 1
+      local syncActive = false
+      local tickToggle = false
+
+      local syncRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      syncRunner:setAlpha(0.001)
+      hud:addElement(syncRunner)
+      hud.EnhAAESyncRunner = syncRunner
+
+      local function PumpSyncQueue()
+            if not syncActive then
+                  return
+            end
+            local ctrl = Engine[@"getprimarycontroller"]()
+            local sent = 0
+            while syncPos <= #syncQueue and sent < 4 do
+                  local payload = syncQueue[syncPos]
+                  syncPos = syncPos + 1
+                  CoD.BaseUtility.SendCustomMenuResponse(ctrl, "shield_enh_menu", "blah", payload)
+                  sent = sent + 1
+            end
+
+            if syncPos <= #syncQueue then
+                  tickToggle = not tickToggle
+                  syncRunner:beginAnimation("enh_aae_sync_tick", 60)
+                  syncRunner:setAlpha(tickToggle and 0.002 or 0.001)
+            else
+                  syncActive = false
+                  syncQueue = {}
+                  syncPos = 1
+            end
+      end
+
+      syncRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            PumpSyncQueue()
+      end)
+
+      local function QueueAAESync()
+            syncQueue = {}
+            syncPos = 1
+
+            local prefs2 = 0
+            if Engine[@"getdvarint"]("shield_enh_aae_DisconnectRestore") == 1 then prefs2 = prefs2 + 4 end
+            if Engine[@"getdvarint"]("shield_enh_aae_PointDrop") == 1 then prefs2 = prefs2 + 8 end
+            if Engine[@"getdvarint"]("shield_enh_aae_WeaponTrade") == 1 then prefs2 = prefs2 + 16 end
+            if Engine[@"getdvarint"]("shield_enh_aae_PerkRefund") == 1 then prefs2 = prefs2 + 32 end
+            if Engine[@"getdvarint"]("shield_enh_aae_ActionFeed") == 1 then prefs2 = prefs2 + 64 end
+            syncQueue[#syncQueue + 1] = 1800 + prefs2
+
+            local prefs3 = 0
+            if Engine[@"getdvarint"]("shield_enh_aae_Gambler") == 1 then prefs3 = prefs3 + 1 end
+            if Engine[@"getdvarint"]("shield_enh_aae_GriefRocket") == 1 then prefs3 = prefs3 + 2 end
+            if Engine[@"getdvarint"]("shield_enh_aae_ExtraCmds") == 1 then prefs3 = prefs3 + 4 end
+            if Engine[@"getdvarint"]("shield_enh_aae_EERewards") == 1 then prefs3 = prefs3 + 8 end
+            if Engine[@"getdvarint"]("shield_enh_aae_WeaponLocker") == 1 then prefs3 = prefs3 + 16 end
+            syncQueue[#syncQueue + 1] = 1930 + prefs3
+
+            syncActive = true
+            PumpSyncQueue()
+      end
+
+      hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function( model )
+            if CoD.ModelUtility.IsParamModelEqualToHashString(model, @"notify_boss_ui") then
+                  local scriptData = CoD.GetScriptNotifyData(model)
+                  if scriptData == nil then
+                        return
+                  end
+                  if tonumber(scriptData[1]) == 101 then
+                        QueueAAESync()
+                  end
+            end
+      end)
+
+      local initRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      initRunner:setAlpha(0.002)
+      hud:addElement(initRunner)
+      initRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            QueueAAESync()
+            initRunner:close()
+      end)
+      initRunner:beginAnimation("enh_aae_init_sync", 500)
+      initRunner:setAlpha(0.001)
+end

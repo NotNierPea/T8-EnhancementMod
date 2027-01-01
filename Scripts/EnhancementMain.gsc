@@ -197,6 +197,10 @@ Init()
     thread MorePlayersPatches();
     thread AltHUD();
     thread DirectedMode();
+    thread AAE_CoreQoL_Init();
+    thread AAE_Modes_Init();
+    thread AAE_Utilities_Init();
+    thread AAE_SyncInit();
 }
 
 PostInit() 
@@ -237,6 +241,9 @@ Setup()
     thread SecondaryEquipment();
     thread PowerUpsTimer();
     thread ZombiesAtOnceInit();
+    thread AAE_CoreQoL_Setup();
+    thread AAE_Modes_Setup();
+    thread AAE_Utilities_Setup();
 
     // moved, not really related to classic lol
     thread ClassicMode_ElixirGum();

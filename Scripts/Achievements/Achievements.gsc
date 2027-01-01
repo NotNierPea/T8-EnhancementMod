@@ -9,6 +9,7 @@ detour zm_stats<scripts\zm_common\zm_stats.gsc>::set_match_stat(stat_name, value
 
     if (stat_name == #"main_quest_completed")
     {
+        level thread AAE_OnMainQuestCompleted();
         foreach(player in level.players)
         {
             player thread CheckAchivs(player);

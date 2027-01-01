@@ -624,6 +624,291 @@
         },
         {
             "type": "localizeentry",
+            "name": "shield/aae_dc_restore",
+            "value": "Disconnect & Rejoin Restore"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_dc_restore_desc",
+            "value": "Host saves a disconnected player's weapons, perks, and points and restores them automatically upon rejoining."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_point_drop",
+            "value": "Drop Points for Friends"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_point_drop_desc",
+            "value": "Drop 1,000 points (costs 1,010 pts) as a glowing pickup for teammates via /points in chat or holding Crouch + Melee."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_weapon_trade",
+            "value": "Weapon Trading"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_weapon_trade_desc",
+            "value": "Swap your held primary weapon with a nearby teammate by both typing /trade in chat within 10 seconds."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_perk_refund",
+            "value": "Perk Remove & Refund"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_perk_refund_desc",
+            "value": "Face a perk altar and hold Interact + Melee (or type /removeperk in chat) to remove a perk and get a 500-point refund."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_last_zmb",
+            "value": "Last Zombie Highlight"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_last_zmb_desc",
+            "value": "Highlights the final remaining zombie of each round through walls with a 3D objective marker."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_auto_revive",
+            "value": "Auto-Revive Options"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_auto_revive_desc",
+            "value": "Automatically revive downed players at round end, and optionally auto-respawn bled-out spectators after 5 minutes."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_autorev_off",
+            "value": "Disabled"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_autorev_round",
+            "value": "Round End"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_autorev_5min",
+            "value": "Round End + 5m Respawn"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_powerup_qol",
+            "value": "Improved Power-Ups & Co-Op Box WW"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_powerup_qol_desc",
+            "value": "Improved Nuke (instant kill + points per kill), Free Perk in drop pool, brief invulnerability drinking perks, OOB teleport rescue, and multiple Box Wonder Weapons."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pickup_points",
+            "value": "Hold ^3[{+activate}]^7 to pick up 1000 Points"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_roamer",
+            "value": "Roamer Mode"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_roamer_desc",
+            "value": "Pauses zombie spawning so you can explore freely; use /nextround (/nr) in chat to advance to the next round"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_roulette",
+            "value": "Weapon Roulette"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_roulette_desc",
+            "value": "Randomizes every player's weapon at the start of each round"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_gungame",
+            "value": "Gun Game"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_gungame_desc",
+            "value": "Progress through 15 weapon tiers by getting kills; taking damage demotes you by one tier"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_snail",
+            "value": "Immortal Snail"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_snail_desc",
+            "value": "One invincible zombie stalks players relentlessly; getting touched by the snail is an instant down"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_gambler",
+            "value": "Gambler Mode"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_gambler_desc",
+            "value": "Type /g or /gamble in chat to spend 1000 Points for a random reward or penalty"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_finish_round",
+            "value": "Finish Round Command"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_finish_round_desc",
+            "value": "Allows players to type /nextround or /nr in chat to clear remaining zombies and start the next round"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_challenge",
+            "value": "Auto-End Challenge"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_challenge_desc",
+            "value": "Automatically ends the match in victory upon reaching the target round (override with /autoend <round>)"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_off",
+            "value": "Disabled"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_10",
+            "value": "Round 10"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_20",
+            "value": "Round 20"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_30",
+            "value": "Round 30"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_end_50",
+            "value": "Round 50"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_grief_rocket",
+            "value": "Grief Rocket Jump"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_grief_rocket_desc",
+            "value": "Explosive and Wonder Weapon splash damage launches you into the air instead of hurting you (tune with /rj <100-1500>)"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_zombie_pace",
+            "value": "Zombie Pace"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_zombie_pace_desc",
+            "value": "Forces faster zombie movement speeds and/or shorter delays between rounds and spawns"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pace_off",
+            "value": "Disabled"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pace_sprint",
+            "value": "Always Sprint"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pace_super",
+            "value": "Super Sprint"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pace_fast",
+            "value": "Fast Round Delays"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_pace_both",
+            "value": "Super Sprint + Fast Delays"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_weapon_locker",
+            "value": "Weapon Locker"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_weapon_locker_desc",
+            "value": "Store and retrieve a weapon across matches via the Weapon Locker in the Pack-a-Punch room."
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_ee_rewards",
+            "value": "EE Milestone Rewards"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_ee_rewards_desc",
+            "value": "Earn persistent rewards as you complete Easter Eggs (1/5/10/15/25 EEs); check progress with /ee"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_action_feed",
+            "value": "Co-Op Action Feed"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_action_feed_desc",
+            "value": "Shows color-coded chat notifications when teammates down, revive, open doors, or grab power-ups"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_extra_cmds",
+            "value": "Expanded Chat Commands"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_extra_cmds_desc",
+            "value": "Enables /s (self-down), /r (instant reload), and /tp <player#> (teleport). Use /? for full command list"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_locker_store",
+            "value": "Hold ^3[{+activate}]^7 to store weapon in Weapon Locker"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_locker_swap",
+            "value": "Hold ^3[{+activate}]^7 to swap with Weapon Locker"
+        },
+        {
+            "type": "localizeentry",
+            "name": "shield/aae_locker_take",
+            "value": "Hold ^3[{+activate}]^7 to retrieve weapon from Weapon Locker"
+        },
+        {
+            "type": "localizeentry",
             "name": "shield/ee_alwaysenabled",
             "value": "Main Quest Always Enabled"
         },

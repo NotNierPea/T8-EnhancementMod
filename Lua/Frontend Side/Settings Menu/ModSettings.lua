@@ -791,6 +791,114 @@ CoD.ShieldEnhModMenu_SafeAreaFront.new = function ( f1_arg0, f1_arg1, f1_arg2, f
 	end, false )
 
 	Search_Settings.id = "Search_Settings"
+
+	local AAE_CoOp_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760 + 1200, 300 - 760 + 1200, 0.5, 0.5, 200, 250 )
+
+	AAE_CoOp_Settings.MiddleText:setTTF( "notosans_bold" )
+	AAE_CoOp_Settings.MiddleText:setText("AAE Co-Op & QoL")
+
+	AAE_CoOp_Settings.MiddleTextFocus:setText("AAE Co-Op & QoL")
+	AAE_CoOp_Settings.MiddleTextFocus:setTTF( "notosans_bold" )
+
+	AAE_CoOp_Settings:linkToElementModel( self, nil, false, function ( model )
+		AAE_CoOp_Settings:setModel( model, f1_arg1 )
+	end )
+	self:addElement( AAE_CoOp_Settings )
+	self.AAE_CoOp_Settings = AAE_CoOp_Settings
+
+	f1_arg0:AddButtonCallbackFunction( AAE_CoOp_Settings, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		PlaySoundAlias( "uin_paint_image_flip_toggle" )
+		CoD.EnhModPrintInfo("AAE_CoOp_Settings")
+
+		Dvar[@"shield_enh_datasource"]:set("AAE Co-Op & QoL")
+		Dvar[@"shield_enh_datasource_get"]:set("AAECoOpSettingsData")
+
+		OpenOverlay( self, "Shield_EnhID_SettingsPopup", controller )
+	end, function ( element, menu, controller )
+		if IsGamepad( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/join", nil, "ui_confirm" )
+			return true
+		elseif IsMouseOrKeyboard( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"hash_0", nil, "ui_confirm" )
+			return false
+		else
+			return false
+		end
+	end, false )
+
+	AAE_CoOp_Settings.id = "AAE_CoOp_Settings"
+
+	local AAE_Modes_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760 + 800, 300 - 760 + 800, 0.5, 0.5, 330, 380 )
+
+	AAE_Modes_Settings.MiddleText:setTTF( "notosans_bold" )
+	AAE_Modes_Settings.MiddleText:setText("AAE Modes & Rounds")
+
+	AAE_Modes_Settings.MiddleTextFocus:setText("AAE Modes & Rounds")
+	AAE_Modes_Settings.MiddleTextFocus:setTTF( "notosans_bold" )
+
+	AAE_Modes_Settings:linkToElementModel( self, nil, false, function ( model )
+		AAE_Modes_Settings:setModel( model, f1_arg1 )
+	end )
+	self:addElement( AAE_Modes_Settings )
+	self.AAE_Modes_Settings = AAE_Modes_Settings
+
+	f1_arg0:AddButtonCallbackFunction( AAE_Modes_Settings, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		PlaySoundAlias( "uin_paint_image_flip_toggle" )
+		CoD.EnhModPrintInfo("AAE_Modes_Settings")
+
+		Dvar[@"shield_enh_datasource"]:set("AAE Modes & Rounds")
+		Dvar[@"shield_enh_datasource_get"]:set("AAEModesSettingsData")
+
+		OpenOverlay( self, "Shield_EnhID_SettingsPopup", controller )
+	end, function ( element, menu, controller )
+		if IsGamepad( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/join", nil, "ui_confirm" )
+			return true
+		elseif IsMouseOrKeyboard( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"hash_0", nil, "ui_confirm" )
+			return false
+		else
+			return false
+		end
+	end, false )
+
+	AAE_Modes_Settings.id = "AAE_Modes_Settings"
+
+	local AAE_Utilities_Settings = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.5, 0.5, 0 - 760 + 1200, 300 - 760 + 1200, 0.5, 0.5, 330, 380 )
+
+	AAE_Utilities_Settings.MiddleText:setTTF( "notosans_bold" )
+	AAE_Utilities_Settings.MiddleText:setText("AAE Utilities")
+
+	AAE_Utilities_Settings.MiddleTextFocus:setText("AAE Utilities")
+	AAE_Utilities_Settings.MiddleTextFocus:setTTF( "notosans_bold" )
+
+	AAE_Utilities_Settings:linkToElementModel( self, nil, false, function ( model )
+		AAE_Utilities_Settings:setModel( model, f1_arg1 )
+	end )
+	self:addElement( AAE_Utilities_Settings )
+	self.AAE_Utilities_Settings = AAE_Utilities_Settings
+
+	f1_arg0:AddButtonCallbackFunction( AAE_Utilities_Settings, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+		PlaySoundAlias( "uin_paint_image_flip_toggle" )
+		CoD.EnhModPrintInfo("AAE_Utilities_Settings")
+
+		Dvar[@"shield_enh_datasource"]:set("AAE Utilities")
+		Dvar[@"shield_enh_datasource_get"]:set("AAEUtilitiesSettingsData")
+
+		OpenOverlay( self, "Shield_EnhID_SettingsPopup", controller )
+	end, function ( element, menu, controller )
+		if IsGamepad( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/join", nil, "ui_confirm" )
+			return true
+		elseif IsMouseOrKeyboard( controller ) then
+			CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"hash_0", nil, "ui_confirm" )
+			return false
+		else
+			return false
+		end
+	end, false )
+
+	AAE_Utilities_Settings.id = "AAE_Utilities_Settings"
 	
 	LoadSaveFileButton.id = "LoadSaveFileButton"
 	ShieldSettingsTabs.id = "ShieldSettingsTabs"
@@ -821,6 +929,15 @@ CoD.ShieldEnhModMenu_SafeAreaFront.__onClose = function ( f8_arg0 )
 	f8_arg0.Game_Settings:close()
 	f8_arg0.Challs_Settings:close()
 	f8_arg0.Online_Settings:close()
+	if f8_arg0.AAE_CoOp_Settings then
+		f8_arg0.AAE_CoOp_Settings:close()
+	end
+	if f8_arg0.AAE_Modes_Settings then
+		f8_arg0.AAE_Modes_Settings:close()
+	end
+	if f8_arg0.AAE_Utilities_Settings then
+		f8_arg0.AAE_Utilities_Settings:close()
+	end
 
 	f8_arg0.HeaderPixelGridTiledBackingL:close()
 	f8_arg0.HeaderPixelGridTiledBackingR:close()
