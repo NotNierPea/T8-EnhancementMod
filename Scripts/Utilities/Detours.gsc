@@ -233,6 +233,16 @@ detour zm_weap_tricannon<scripts\zm\weapons\zm_weap_tricannon.gsc>::function_79f
     return [[ @zm_weap_tricannon<scripts\zm\weapons\zm_weap_tricannon.gsc>::function_79f6f273 ]](params);
 }
 
+// the game's helmet check errors on a mini boss that never had a helmet
+detour zm_weap_katana<scripts\zm\weapons\zm_weap_katana.gsc>::function_af221ee1(params) {
+    if (isdefined(self.zm_ai_category) && self.zm_ai_category == #"miniboss" && !isdefined(self.helmethits))
+    {
+        return;
+    }
+
+    self [[ @zm_weap_katana<scripts\zm\weapons\zm_weap_katana.gsc>::function_af221ee1 ]](params);
+}
+
 detour scoreevents<scripts\core_common\scoreevents_shared.gsc>::processscoreevent(event, player, victim, weapon, var_36f23f1f) {
     scoregiven = 0;
     if (isdefined(level.scoreinfo[event]) && isdefined(level.scoreinfo[event][#"is_deprecated"]) && level.scoreinfo[event][#"is_deprecated"]) {
