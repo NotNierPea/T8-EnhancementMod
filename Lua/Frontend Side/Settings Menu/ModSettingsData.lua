@@ -323,15 +323,27 @@ end, nil, nil, SetupSubscription )
 -- Search
 DataSources.SearchSettingsData = DataSourceHelpers.ListSetup( "SearchSettingsData", function( controller )
     local list = {}
-    local query = string.lower( Dvar[@"shield_search_settings"]:get() or "" )
+    local raw = CoD.EnhSearchQuery
+    if raw == nil or raw == "" then
+        raw = Engine[@"getdvarstring"]("shield_search_settings")
+    end
+    local query = string.lower( raw or "" )
 
-	for _, settings_array in pairs(SETTINGS) do
+	for cat_name, settings_array in pairs(SETTINGS) do
 		for _, setting in ipairs(settings_array) do
-            if not setting.hidden and ( query == "" or
-               string.find( string.lower(Engine[@"localize"](setting.name)), query, 1, true ) or
-               string.find( string.lower(Engine[@"localize"](setting.desc)), query, 1, true ) )
-            then
-                InsertSetting(list, controller, setting)
+            if not setting.hidden then
+                local nameStr = string.lower(tostring(Engine[@"localize"](setting.name) or ""))
+                local descStr = string.lower(tostring(Engine[@"localize"](setting.desc) or ""))
+                local dvarStr = string.lower(tostring(setting.dvar or ""))
+                local catStr  = string.lower(tostring(cat_name or ""))
+                if query == "" or
+                   string.find( nameStr, query, 1, true ) or
+                   string.find( descStr, query, 1, true ) or
+                   string.find( dvarStr, query, 1, true ) or
+                   string.find( catStr, query, 1, true )
+                then
+                    InsertSetting(list, controller, setting)
+                end
             end
         end
     end

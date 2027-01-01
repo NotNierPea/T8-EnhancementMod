@@ -234,6 +234,46 @@ CoD.StartMenuReload = function()
 
             SaveGameButton.id = "SaveGameButton"
 
+            local HudPositionsButton = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.50, 0.50, 584.30, 883.30, 0.50, 0.50, -367.51 + 520, -295.51 + 520 )
+            HudPositionsButton.MiddleText:setTTF( "notosans_bold" )
+            HudPositionsButton.MiddleText:setText("HUD Positions")
+
+            HudPositionsButton.MiddleTextFocus:setText("HUD Positions")
+            HudPositionsButton.MiddleTextFocus:setTTF( "notosans_bold" )
+
+            HudPositionsButton:mergeStateConditions( {
+                  {
+                        stateName = "Locked",
+                        condition = function ( menu, element, event )
+                              return false
+                        end
+                  }
+            } )
+
+            HudPositionsButton:linkToElementModel( self, nil, false, function ( model )
+                  HudPositionsButton:setModel( model, f1_arg1 )
+            end )
+            self:addElement( HudPositionsButton )
+            self.HudPositionsButton = HudPositionsButton
+
+            f1_arg0:AddButtonCallbackFunction( HudPositionsButton, f1_arg0, Enum[@"luibutton"][@"lui_key_xba_pscross"], "ui_confirm", function ( element, menu, controller, model )
+                  PlaySoundAlias( "uin_paint_image_flip_toggle" )
+                  OpenOverlay( self, "Shield_Enh_HudPositionEditor", controller )
+                  return true
+            end, function ( element, menu, controller )
+                  if IsGamepad( controller ) then
+                        CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/select", nil, "ui_confirm" )
+                        return true
+                  elseif IsMouseOrKeyboard( controller ) then
+                        CoD.Menu.SetButtonLabel( menu, Enum[@"luibutton"][@"lui_key_xba_pscross"], @"menu/select", nil, "ui_confirm" )
+                        return false
+                  else
+                        return false
+                  end
+            end, false )
+
+            HudPositionsButton.id = "HudPositionsButton"
+
             local BoxPatchesButton = CoD.DirectorSelectButtonMiniInternal.new( f1_arg0, f1_arg1, 0.50, 0.50, 584.30, 883.30, 0.50, 0.50, -367.51 + 650, -295.51 + 650 )
             BoxPatchesButton.MiddleText:setTTF( "notosans_bold" )
             BoxPatchesButton.MiddleText:setText("Box Patch Settings")
@@ -283,6 +323,7 @@ CoD.StartMenuReload = function()
                   ChangeCharacters:setAlpha(0)
                   CamosButton:setAlpha(0)
                   SaveGameButton:setAlpha(0)
+                  HudPositionsButton:setAlpha(0)
                   BoxPatchesButton:setAlpha(0)
             end
 
@@ -590,6 +631,9 @@ CoD.StartMenuReload = function()
             f27_arg0.DoubleXPIconsLeftAligned:close()
             f27_arg0.ChangeCharacters:close()
             f27_arg0.SaveGameButton:close()
+            if f27_arg0.HudPositionsButton then
+                  f27_arg0.HudPositionsButton:close()
+            end
             f27_arg0.BoxPatchesButton:close()
       end
 end

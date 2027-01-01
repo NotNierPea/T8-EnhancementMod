@@ -59,7 +59,7 @@ CoD.SettingsModListData.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f1_
 	SettingsList.id = "SettingsList"
 
 	-- desc
-	local SettingDescription = LUI.UIText.new( 0.5, 0.5, -300, 250, 0.5, 0.5, 365, 390 )
+	local SettingDescription = LUI.UIText.new( 0.5, 0.5, -263, 263, 0.5, 0.5, 332, 351 )
 
 	SettingDescription:setRGB( ColorSet.T8__OFF__WHITE.r, ColorSet.T8__OFF__WHITE.g, ColorSet.T8__OFF__WHITE.b )
 	SettingDescription:setTTF("notosans_bold")
@@ -120,9 +120,9 @@ LUI.createMenu.Shield_EnhID_SettingsPopup = function ( f1_arg0, f1_arg1 )
 	self:addElement( CommomCenteredPopup )
 	self.CommomCenteredPopup = CommomCenteredPopup
 
-	local SearchBox = CoD.Shield_SearchBox.new( f1_local1, f1_arg1, 0.50, 0.50, -270, 270, 0.50, 0.50, -405, -355 )
+	local SearchBox = CoD.Shield_SearchBox.new( f1_local1, f1_arg0, 0.50, 0.50, -270, 270, 0.50, 0.50, -405, -355 )
 	SearchBox:linkToElementModel( self, nil, false, function ( model )
-		SearchBox:setModel( model, f1_arg1 )
+		SearchBox:setModel( model, f1_arg0 )
 	end )
 	SearchBox.TextBox:setLeftRight(0, 0, 20 + 55, 320 + 55)
 	SearchBox.RankHighlight:setText("^3Search: ")
@@ -131,29 +131,37 @@ LUI.createMenu.Shield_EnhID_SettingsPopup = function ( f1_arg0, f1_arg1 )
 	self.SearchBox = SearchBox
 
 	-- prevent element pool being fucked
-	local SearchBoxModel = Engine[@"getmodel"]( Engine[@"getmodelforcontroller"]( f1_arg1 ), "SearchBox" )
+	local SearchBoxModel = Engine[@"getmodel"]( Engine[@"getmodelforcontroller"]( f1_arg0 ), "SearchBox" )
 
 	if SearchBoxModel == nil then
-		SearchBoxModel = Engine[@"createmodel"]( Engine[@"getmodelforcontroller"]( f1_arg1 ), "SearchBox" )
+		SearchBoxModel = Engine[@"createmodel"]( Engine[@"getmodelforcontroller"]( f1_arg0 ), "SearchBox" )
 	end
 
-	--Engine[@"setdvar"]( "shield_search_settings", "" )
-	SearchBoxModel:set(Engine[@"getdvarstring"]("shield_search_settings"))
+	CoD.EnhSearchQuery = ""
+	Engine[@"setdvar"]( "shield_search_settings", "" )
+	SearchBoxModel:set("")
 
-	CoD.PCUtility.SetupEditControlWithModel( SearchBox, f1_arg1, f1_local1, SearchBoxModel, function ( f331_arg0, f331_arg1, f331_arg2 )
+	CoD.PCUtility.SetupEditControlWithModel( SearchBox, f1_arg0, f1_local1, SearchBoxModel, function ( f331_arg0, f331_arg1, f331_arg2 )
 		if not f331_arg2.canceled and f331_arg2.name == "textbox_editdone" then
-			local NameData = f331_arg0:get()
+			local NameData = f331_arg0:get() or ""
 
 			CoD.EnhModPrintInfo("Search", NameData)
 			PlaySoundAlias( "uin_paint_image_flip_toggle" )
 			
-			Engine[@"setdvar"]("shield_search_settings", NameData)
+			CoD.EnhSearchQuery = NameData
+			Engine[@"setdvar"]("shield_search_settings", CoD.EnhSearchQuery)
 			self.SettingsList.SettingsList:setDataSource("")
 			self.SettingsList.SettingsList:updateDataSource()
 			self.SettingsList.SettingsList:setDataSource("SearchSettingsData")
 			self.SettingsList.SettingsList:updateDataSource()
 		else
+			CoD.EnhSearchQuery = ""
+			Engine[@"setdvar"]("shield_search_settings", "")
 			f331_arg0:set("") -- reset it
+			self.SettingsList.SettingsList:setDataSource("")
+			self.SettingsList.SettingsList:updateDataSource()
+			self.SettingsList.SettingsList:setDataSource("SearchSettingsData")
+			self.SettingsList.SettingsList:updateDataSource()
 		end
 	end )
 
@@ -175,7 +183,7 @@ LUI.createMenu.Shield_EnhID_SettingsPopup = function ( f1_arg0, f1_arg1 )
 		SettingsList:setTopBottom( 0.5, 0.5, -700, 800 )
 		SettingsList.SettingsList:setVerticalCount(7)
 
-		SettingsList.SettingDescription:setTopBottom( 0.5, 0.5, 335 - 25, 360 - 25 )
+		SettingsList.SettingDescription:setTopBottom( 0.5, 0.5, 282, 301 )
 	end
 
 	self.__defaultFocus = SettingsList.SettingsList

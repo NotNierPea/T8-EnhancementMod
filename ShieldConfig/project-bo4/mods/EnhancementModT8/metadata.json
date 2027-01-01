@@ -373,6 +373,14 @@
         },
         {
             "type": "luafile",
+            "name": "ui/enh/game/HudPositionEditor",
+            "path": "Lua\\Game\\HudPositionEditor.luac",
+            "hooks_post": [
+                "x64:27cac000f20ef647"
+            ]
+        },
+        {
+            "type": "luafile",
             "name": "ui/enh/game/Objectives",
             "path": "Lua\\Game\\Objectives.luac",
             "hooks_post": [
