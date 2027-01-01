@@ -148,3 +148,108 @@ CoD.ArrayRemove = function(array, item)
       end
       return false
 end
+
+------------------------
+-- Per-Player Perkaholic Mask & Modifier Sync
+------------------------
+
+CoD.SetupEnhPerkaSync = function( hud, controller )
+      if hud == nil or hud.EnhPerkaSyncSetup then
+            return
+      end
+      hud.EnhPerkaSyncSetup = true
+
+      local syncQueue = {}
+      local syncPos = 1
+      local syncActive = false
+      local tickToggle = false
+
+      local syncRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      syncRunner:setAlpha(0.001)
+      hud:addElement(syncRunner)
+      hud.EnhPerkaSyncRunner = syncRunner
+
+      local function PumpSyncQueue()
+            if not syncActive then
+                  return
+            end
+            local ctrl = Engine[@"getprimarycontroller"]()
+            local sent = 0
+            while syncPos <= #syncQueue and sent < 4 do
+                  local payload = syncQueue[syncPos]
+                  syncPos = syncPos + 1
+                  CoD.BaseUtility.SendCustomMenuResponse(ctrl, "shield_enh_menu", "blah", payload)
+                  sent = sent + 1
+            end
+
+            if syncPos <= #syncQueue then
+                  tickToggle = not tickToggle
+                  syncRunner:beginAnimation("enh_perka_sync_tick", 60)
+                  syncRunner:setAlpha(tickToggle and 0.002 or 0.001)
+            else
+                  syncActive = false
+                  syncQueue = {}
+                  syncPos = 1
+            end
+      end
+
+      syncRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            PumpSyncQueue()
+      end)
+
+      local function QueuePerkaSync()
+            syncQueue = {}
+            syncPos = 1
+
+            local perkaEnabled = (Engine[@"getdvarint"]("shield_enh_Perka") == 1) and 1 or 0
+            syncQueue[#syncQueue + 1] = 1000 + perkaEnabled
+
+            local perkaMask = Engine[@"getdvarint"]("shield_enh_Perka_Mask")
+            if perkaMask == nil then
+                  perkaMask = 131071
+            end
+            if perkaMask < 0 then perkaMask = 0 end
+            local pmLo = perkaMask % 512
+            local pmHi = math.floor(perkaMask / 512) % 256
+            syncQueue[#syncQueue + 1] = 2000 + pmLo
+            syncQueue[#syncQueue + 1] = 2600 + pmHi
+
+            local perkaModMask = Engine[@"getdvarint"]("shield_enh_Perka_ModMask") or 0
+            if perkaModMask < 0 then perkaModMask = 0 end
+            local pmmLo = perkaModMask % 512
+            local pmmHi = math.floor(perkaModMask / 512) % 256
+            syncQueue[#syncQueue + 1] = 3000 + pmmLo
+            syncQueue[#syncQueue + 1] = 3600 + pmmHi
+
+            syncActive = true
+            PumpSyncQueue()
+      end
+
+      hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function( model )
+            if CoD.ModelUtility.IsParamModelEqualToHashString(model, @"notify_boss_ui") then
+                  local scriptData = CoD.GetScriptNotifyData(model)
+                  if scriptData == nil then
+                        return
+                  end
+                  if tonumber(scriptData[1]) == 101 then
+                        QueuePerkaSync()
+                  end
+            end
+      end)
+
+      local initRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      initRunner:setAlpha(0.002)
+      hud:addElement(initRunner)
+      initRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            QueuePerkaSync()
+            initRunner:close()
+      end)
+      initRunner:beginAnimation("enh_perka_init_sync", 500)
+      initRunner:setAlpha(0.001)
+end

@@ -162,12 +162,16 @@ local function BuildEnhHud( self, controller )
 
       -- classic perks need the room too
       if Engine[@"getdvarint"]("shield_enh_Perka") == 1 or Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 then
-            CoD.ApplyMorePerks(self, controller, ExtraPerksNon)
+            CoD.ApplyMorePerks(self, controller, ExtraPerksNon, PerksLogicNon)
       end
 
       -- THEY DO NOT HAVE MODIFIERS EFFECT
       if Engine[@"getdvarint"]("shield_enh_SuperPerkMode") == 1 then
             CoD.ApplySuperPerks(self, controller, ExtraPerksNon, PerksLogicNon)
+      end
+
+      if CoD.SetupEnhPerkaSync then
+            CoD.SetupEnhPerkaSync(self, controller)
       end
 
       -- hide bgb if classic

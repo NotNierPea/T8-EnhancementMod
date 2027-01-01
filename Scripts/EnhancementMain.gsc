@@ -197,6 +197,7 @@ Init()
     thread MorePlayersPatches();
     thread AltHUD();
     thread DirectedMode();
+    thread PerkaSyncInit();
 }
 
 PostInit() 
