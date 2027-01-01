@@ -610,6 +610,11 @@ CoD.DirectedModeObjective.new = function ( f1_arg0, f1_arg1, f1_arg2, f1_arg3, f
                   [42] = {Title = "Avogadro", Desc = "Use the marked APD console when it lights up."},
                   [27] = {Title = "Avogadro", Desc = "Take the marked Elemental Shard."},
 
+                  -- FREE RAY GUN MK II
+                  [46] = {Title = "Ray Gun Mk II", Desc = "Use the marked TV to start collecting zombie souls. (%d/4)"},
+                  [47] = {Title = "Ray Gun Mk II", Desc = "Kill zombies near the marked TV to reveal the code digit. (%d/%d)"},
+                  [48] = {Title = "Ray Gun Mk II", Desc = "Type the Ray Gun Mk II code (on the marker and in chat) on Rushmore's marked keypad to unlock the frames."},
+
                   -- NOTIFY
                   [999] = {Title = "Directed Mode Completed!", Desc = "Congratulations on completing Directed Mode!"},
             }

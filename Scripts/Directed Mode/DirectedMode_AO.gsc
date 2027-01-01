@@ -189,6 +189,80 @@ AO_StepDone(str_flag)
     return true;
 }
 
+// free ray gun mk2 frames (4 tvs + rushmore code)
+AO_StageRayGunMk2()
+{
+    has_ww_quest = isdefined(level.var_276bd207) && isarray(level.var_276bd207) && level.var_276bd207.size >= 4
+        && isdefined(level.var_2fc3a917) && isarray(level.var_2fc3a917) && level.var_2fc3a917.size > 0
+        && ((isdefined(level.var_2fc3a917[0]) && isdefined(level.var_2fc3a917[0].var_53d39cb3) && level.var_2fc3a917[0].var_53d39cb3 > 0) || DOTN_Flag(#"ww_code_acquired"));
+
+    if (!has_ww_quest)
+        return;
+
+    n_code = (int(level.var_276bd207[0]) * 1000) + (int(level.var_276bd207[1]) * 100) + (int(level.var_276bd207[2]) * 10) + int(level.var_276bd207[3]);
+    b_printed = 0;
+    s_pad_last = undefined;
+
+    while (!(isdefined(level.var_cb94d41d) && isdefined(level.var_cb94d41d.s_unitrigger))
+        && !(isdefined(level.var_f13364b4) && isdefined(level.var_f13364b4.a_n_codes) && isdefined(level.var_f13364b4.a_n_codes[n_code]) && level.var_f13364b4.a_n_codes[n_code].var_544c05c6 <= 0)
+        && AE_Step(#"zm_white_main_quest") <= 0
+        && !DOTN_Flag(#"hash_58b6a09577af5b6d")
+        && !DOTN_Flag(#"hash_63d6d5191ca09cae")
+        && !DOTN_Flag("insanity_mode_triggered"))
+    {
+        if (!DOTN_Flag(#"ww_code_acquired"))
+        {
+            idx = isdefined(level.var_f36ca012) ? level.var_f36ca012 : 0;
+            if (idx < level.var_2fc3a917.size && isdefined(level.var_2fc3a917[idx]))
+            {
+                s_tv = level.var_2fc3a917[idx];
+                e_mark = isdefined(s_tv.e_tv) ? s_tv.e_tv : s_tv;
+                if (isdefined(s_tv.var_53d39cb3) && s_tv.var_53d39cb3 == 2)
+                {
+                    n_req = (level.players.size > 2) ? 10 : ((level.players.size > 1) ? 8 : 6);
+                    n_souls = isdefined(s_tv.var_7944be4a) ? s_tv.var_7944be4a : 0;
+                    DOTN_Obj(47, n_souls, n_req);
+                }
+                else
+                {
+                    DOTN_Obj(46, idx, 4);
+                }
+                DOTN_SyncMarks(array(e_mark));
+            }
+        }
+        else if (AE_Step(#"zm_white_main_quest") < 0)
+        {
+            DOTN_Obj(3);
+            DOTN_SyncMarks([]);
+        }
+        else if (!DOTN_Flag(#"mq_computer_activated") || !isdefined(level.var_f13364b4) || !isdefined(level.var_f13364b4.s_keypad))
+        {
+            AO_NeedComputer();
+        }
+        else
+        {
+            if (!b_printed)
+            {
+                b_printed = 1;
+                DOTN_Print("^3Ray Gun Mk II code: ^2" + AO_Code(n_code));
+            }
+            s_pad = AO_Keypad();
+            if (isdefined(s_pad))
+            {
+                s_pad.dotn_hint = 90000 + n_code;
+                s_pad_last = s_pad;
+                DOTN_SyncMarks(array(s_pad));
+            }
+            DOTN_Obj(48);
+        }
+
+        wait 0.5;
+    }
+
+    if (isdefined(s_pad_last))
+        s_pad_last.dotn_hint = undefined;
+}
+
 AO_StageWait()
 {
     while (AE_Step(#"zm_white_main_quest") < 0)
@@ -1019,6 +1093,8 @@ AODirectedMode()
 
     level thread Directed_SetRoundCap(7);
     AO_StagePAP();
+    level thread Directed_SetRoundCap(8);
+    AO_StageRayGunMk2();
     AO_StageWait();
 
     level thread Directed_SetRoundCap(10);
