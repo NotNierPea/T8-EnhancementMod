@@ -6,10 +6,7 @@ AddObjectiveDamageNumber(origin, damage_dealt, is_headshot = false)
 
 AddZombieDamageNums()
 {
-	if(!GetDvarInt(#"shield_enh_DamageNumbers", 0))
-     	return;
-
-	ShieldLog("^1Damage Numbers enabled..");
+	ShieldLog("^1Damage Numbers enabled (per-player)..");
 
 	callback::on_ai_damage(&on_ai_damage);
 }
@@ -17,6 +14,9 @@ AddZombieDamageNums()
 on_ai_damage(params)
 {
 	if (isplayer(params.eattacker)) {
+		if (!params.eattacker EnhPlayerWantsDamageNums())
+			return;
+
 		// Use vpoint if defined, else fallback to vdamageorigin
 		n_origin = isdefined(params.vpoint) ? params.vpoint : params.vdamageorigin;
 		n_damage = params.idamage;

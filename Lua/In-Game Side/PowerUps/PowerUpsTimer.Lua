@@ -63,8 +63,13 @@ CoD.PowerUpsTimerReload = function()
             self:addElement( Timer )
             self.Timer = Timer
 
-            self:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function ( model )
+            self:subscribeToGlobalModel(f1_arg1, "PerController", "scriptNotify", function ( model )
                   if CoD.ModelUtility.IsParamModelEqualToHashString( model, @"shield_enh_powerup_timer" ) then
+                        if Engine[@"getdvarint"]("shield_enh_PowerUpsTimer") ~= 1 then
+                              Timer:setText("")
+                              return
+                        end
+
                         local scriptData = CoD.GetScriptNotifyData(model)
                         local TimerID = scriptData[1]
                         local TimerSeconds = scriptData[2]

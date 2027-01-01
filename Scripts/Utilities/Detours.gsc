@@ -67,7 +67,7 @@ detour zm_weap_cymbal_monkey<scripts\zm\weapons\zm_weap_cymbal_monkey.gsc>::cymb
 
 detour zm_magicbox<scripts\zm_common\zm_magicbox.gsc>::give_offhand_weapon(weapon)
 {
-    if (zm_loadout::is_lethal_grenade(weapon) && isDefined(self.main_equipment) && GetDvarInt(#"shield_enh_second_grenade", 0))
+    if (zm_loadout::is_lethal_grenade(weapon) && isDefined(self.main_equipment) && self EnhPlayerWantsSecondGrenade())
     {
         if ((isdefined(self.dont_switch_equipment) && self.dont_switch_equipment))
         {
@@ -111,7 +111,7 @@ detour zm_weapons<scripts\zm_common\zm_weapons.gsc>::weapon_give(weapon, nosound
         return zm_weapons::weapon_give(weapon, nosound, b_switch_weapon, var_51ec4e93, var_bd5d43c6);
     }
 
-    if (zm_loadout::is_lethal_grenade(weapon) && isDefined(self.main_equipment) && GetDvarInt(#"shield_enh_second_grenade", 0))
+    if (zm_loadout::is_lethal_grenade(weapon) && isDefined(self.main_equipment) && self EnhPlayerWantsSecondGrenade())
     {
         if ((isdefined(self.dont_switch_equipment) && self.dont_switch_equipment))
         {
@@ -143,7 +143,7 @@ detour zm_weapons<scripts\zm_common\zm_weapons.gsc>::weapon_give(weapon, nosound
         }
     }
 
-    if(isDefined(weapon) && GetDvarInt(#"shield_enh_DropWeapons", 0))
+    if(isDefined(weapon) && self EnhPlayerWantsDropWeapons())
     {
         // failsafes (shield)
         if (
@@ -192,7 +192,7 @@ detour zm_escape_weap_quest<scripts\zm\zm_escape_weap_quest.gsc>::function_b5b00
     self enableoffhandweapons();
     self freezecontrols(1);
 
-    if (GetDvarInt(#"shield_enh_second_grenade", 0))
+    if (self EnhPlayerWantsSecondGrenade())
     {
         self giveWeapon(getweapon(#"tomahawk_t8"));
     }
@@ -201,7 +201,7 @@ detour zm_escape_weap_quest<scripts\zm\zm_escape_weap_quest.gsc>::function_b5b00
     self gestures::function_56e00fbf("gestable_zombie_tomahawk_flourish", undefined, 0);
     wait 1.5;
 
-    if (GetDvarInt(#"shield_enh_second_grenade", 0))
+    if (self EnhPlayerWantsSecondGrenade())
     {
         weapon = undefined;
 

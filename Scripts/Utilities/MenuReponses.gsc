@@ -466,3 +466,168 @@ TryBoxPatchResponse(params) {
 
 	SendBoxSlots();
 }
+
+// ============================================================
+// Per-Player Client Settings Sync System (Co-Op)
+// ============================================================
+
+ClientSettingsSyncInit()
+{
+	callback::on_connect(&OnClientSyncConnect);
+	callback::on_spawned(&OnClientSyncSpawned);
+	level thread ClientSettingsSyncPostBlackscreen();
+}
+
+OnClientSyncConnect()
+{
+	if (isbot(self))
+		return;
+
+	if (!isdefined(self.enh_sync_cb_registered))
+	{
+		self.enh_sync_cb_registered = true;
+		self callback::function_d8abfc3d(#"menu_response", &TryClientSettingsSync);
+	}
+}
+
+OnClientSyncSpawned()
+{
+	if (isbot(self))
+		return;
+
+	if (!isdefined(self.enh_sync_cb_registered))
+	{
+		self.enh_sync_cb_registered = true;
+		self callback::function_d8abfc3d(#"menu_response", &TryClientSettingsSync);
+	}
+
+	self thread ClientSettingsRequestSyncDelayed();
+}
+
+ClientSettingsRequestSyncDelayed()
+{
+	self notify(#"enh_request_sync_delayed");
+	self endon(#"enh_request_sync_delayed", #"disconnect");
+	level endon(#"end_game", #"game_ended");
+
+	wait 0.5;
+	if (!level flag::get("initial_blackscreen_passed"))
+	{
+		level flag::wait_till("initial_blackscreen_passed");
+		wait 0.25;
+	}
+
+	EnhSendHostMatchFlags(self);
+	self LUINotifyEvent(#"notify_boss_ui", 1, 101);
+}
+
+ClientSettingsSyncPostBlackscreen()
+{
+	level endon(#"end_game", #"game_ended");
+
+	level flag::wait_till("all_players_spawned");
+	level flag::wait_till("initial_blackscreen_passed");
+	wait 0.5;
+
+	if (!isdefined(level.players))
+		return;
+
+	foreach (player in level.players)
+	{
+		if (!isdefined(player) || isbot(player))
+			continue;
+
+		if (!isdefined(player.enh_sync_cb_registered))
+		{
+			player.enh_sync_cb_registered = true;
+			player callback::function_d8abfc3d(#"menu_response", &TryClientSettingsSync);
+		}
+
+		EnhSendHostMatchFlags(player);
+		player LUINotifyEvent(#"notify_boss_ui", 1, 101);
+	}
+}
+
+EnhSendHostMatchFlags(player)
+{
+	if (!isdefined(player) || isbot(player))
+		return;
+
+	flags = 0;
+	if (GetDvarInt(#"shield_enh_DirectedMode", 0))
+		flags = flags | 1;
+	if (GetDvarInt(#"shield_enh_BoxPatch", 0))
+		flags = flags | 2;
+	if (GetDvarInt(#"shield_enh_SuperPerkMode", 0))
+		flags = flags | 4;
+	if (GetDvarInt(#"shield_enh_ClassicMode", 0))
+		flags = flags | 8;
+	if (GetDvarInt(#"shield_enh_ClassicMode_Loadouts", 1))
+		flags = flags | 16;
+
+	player LUINotifyEvent(#"notify_boss_ui", 2, 102, flags);
+}
+
+TryClientSettingsSync(params)
+{
+	if (!isdefined(params) || params.menu != #"shield_enh_menu")
+		return;
+	if (params.response !== #"blah")
+		return;
+	if (!isdefined(params.intpayload))
+		return;
+
+	p = params.intpayload;
+
+	if (p >= 1000 && p <= 1063)
+	{
+		val = p - 1000;
+		self.enh_dmg_nums     = ((val & 8) != 0) ? 1 : 0;
+		self.enh_health_bars  = ((val & 16) != 0) ? 1 : 0;
+		self.enh_tips_chat    = ((val & 32) != 0) ? 1 : 0;
+		return;
+	}
+
+	if (p >= 1800 && p <= 1803)
+	{
+		val2 = p - 1800;
+		self.enh_drop_weapons   = ((val2 & 1) != 0) ? 1 : 0;
+		self.enh_second_grenade = ((val2 & 2) != 0) ? 1 : 0;
+		return;
+	}
+}
+
+EnhPlayerWantsDamageNums()
+{
+	if (isdefined(self.enh_dmg_nums))
+		return (self.enh_dmg_nums != 0);
+	return (GetDvarInt(#"shield_enh_DamageNumbers", 0) != 0);
+}
+
+EnhPlayerWantsHealthBars()
+{
+	if (isdefined(self.enh_health_bars))
+		return (self.enh_health_bars != 0);
+	return (GetDvarInt(#"shield_enh_HealthBars", 0) != 0);
+}
+
+EnhPlayerWantsTipsChat()
+{
+	if (isdefined(self.enh_tips_chat))
+		return (self.enh_tips_chat != 0);
+	return (GetDvarInt(#"shield_enh_TipsChat", 1) != 0);
+}
+
+EnhPlayerWantsDropWeapons()
+{
+	if (isdefined(self.enh_drop_weapons))
+		return (self.enh_drop_weapons != 0);
+	return (GetDvarInt(#"shield_enh_DropWeapons", 0) != 0);
+}
+
+EnhPlayerWantsSecondGrenade()
+{
+	if (isdefined(self.enh_second_grenade))
+		return (self.enh_second_grenade != 0);
+	return (GetDvarInt(#"shield_enh_second_grenade", 0) != 0);
+}

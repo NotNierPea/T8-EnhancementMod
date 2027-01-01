@@ -167,7 +167,13 @@ local function BuildEnhHud( self, controller )
 
       -- THEY DO NOT HAVE MODIFIERS EFFECT
       if Engine[@"getdvarint"]("shield_enh_SuperPerkMode") == 1 then
+            self.EnhSuperPerksApplied = true
             CoD.ApplySuperPerks(self, controller, ExtraPerksNon, PerksLogicNon)
+      end
+
+      -- per-player client sync & host match flags
+      if CoD.SetupEnhClientSync then
+            CoD.SetupEnhClientSync(self, controller, ExtraPerksNon, PerksLogicNon)
       end
 
       -- hide bgb if classic

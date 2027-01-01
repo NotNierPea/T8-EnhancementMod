@@ -2,9 +2,6 @@ T8WeaponsDrops()
 {
     clientfield::register("scriptmover", "highlight_shit", 1, 1, "int");
 
-    if(!GetDvarInt(#"shield_enh_DropWeapons", 0))
-        return;
-
     level.weapon_ui_index = 0;
     callback::on_spawned(&WeaponDropsPlayer);
 }
@@ -16,16 +13,17 @@ WeaponDropsPlayer()
     level flag::wait_till("initial_blackscreen_passed"); // waits for players
     wait 2;
     
-    self iPrintLn("^0to Drop Weapons, Hold [{+activate}] and Aim!");
+    if (self EnhPlayerWantsDropWeapons() && self EnhPlayerWantsTipsChat())
+        self iPrintLn("^0to Drop Weapons, Hold [{+activate}] and Aim!");
     while(true)
     {
-       if(self useButtonPressed() && self AdsButtonPressed())
+       if(self EnhPlayerWantsDropWeapons() && self useButtonPressed() && (self AdsButtonPressed() || self playerads() > 0.25))
        {
             holdRequired = 0.5; // hold
             elapsed = 0;
             tick = 0.1;
 
-            while(self useButtonPressed() && self AdsButtonPressed() && elapsed < holdRequired)
+            while(self useButtonPressed() && (self AdsButtonPressed() || self playerads() > 0.25) && elapsed < holdRequired)
             {
                 wait tick;
                 elapsed += tick;
@@ -81,7 +79,10 @@ DropWeapon(weapon)
 {
     CurrentWeapons = self getWeaponsListPrimaries();
     if(CurrentWeapons.size <= 1) // check if less than 2 weapons
+    {
+        self iPrintLn("^3[Drop] You need at least 2 primary weapons to drop one.");
         return;
+    }
 
     CurrentWeapon = (isDefined(weapon)) ? weapon : self GetCurrentWeapon();
 
@@ -117,7 +118,7 @@ WeaponRegisterTrigger()
 {
     // ! wait to prevent instant pick-up !
     wait 0.5;
-    self zm_unitrigger::create(&DroppedWeapon_CheckPickup, 64, &WaitTriggerWeaponPickup);
+    self.s_unitrigger = self zm_unitrigger::create(&DroppedWeapon_CheckPickup, 64, &WaitTriggerWeaponPickup);
 }
 
 UI_WeaponWatcher()
