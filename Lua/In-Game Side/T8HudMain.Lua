@@ -170,6 +170,11 @@ local function BuildEnhHud( self, controller )
             CoD.ApplySuperPerks(self, controller, ExtraPerksNon, PerksLogicNon)
       end
 
+      -- per-player unlimited attachments sync
+      if CoD.SetupEnhAttachmentSync then
+            CoD.SetupEnhAttachmentSync(self, controller)
+      end
+
       -- hide bgb if classic
       if Engine[@"getdvarint"]("shield_enh_ClassicMode") == 1 and Engine[@"getdvarint"]("shield_enh_ClassicMode_Loadouts") == 1 then
             BGBFacNon:setAlpha(0)

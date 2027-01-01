@@ -3158,7 +3158,7 @@ CoD.DirectorCustomizeClassZMClassic.__onClose = function ( f52_arg0 )
 	f52_arg0.PerkDescModifier:close()
 end
 
-CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquippedOriginal = CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquipped
+CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquippedOriginal = CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquippedOriginal or CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquipped
 CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquipped = function ( f104_arg0, f104_arg1, f104_arg2 )
 	if Engine[@"getdvarint"]("shield_enh_AttachmentsLimit") == 0 then
 		return CoD.ZMLoadoutUtility.IsArmoryElementBaseAttachmentEquippedOriginal( f104_arg0, f104_arg1, f104_arg2 )

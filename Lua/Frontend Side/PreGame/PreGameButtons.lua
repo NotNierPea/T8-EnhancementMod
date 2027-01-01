@@ -12,6 +12,38 @@ CoD.InitEnhLuaFile()
 
 ------------------------
 
+-- Max attachments allowed in the Armory UI / custom JSON save (enough for every weapon's full attachment list + optic).
+-- The BO4 engine Weapon handle holds up to 8 real attachments; attachments past 8 are emulated in GSC.
+CoD.EnhMaxArmorySlots = CoD.EnhMaxArmorySlots or 20
+CoD.EnhEngineWeaponSlots = CoD.EnhEngineWeaponSlots or 8
+
+CoD.ApplyEnhAttachmentLimits = function ()
+	if Engine[@"getdvarint"]("shield_enh_AttachmentsLimit") == 1 then
+		local max = CoD.EnhMaxArmorySlots
+		CoD.CACUtility.maxAttachments = {
+			primary = max,
+			secondary = max
+		}
+
+		CoD.CACUtility.maxPrimaryAttachments = max
+		CoD.CACUtility.maxSecondaryAttachments = max
+		CoD.ZMLoadoutUtility.ArmoryUberAllocation = 0
+		CoD.ZMLoadoutUtility.MaxArmoryAttachments = max
+		CoD.CACUtility.maxAllocation = max
+	else
+		CoD.CACUtility.maxAttachments = {
+			primary = 6,
+			secondary = 6
+		}
+
+		CoD.CACUtility.maxPrimaryAttachments = 6
+		CoD.CACUtility.maxSecondaryAttachments = 6
+		CoD.ZMLoadoutUtility.ArmoryUberAllocation = 2
+		CoD.ZMLoadoutUtility.MaxArmoryAttachments = 6
+		CoD.CACUtility.maxAllocation = 10
+	end
+end
+
 -- This is loaded by the support mod anyways
 DataSources.DirectorPregameButtonsCustom = ListHelper_SetupDataSource( "DirectorPregameButtonsCustom", function ( f115_arg0, f115_arg1 )
 	local f115_local0 = {}
@@ -164,29 +196,7 @@ DataSources.DirectorPregameButtonsCustom = ListHelper_SetupDataSource( "Director
 		end
 	end
 	if f115_local1 == Enum[@"lobbymainmode"][@"lobby_mainmode_zm"] then
-			if Engine[@"getdvarint"]("shield_enh_AttachmentsLimit") == 1 then
-				CoD.CACUtility.maxAttachments = {
-					primary = 20,
-					secondary = 20
-				}
-
-				CoD.CACUtility.maxPrimaryAttachments = 20
-				CoD.CACUtility.maxSecondaryAttachments = 20
-				CoD.ZMLoadoutUtility.ArmoryUberAllocation = 0
-				CoD.ZMLoadoutUtility.MaxArmoryAttachments = 20
-				CoD.CACUtility.maxAllocation = 20
-			else
-				CoD.CACUtility.maxAttachments = {
-					primary = 6,
-					secondary = 6
-				}
-
-				CoD.CACUtility.maxPrimaryAttachments = 6
-				CoD.CACUtility.maxSecondaryAttachments = 6
-				CoD.ZMLoadoutUtility.ArmoryUberAllocation = 2
-				CoD.ZMLoadoutUtility.MaxArmoryAttachments = 6
-				CoD.CACUtility.maxAllocation = 10
-			end
+			CoD.ApplyEnhAttachmentLimits()
 
             -- enh menu
             f115_local4( {

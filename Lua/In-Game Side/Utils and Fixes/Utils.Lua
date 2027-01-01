@@ -148,3 +148,195 @@ CoD.ArrayRemove = function(array, item)
       end
       return false
 end
+
+------------------------
+-- Per-Player Unlimited Attachments Sync (Co-Op)
+------------------------
+
+local ENH_SYNC_WEAPONS = {
+      "ar_accurate_t8",
+      "ar_an94_t8",
+      "ar_damage_t8",
+      "ar_doublebarrel_t8",
+      "ar_fastfire_t8",
+      "ar_galil_t8",
+      "ar_modular_t8",
+      "ar_peacekeeper_t8",
+      "ar_standard_t8",
+      "ar_stealth_t8",
+      "tr_damageburst_t8",
+      "tr_flechette_t8",
+      "tr_longburst_t8",
+      "tr_midburst_t8",
+      "tr_powersemi_t8",
+      "sniper_damagesemi_t8",
+      "sniper_fastrechamber_t8",
+      "sniper_locus_t8",
+      "sniper_mini14_t8",
+      "sniper_powerbolt_t8",
+      "sniper_powersemi_t8",
+      "sniper_quickscope_t8",
+      "lmg_heavy_t8",
+      "lmg_spray_t8",
+      "lmg_standard_t8",
+      "lmg_stealth_t8",
+      "smg_accurate_t8",
+      "smg_capacity_t8",
+      "smg_fastburst_t8",
+      "smg_fastfire_t8",
+      "smg_folding_t8",
+      "smg_handling_t8",
+      "smg_minigun_t8",
+      "smg_standard_t8",
+      "smg_vmp_t8",
+      "shotgun_fullauto_t8",
+      "shotgun_precision_t8",
+      "shotgun_pump_t8",
+      "shotgun_semiauto_t8",
+      "pistol_burst_t8",
+      "pistol_fullauto_t8",
+      "pistol_revolver_t8",
+      "pistol_standard_t8",
+      "launcher_standard_t8",
+      "special_ballisticknife_t8_dw",
+      "special_crossbow_t8"
+}
+
+local ENH_SYNC_ATTS = {
+      -- Chunk 0 (0..23)
+      "reflex", "elo", "holo", "acog", "ir", "nvir", "dualoptic", "recon",
+      "compactscope", "pistolscope", "is", "vzoom", "reddot", "dynzoom", "quickdraw", "quickdraw2",
+      "grip", "grip2", "stalker", "stalker2", "steadyaim", "steadyaim2", "swayreduc", "hipgrip",
+      -- Chunk 1 (24..47)
+      "damage", "damage2", "fmj", "fmj2", "extbarrel", "extbarrel2", "suppressed", "extclip",
+      "extclip2", "mixclip", "fastreload", "fastreload2", "speedreloader", "adsreload", "rf", "uber",
+      "dw", "supply", "barrelchoke", "extrapellets", "holdbreath", "custom1", "custom2", "tacknife",
+      -- Chunk 2 (48..71)
+      "fastlock", "rocketcache", "high_explosive", "highexplosive", "lockon", "bayonet", "gl", "mk",
+      "mms", "rangefinder", "sf", "stackfire", "longbarrel", "extra_blades", "gas_powered", "titaniumbolt",
+      "sprintout", "sprintout2", "extmags", "fastmags", "heavybarrel", "thermal", "suppressor", "rapidfire"
+}
+
+local ENH_SYNC_ATT_TO_IDX = {}
+for i = 1, #ENH_SYNC_ATTS do
+      ENH_SYNC_ATT_TO_IDX[ENH_SYNC_ATTS[i]] = i - 1
+end
+
+CoD.SetupEnhAttachmentSync = function( hud, controller )
+      if hud == nil or hud.EnhAttSyncSetup then
+            return
+      end
+      hud.EnhAttSyncSetup = true
+
+      local syncQueue = {}
+      local syncPos = 1
+      local syncActive = false
+      local tickToggle = false
+
+      local syncRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      syncRunner:setAlpha(0.001)
+      hud:addElement(syncRunner)
+      hud.EnhAttSyncRunner = syncRunner
+
+      local function PumpSyncQueue()
+            if not syncActive then
+                  return
+            end
+            local ctrl = Engine[@"getprimarycontroller"]()
+            local sent = 0
+            while syncPos <= #syncQueue and sent < 4 do
+                  local payload = syncQueue[syncPos]
+                  syncPos = syncPos + 1
+                  CoD.BaseUtility.SendCustomMenuResponse(ctrl, "shield_enh_menu", "blah", payload)
+                  sent = sent + 1
+            end
+
+            if syncPos <= #syncQueue then
+                  tickToggle = not tickToggle
+                  syncRunner:beginAnimation("enh_att_sync_tick", 60)
+                  syncRunner:setAlpha(tickToggle and 0.002 or 0.001)
+            else
+                  syncActive = false
+                  syncQueue = {}
+                  syncPos = 1
+            end
+      end
+
+      syncRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            PumpSyncQueue()
+      end)
+
+      local function QueueAttachmentSync()
+            syncQueue = {}
+            syncPos = 1
+
+            if Engine[@"getdvarint"]("shield_enh_AttachmentsLimit") == 1 then
+                  syncQueue[#syncQueue + 1] = 4000
+                  for wIdx = 0, #ENH_SYNC_WEAPONS - 1 do
+                        local wRef = ENH_SYNC_WEAPONS[wIdx + 1]
+                        local csv = Engine[@"getdvarstring"]("shield_enh_att_" .. wRef)
+                        if csv == "empty" then
+                              syncQueue[#syncQueue + 1] = 4100 + wIdx
+                        elseif type(csv) == "string" and csv ~= "" then
+                              local chunks = { 0, 0, 0, 0, 0, 0, 0, 0 }
+                              local seen = {}
+                              local anySet = false
+                              for att in string.gmatch(csv, "([^,]+)") do
+                                    local aIdx = ENH_SYNC_ATT_TO_IDX[att]
+                                    if aIdx ~= nil and aIdx >= 0 and aIdx < 72 and not seen[aIdx] then
+                                          seen[aIdx] = true
+                                          local c = math.floor(aIdx / 9)
+                                          local b = aIdx - (c * 9)
+                                          chunks[c + 1] = chunks[c + 1] + (2 ^ b)
+                                          anySet = true
+                                    end
+                              end
+                              if anySet then
+                                    syncQueue[#syncQueue + 1] = 4200 + wIdx
+                                    for c = 0, 7 do
+                                          local m9 = chunks[c + 1]
+                                          if m9 > 0 then
+                                                syncQueue[#syncQueue + 1] = 5000 + (c * 512) + m9
+                                          end
+                                    end
+                              end
+                        end
+                  end
+                  syncQueue[#syncQueue + 1] = 4001
+            else
+                  syncQueue[#syncQueue + 1] = 4002
+            end
+
+            syncActive = true
+            PumpSyncQueue()
+      end
+
+      hud:subscribeToGlobalModel(controller, "PerController", "scriptNotify", function( model )
+            if CoD.ModelUtility.IsParamModelEqualToHashString(model, @"notify_boss_ui") then
+                  local scriptData = CoD.GetScriptNotifyData(model)
+                  if scriptData == nil then
+                        return
+                  end
+                  local op = tonumber(scriptData[1])
+                  if op == 101 then
+                        QueueAttachmentSync()
+                  end
+            end
+      end)
+
+      local initRunner = LUI.UIElement.new(0, 0, 0, 0, 0, 0, 0, 0)
+      initRunner:setAlpha(0.002)
+      hud:addElement(initRunner)
+      initRunner:registerEventHandler("transition_complete_keyframe", function( element, event )
+            if event and event.interrupted then
+                  return
+            end
+            QueueAttachmentSync()
+            initRunner:close()
+      end)
+      initRunner:beginAnimation("enh_att_init_sync", 500)
+      initRunner:setAlpha(0.001)
+end
